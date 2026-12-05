@@ -559,7 +559,6 @@ window.KH_CONFIG = {
   EXEC_URL: 'https://script.google.com/macros/s/AKfycbwj-dO0d1i12Mj80uBfB_n-HzeerbciUZF6rRYaIP9ddlS0ajFR9HQgEhTNcbVS9sIFqw/exec',
   TIMEOUT_MS: 60000
 };
-
 </script>
 <script>
 /* google.script.run uyumlu küçük köprü (statik site için).
@@ -656,7 +655,6 @@ window.KH_CONFIG = {
     if (!root.BOOT) root.BOOT = bootFromSearch(root.location.search);
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 </script>
 <script>
 /* =====================================================================
@@ -719,7 +717,7 @@ const store={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},
 
 /* ---------- durum ---------- */
 let D=null, STUDENTS=[], EXAMS={}, TODAY_IDX=0, MONDAY=new Date();
-const isAdmin=()=>!!(D&&D.me&&D.me.admin);
+const isAdmin=()=>!!(D&&D.me&&D.me.admin&&D.coaches);
 const coachName=id=>{const c=(D&&D.coaches||[]).find(x=>x.id===id);return c?c.ad:''};
 const S={kocF:'',token:store.get('kh_token'),role:null,loginTab:['koc','ogr','veli'].includes(BOOTD.r)?BOOTD.r:'ogr',sid:null,view:'panel',day:0,dTur:null,konuDers:null,filter:'hepsi',q:'',parentPreview:false};
 const stu=()=>STUDENTS.find(s=>s.id===S.sid);
@@ -1277,7 +1275,7 @@ function koclarHTML(){
      <div class="stats"><div class="stat"><small>AKTİF ÖĞRENCİ</small><b>${c.n}</b></div><div class="stat"><small>DURUM</small><b style="font-size:14px">${c.aktif?(c.gecici?'İlk girişi bekliyor':'Aktif'):'Giriş kapalı'}</b></div></div>
      <div class="acts"><button class="btn ghost sm" data-action="coachstu" data-id="${esc(c.id)}">Öğrencileri</button><button class="btn ghost sm" data-action="editcoach" data-id="${esc(c.id)}">Düzenle</button><button class="btn ghost sm" data-action="coachpw" data-id="${esc(c.id)}">Şifre yenile</button></div>
    </div>`).join('');
-  return `<div class="pagehead"><div><h1>Koçlar</h1><p>Her koç yalnızca kendi öğrencilerini görür. Sen yönetici olarak hepsini görürsün.</p></div>
+  return `<div class="pagehead"><div><h1>Koçlar</h1><p>Koç ekleme, koç şifresi sıfırlama ve pasif yapma yalnızca sende. Her koç yalnızca kendi öğrenci ve velilerini görür, ekler ve şifrelerini sıfırlar; koçlar birbirini görmez. Sen yönetici olarak hepsini görürsün.</p></div>
     <div style="display:flex;gap:8px"><button class="btn desk-only" data-action="addcoach">+ Koç ekle</button></div></div>
     <div class="students">${cards}</div>
     <div class="note" style="margin-top:14px">Yeni koç, verdiğin kod ve geçici şifreyle “Koç” sekmesinden girer; ilk girişte kendi şifresini belirler.</div>
