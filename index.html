@@ -1213,7 +1213,11 @@ function drawParentChart(){
 }
 
 /* ---------- WhatsApp ---------- */
-const siteLink=(kod,r)=>D.siteUrl?D.siteUrl+'?k='+encodeURIComponent(kod)+'&r='+r:'(site linki yayınlanınca burada görünür)';
+const SITE_BASE='https://kukulhoca.com';
+/* Tüm linkler kukulhoca.com'u gösterir (script.google.com adresi ASLA: Google "bu uygulama … kullanıcısı tarafından oluşturuldu" uyarısı verir). */
+const siteBase=()=>{const u=String(D.siteUrl||'').replace(/\/+$/,'');return u&&!/script\.google|googleusercontent/i.test(u)?u:SITE_BASE};
+const siteLink=(kod,r)=>siteBase()+'/?k='+encodeURIComponent(kod)+'&r='+r;
+const guideUrl=r=>siteBase()+'/kilavuz/'+({koc:'koc',ogr:'ogrenci',veli:'veli'}[r]||'ogrenci')+'.pdf';
 const fill=(tpl,v)=>String(tpl).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
 const waUrl=(phone,msg)=>'https://wa.me/'+(phone||'')+'?text='+encodeURIComponent(msg);
 function waModal(id,kind){
@@ -1255,9 +1259,9 @@ function editStudentModal(s){
 function credModal(s,items){
   const blocks=items.map(it=>{
     const veli=it.which==='veli',phone=veli?s.veli:s.tel,first=String(s.ad).split(' ')[0];
-    const msg=`Merhaba${veli?'':' '+first}, ben ${s.kocAd||D.coachName}. ${veli?first+' için veli takip sayfası':'Koçluk takip sayfan'} hazır 🎉\n\nGiriş: ${siteLink(it.kod,veli?'veli':'ogr')}\nKullanıcı kodu: ${it.kod}\nŞifre: ${it.sifre}\n\nİlk girişten sonra şifreni değiştirebilirsin.`;
+    const msg=`Merhaba${veli?'':' '+first}, ben ${s.kocAd||D.coachName}. ${veli?first+' için veli takip sayfası':'Koçluk takip sayfan'} hazır 🎉\n\nGiriş: ${siteLink(it.kod,veli?'veli':'ogr')}\nKullanıcı kodu: ${it.kod}\nŞifre: ${it.sifre}\n\nİlk girişten sonra şifreni değiştirebilirsin.\n\n📘 Kullanım kılavuzu: ${guideUrl(veli?'veli':'ogr')}`;
     return `<div class="cred"><small>${veli?'VELİ':'ÖĞRENCİ'} GİRİŞİ</small>Kod: <b>${esc(it.kod)}</b> · Şifre: <b>${esc(it.sifre)}</b>
-      <div style="margin-top:8px"><a class="btn sm" style="text-decoration:none;background:#25D366;color:#fff" href="${waUrl(phone,msg)}" target="_blank" rel="noopener">${veli?'Veliye':'Öğrenciye'} WhatsApp’tan gönder</a></div></div>`}).join('');
+      <div style="margin-top:8px"><a class="btn sm" style="text-decoration:none;background:#25D366;color:#fff" href="${waUrl(phone,msg)}" target="_blank" rel="noopener">${veli?'Veliye':'Öğrenciye'} WhatsApp’tan gönder</a> <a class="guide-link" href="${guideUrl(veli?'veli':'ogr')}" target="_blank" rel="noopener" style="font-size:13px;margin-left:8px">📘 Kılavuzu aç</a></div><div class="note" style="margin-top:6px;font-size:12px">Mesaja kullanım kılavuzunun linki de eklenir.</div></div>`}).join('');
   modal(`<h3>Giriş bilgileri</h3><p class="sub">${esc(s.ad)} · Bu şifreler bir daha gösterilmez; şimdi gönder ya da not al.</p>${blocks}
    <div class="btns"><button class="btn" data-action="ovclose">Tamam</button></div>`);
 }
@@ -1300,10 +1304,10 @@ function coachPwConfirm(c){
    <div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="coachpwok" data-id="${esc(c.id)}">Yenile</button></div>`);
 }
 function coachCredModal(ad,kod,sifre){
-  const msg=`Merhaba ${String(ad).split(' ')[0]}, ${D.coachName} Koçluk sistemine koç olarak eklendin 🎉\n\nGiriş: ${siteLink(kod,'koc')}\nKoç kodu: ${kod}\nGeçici şifre: ${sifre}\n\n“Koç” sekmesinden gir; ilk girişte kendi şifreni belirleyeceksin.`;
+  const msg=`Merhaba ${String(ad).split(' ')[0]}, ${D.coachName} Koçluk sistemine koç olarak eklendin 🎉\n\nGiriş: ${siteLink(kod,'koc')}\nKoç kodu: ${kod}\nGeçici şifre: ${sifre}\n\n“Koç” sekmesinden gir; ilk girişte kendi şifreni belirleyeceksin.\n\n📘 Kullanım kılavuzu: ${guideUrl('koc')}`;
   modal(`<h3>Koç giriş bilgileri</h3><p class="sub">${esc(ad)} · Bu şifre bir daha gösterilmez; şimdi gönder ya da not al.</p>
    <div class="cred"><small>KOÇ GİRİŞİ</small>Kod: <b>${esc(kod)}</b> · Şifre: <b>${esc(sifre)}</b>
-    <div style="margin-top:8px"><a class="btn sm" style="text-decoration:none;background:#25D366;color:#fff" href="${waUrl('',msg)}" target="_blank" rel="noopener">WhatsApp’tan gönder</a></div></div>
+    <div style="margin-top:8px"><a class="btn sm" style="text-decoration:none;background:#25D366;color:#fff" href="${waUrl('',msg)}" target="_blank" rel="noopener">WhatsApp’tan gönder</a> <a class="guide-link" href="${guideUrl('koc')}" target="_blank" rel="noopener" style="font-size:13px;margin-left:8px">📘 Kılavuzu aç</a></div><div class="note" style="margin-top:6px;font-size:12px">Mesaja kullanım kılavuzunun linki de eklenir.</div></div>
    <div class="btns"><button class="btn" data-action="ovclose">Tamam</button></div>`);
 }
 
