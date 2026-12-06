@@ -10,6 +10,13 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>Kukul Hoca Koçluk</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1A365D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kukul Hoca">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADgklEQVR42sXXS4hXVRwH8M//PzPqqFNp2YsiM0pctIneZoS1qDQIsie0i6jcRmGrgh4bFy4ijCBoUZtoUw0FIUQFJZHQgwh6UBGRg+m8tBxn/rfN98Lp+v//Z7SmLhzOuff+zvl+f89zDv/8GfA/PjX40rT/7GkV4BvxIc4q/i06eA3yCI7iEE77Nwm00O7yvV2YfjeqEPgZq/sQ6LXevEE11OX7CrwV8HEcwX6c3oNAc43WQkx7Jl7GHXlfkn41Pgj4RFqF7zDSWKPW+GKM4uoG1nHgdf8wfsrCdxYLnYPPuoD/iEsaoOV4XeGq3TivSaKdl/WJ5ipmncW9kbkIX3cB/wpnYG0XF7SLueM4nDljuL7OpHYEK1yL63AQM/HXQZyPPdiAySx6Cj7B5bg0xJfME1ct/I41UbZCqzTZUcxhMG02pEZxQQN8FNfgVryH4czv9VRFQFal7GCP4tKK0I6Mp9KP4DXcn1h5IdaaiQVqTavCtc3ILwP1bwS6BeYMOnkfwYt4CMvxJI7Fau0Uo7lifj0+VFigaoIMzlMTqgL8qYDWcTOFVcU6d8dNpQU6OLtf7g/20LwGb2EltuPNpNQPBUgrIMvxSh9FjhTyC7JAJ74bxn3Yiy/wGzZF01MjV6X9cTI1v1t9ng2xYWzBN/g8JXgD3knA7UxfhchE8r3ZJguS87qgwrIQ2xgS+6LdDP7EFXg3lhjEM/gVNyTP2w33rMX7sWinH4FOkX6bcGUm7814Knk8kYK1BzeG5I5UuIkuSo702wNKAktwAFfhpqTczXgen6aGT0duApvxNrbGQqt6ZMFQrxRsxsBKfIzbAt7JomOJhf2J9tmCxBa8jmfxS2HJqtEUxHoSGI/GO6NJO8WklU1na0CX5nvtjm14NcRafQ4krYJE1Y3AYBadbCxSB+Y+3J5gHCrMO5FUfSnf2n0KT63QspJAzWasCJpjPVLzI9xVVMNOQfoB7ArIQBclZnOgOYAvmy6pLXELvs+PuZi3DNa6vyfg02mHizPC042j2IWRqbKLrpvvVLQmZbUKUDNb6vGDkZkqSNRF54lCfn1kHp2nAB53IN2e/b7b7acm8VgAJ0NguiDxeOTOxWUncjpe6BG6JvFccVSbKgh8W1xWTuoKN7AAojWJ+o4wk2Dblc1KEbCLfkV7IxvX5n6ld7FI1BfUFQu5gCwmiRP29V8l5PtR8YHcoAAAAABJRU5ErkJggg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1848,6 +1855,62 @@ document.addEventListener('input',e=>{
   setInterval(()=>{ if(S.role&&!document.querySelector('.ov')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) render(); },5*60*1000);
 })();
 
+</script>
+<script>
+(function(){
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function(){});
+  }
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) return;
+  var deferred = null;
+  function place(btn){
+    var login = !!document.querySelector('.login');
+    btn.style.position = 'fixed';
+    btn.style.zIndex = '24';
+    if (login) {
+      btn.style.right = '16px';
+      btn.style.left = 'auto';
+      btn.style.bottom = 'calc(16px + env(safe-area-inset-bottom, 0px))';
+    } else {
+      btn.style.left = '16px';
+      btn.style.right = 'auto';
+      btn.style.bottom = 'calc(72px + env(safe-area-inset-bottom, 0px))';
+    }
+  }
+  function show(){
+    if (document.getElementById('kh-pwa-install')) return;
+    var b = document.createElement('button');
+    b.id = 'kh-pwa-install';
+    b.type = 'button';
+    b.textContent = 'Uygulamayı yükle';
+    b.setAttribute('aria-label', 'Uygulamayı yükle');
+    b.style.cssText = 'padding:10px 14px;border-radius:999px;background:#1A365D;color:#fff;font-weight:800;font-size:13px;box-shadow:0 4px 16px rgba(26,54,93,.28);cursor:pointer;border:0;font-family:inherit';
+    b.addEventListener('click', function(){
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function(){ deferred=null; b.remove(); });
+    });
+    document.body.appendChild(b);
+    place(b);
+    if (window.MutationObserver) {
+      var obs = new MutationObserver(function(){ if (document.getElementById('kh-pwa-install')) place(b); });
+      var root = document.getElementById('root');
+      if (root) obs.observe(root, {childList:true, subtree:true});
+    }
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferred = e;
+    show();
+  });
+  window.addEventListener('appinstalled', function(){
+    var b = document.getElementById('kh-pwa-install');
+    if (b) b.remove();
+    deferred = null;
+  });
+})();
 </script>
 </body>
 </html>
