@@ -688,6 +688,98 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .h2 .btn.sm{margin-left:auto}
 .kftab .kk[data-f=ad]{min-width:190px}
 
+
+/* ---------- Koç: tam ekran sayaç (yansıtma) ---------- */
+#pomo-ekran.pe{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;padding:16px 28px 22px;color:#F7F3EA;background:radial-gradient(1200px 800px at 50% 20%,#2A4A7F 0%,#132A4C 45%,#0B1730 100%);font-family:'Nunito',system-ui,sans-serif;overflow:hidden}
+#pomo-ekran.pe.calis{background:radial-gradient(1200px 800px at 50% 20%,#4A2A32 0%,#1A2438 48%,#0B1730 100%)}
+#pomo-ekran.pe.mola{background:radial-gradient(1200px 800px at 50% 20%,#1E4A38 0%,#163044 48%,#0B1730 100%)}
+#pomo-ekran.pe.bitti,#pomo-ekran.pe.hazir{background:radial-gradient(1200px 800px at 50% 20%,#2A4A7F 0%,#121C30 100%)}
+#pomo-ekran.pe.uy15{background:radial-gradient(1200px 800px at 50% 20%,#5A3A16 0%,#2A2418 50%,#0B1730 100%)}
+#pomo-ekran.pe.uy5{background:radial-gradient(1200px 800px at 50% 20%,#6A1A1A 0%,#2A1218 50%,#0B1730 100%)}
+#pomo-ekran.pe.doldu{background:radial-gradient(1200px 800px at 50% 20%,#7A1E1E 0%,#1A1020 55%,#0B1730 100%)}
+.pebar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;flex:none;align-items:center}
+.pebar-r{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.pemods{display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.08);border-radius:12px;padding:3px}
+.pebtn{min-height:38px;padding:7px 12px;border-radius:10px;font-weight:800;color:#F7F3EA;background:rgba(255,255,255,.12);font-size:13.5px}
+.pebtn:hover{background:rgba(255,255,255,.22)}
+.pebtn.on,.pemods .pebtn.on{background:#fff;color:var(--navy)}
+.pebtn:disabled{opacity:.35;cursor:default}
+.pebtn.peclose{background:rgba(255,255,255,.08)}
+.pebtn-ana{background:#F6D36A;color:#1A2438;font-size:15px;min-width:120px}
+.pebtn-ana:hover{background:#FFE18A}
+.peayar{flex:none;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;margin:8px 0 0;max-height:34vh;overflow:auto}
+.pearow{margin:0 0 10px}.pearow:last-child{margin:0}
+.pearow b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.pearow label{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;margin-right:14px}
+.pearow input[type=range]{width:90px;accent-color:#F6D36A}
+.pechips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.pechips>span{font-weight:800;font-size:13px;opacity:.8;min-width:64px}
+.pechip{min-height:34px;padding:5px 11px;border-radius:999px;font-weight:800;font-size:13px;color:#F7F3EA;background:rgba(255,255,255,.12)}
+.pechip.on{background:#F6D36A;color:#1A2438}
+.pechip:hover{background:rgba(255,255,255,.22)}.pechip.on:hover{background:#FFE18A}
+.pein{width:72px;min-height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font-weight:800;padding:4px 8px}
+.pebrand{display:flex;align-items:center;gap:calc(18px * var(--pe-lab,1));margin:8px 0 4px;flex-wrap:wrap}
+.pebrand .pelogo{width:calc(96px * var(--pe-logo,1));height:calc(96px * var(--pe-logo,1));display:block;flex:none;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))}
+.petitle{flex:1;min-width:200px}
+.pename{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:calc(14px * var(--pe-lab,1));opacity:.8}
+.petitle h1{margin:2px 0 0;font-size:calc(clamp(24px,4vw,48px) * var(--pe-lab,1));font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.peclock{margin-left:auto;text-align:right}
+.pesa{font-size:calc(clamp(44px,7.5vw,92px) * var(--pe-clock,1));font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.pedate{margin-top:4px;font-weight:800;font-size:calc(clamp(13px,1.5vw,20px) * var(--pe-lab,1));opacity:.85;text-transform:capitalize}
+.peringwrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.pering{position:relative;width:min(calc(58vh * var(--pe-timer,1)), calc(520px * var(--pe-timer,1)));aspect-ratio:1;display:grid;place-items:center}
+.pering svg,.pecenter{grid-area:1/1}
+.pering svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.pering .pebg{fill:none;stroke:rgba(255,255,255,.14);stroke-width:6.5}
+.pering .pefg{fill:none;stroke:#F6D36A;stroke-width:6.5;stroke-linecap:round;transition:stroke-dashoffset .4s linear,stroke .3s}
+.pe.calis .pefg{stroke:#FF8A80}.pe.mola .pefg{stroke:#81C784}.pe.bitti .pefg,.pe.hazir .pefg{stroke:#F6D36A}.pe.once .pefg{stroke:#9EC5FF}
+.pe.uy15 .pefg{stroke:#FFB74D}.pe.uy5 .pefg,.pe.doldu .pefg{stroke:#FF5252}
+.pecenter{text-align:center;z-index:1;padding:10%}
+.pesinav{font-weight:900;font-size:calc(clamp(16px,2.4vw,32px) * var(--pe-lab,1));letter-spacing:-.02em;min-height:0;margin-bottom:2px}
+.pe:not(.deneme) .pesinav{display:none}
+.pelab{font-weight:900;font-size:calc(clamp(15px,2vw,26px) * var(--pe-lab,1));letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.petime{font-size:calc(clamp(48px,10vw,120px) * var(--pe-timer,1));font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:4px 0}
+.pen{font-weight:800;font-size:calc(clamp(15px,1.8vw,24px) * var(--pe-lab,1));opacity:.88}
+.pefoot{text-align:center;font-weight:800;font-size:calc(clamp(13px,1.6vw,20px) * var(--pe-lab,1));opacity:.85;padding-top:6px}
+.pekont{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+.pe.evde .pekont,#pe-sure-man,#pe-sure-den{display:none}
+.pe.manuel #pe-sure-evde,.pe.deneme #pe-sure-evde,.pe.evde #pe-sure-man,.pe.deneme #pe-sure-man,.pe.evde #pe-sure-den,.pe.manuel #pe-sure-den{display:none}
+.pe.manuel #pe-sure-man,.pe.deneme #pe-sure-den{display:block}
+.pe:not(.deneme) .pedenrow{display:none}
+.pe:not(.manuel) .pemanrow{display:none}
+.peacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#pomo-ekran.pe.doldu .pelab{font-size:calc(clamp(28px,5vw,56px) * var(--pe-lab,1));letter-spacing:.1em;animation:peNabiz 1.15s ease-in-out infinite}
+#pomo-ekran.pe.doldu .petime{color:#FFCDD2}
+@keyframes peNabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#pomo-ekran.pe.light{color:var(--navy);background:radial-gradient(1200px 800px at 50% 15%,#FFFFFF 0%,#E8EEF8 55%,#D5DFEE 100%)}
+#pomo-ekran.pe.light.calis{background:radial-gradient(1200px 800px at 50% 15%,#FFF6F5 0%,#F3E6E8 55%,#E8DDE0 100%)}
+#pomo-ekran.pe.light.mola{background:radial-gradient(1200px 800px at 50% 15%,#F3FFF6 0%,#E3F0E8 55%,#D5E6DC 100%)}
+#pomo-ekran.pe.light.uy15{background:radial-gradient(1200px 800px at 50% 15%,#FFF6E6 0%,#F3E8D4 55%,#E8DFD0 100%)}
+#pomo-ekran.pe.light.uy5,#pomo-ekran.pe.light.doldu{background:radial-gradient(1200px 800px at 50% 15%,#FDECEA 0%,#F3D5D4 55%,#E8D0D0 100%)}
+#pomo-ekran.pe.light .pebtn{color:var(--navy);background:rgba(26,54,93,.08)}
+#pomo-ekran.pe.light .pebtn:hover{background:rgba(26,54,93,.14)}
+#pomo-ekran.pe.light .pebtn.on,#pomo-ekran.pe.light .pechip.on{background:var(--navy);color:#fff}
+#pomo-ekran.pe.light .pebtn-ana{background:var(--navy);color:#fff}
+#pomo-ekran.pe.light .pemods{background:rgba(26,54,93,.08)}
+#pomo-ekran.pe.light .peayar{background:rgba(255,255,255,.7);border-color:var(--line)}
+#pomo-ekran.pe.light .pechip{color:var(--navy);background:rgba(26,54,93,.08)}
+#pomo-ekran.pe.light .pein{border-color:var(--line);background:#fff;color:var(--navy)}
+#pomo-ekran.pe.light .pebg{stroke:rgba(26,54,93,.15)}
+#pomo-ekran.pe.light .pefg{stroke:#C9A227}
+#pomo-ekran.pe.light.calis .pefg{stroke:#C62828}
+#pomo-ekran.pe.light.mola .pefg{stroke:#2E7D32}
+#pomo-ekran.pe.light.once .pefg,#pomo-ekran.pe.light.hazir .pefg{stroke:var(--navy2)}
+#pomo-ekran.pe.light.uy15 .pefg{stroke:#E65100}
+#pomo-ekran.pe.light.uy5 .pefg,#pomo-ekran.pe.light.doldu .pefg{stroke:#C62828}
+#pomo-ekran.pe.light.doldu .petime{color:#C62828}
+#pomo-ekran.pe:fullscreen,#pomo-ekran.pe:-webkit-full-screen{padding:24px 40px 32px}
+@media(max-width:700px){
+  #pomo-ekran.pe{padding:10px 12px 14px}
+  .pebrand .pelogo{width:calc(64px * var(--pe-logo,1));height:calc(64px * var(--pe-logo,1))}
+  .peclock{margin-left:0;text-align:left;width:100%}
+  .pebar .pebtn{min-height:34px;font-size:12.5px}
+}
+
 </style>
 </head>
 <body>
@@ -2365,9 +2457,17 @@ function kitapOkuCalistir(o){
 
 /* ---------- 9. Evde Kütüphane ---------- */
 let pomoT=null;
+function nowPomo(){ return (typeof pomoNow==='function'&&pomoNow())||new Date(); }
+function istParts(d){
+  const o={};
+  new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
+    .formatToParts(d).forEach(x=>{ if(x.type!=='literal') o[x.type]=+x.value; });
+  return o;
+}
+function istAt(o,h,m){ const z=n=>String(n).padStart(2,'0'); return new Date(o.year+'-'+z(o.month)+'-'+z(o.day)+'T'+z(h)+':'+z(m)+':00+03:00'); }
 function pomoState(ev){
-  const now=new Date(),p=ev.bas.split(':').map(Number),q=ev.bit.split(':').map(Number);
-  const st=new Date(now.getFullYear(),now.getMonth(),now.getDate(),p[0],p[1]),en=new Date(now.getFullYear(),now.getMonth(),now.getDate(),q[0],q[1]);
+  const now=nowPomo(),p=ev.bas.split(':').map(Number),q=ev.bit.split(':').map(Number),ip=istParts(now);
+  const st=istAt(ip,p[0],p[1]),en=istAt(ip,q[0],q[1]);
   const t=now-st,C=30*60000,W=25*60000;
   if(t<0) return {faz:'once',kalan:-t,tamam:0};
   if(now>=en) return {faz:'bitti',kalan:0,tamam:Math.floor((en-st)/C)};
@@ -2413,7 +2513,7 @@ function evdeOgrHTML(s){
 }
 function evdeKocHTML(){
   const head=`${versionBanner()}<div class="pagehead"><div><h1>Evde Kütüphane</h1><p>Her akşam ${esc((D.evde||{}).bas||'19:00')}–${esc((D.evde||{}).bit||'21:00')}. Öğrenci önce planını yazar; Meet bağlantısını ancak ondan sonra görür.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-action="evveli">💬 Velilere özet (Sırayla WhatsApp)</button></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-action="pomoyansit">📺 Ekrana yansıt (Pomodoro)</button><button class="btn ghost" data-action="evveli">💬 Velilere özet (Sırayla WhatsApp)</button></div></div>`;
   const t=S.evT||D.today.iso;
   if(!S.evR||S.evR.tarih!==t){ if(S.evL!==t){S.evL=t;call('getEvdeRapor',t).then(r=>{S.evR=r;S.evL=null;render()}).catch(()=>{S.evL=null})} return head+'<div class="card loadingbox">Yükleniyor…</div>'; }
   const R=S.evR,a=R.ayar;
@@ -2441,6 +2541,274 @@ function evdeVeliCard(s){
     ${(ev.gecmis||[]).length?`<div class="km" style="margin-top:6px">Son 7 gün: ${ev.gecmis.filter(g=>g.katildi).length} gün katıldı</div>`:''}</div>`;
 }
 
+
+
+/* ---------- Koç: tam ekran sayaç (Meet paylaşımı + deneme; canlı saat Europe/Istanbul) ---------- */
+let peT=null, peFaz=null, peSes=false, peCtx=null, peCfg=null, peRun=null;
+const PE_DENEME=[
+  {id:'lgs-sozel',ad:'LGS Sözel 75 dk',dk:75},
+  {id:'lgs-sayisal',ad:'LGS Sayısal 80 dk',dk:80},
+  {id:'tyt',ad:'TYT 165 dk',dk:165},
+  {id:'ayt',ad:'AYT 180 dk',dk:180},
+  {id:'ydt',ad:'YDT 120 dk',dk:120}
+];
+const PE_CALIS=[5,25,30,40], PE_MOLA=[5,10,15,20];
+function peVarsayilan(){ return {light:false,ses:false,evW:25,evB:5,manW:25,manB:5,deneme:'lgs-sozel',mod:'evde',ayar:false,scale:{all:1,logo:1,clock:1,timer:1,labels:1}}; }
+function peYukle(){
+  const d=peVarsayilan();
+  try{ const r=JSON.parse(localStorage.getItem('kh_pe')||'null'); if(r&&typeof r==='object') Object.assign(d,r,{scale:Object.assign({},d.scale,r.scale||{})}); }catch(err){}
+  d.evW=peDk(d.evW,25); d.evB=peDk(d.evB,5); d.manW=peDk(d.manW,25); d.manB=peDk(d.manB,5);
+  if(!PE_DENEME.some(x=>x.id===d.deneme)) d.deneme='lgs-sozel';
+  if(d.mod!=='manuel'&&d.mod!=='deneme') d.mod='evde';
+  return d;
+}
+function peKaydet(){ try{ localStorage.setItem('kh_pe',JSON.stringify({light:!!peCfg.light,ses:!!peCfg.ses,evW:peCfg.evW,evB:peCfg.evB,manW:peCfg.manW,manB:peCfg.manB,deneme:peCfg.deneme,mod:peCfg.mod,ayar:!!peCfg.ayar,scale:peCfg.scale})); }catch(err){} }
+function peDk(n,def){ n=Math.round(+n); return (!isFinite(n)||n<1||n>300)?(def||25):n; }
+function peClamp(n,a,b){ return Math.min(b,Math.max(a,n)); }
+function peEv(){ const ev=(D&&D.evde)||{},ay=(S.evR&&S.evR.ayar)||{}; return {bas:ev.bas||ay.bas||'19:00',bit:ev.bit||ay.bit||'21:00'}; }
+function peSaat(d){ return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'}); }
+function peTarih(d){ return d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Istanbul'}); }
+function peChip(arr,cur,k){ return arr.map(n=>`<button type="button" class="pechip ${+cur===n?'on':''}" data-action="pechip" data-k="${k}" data-v="${n}">${n} dk</button>`).join(''); }
+function peDenChips(){ return PE_DENEME.map(x=>`<button type="button" class="pechip ${peCfg&&peCfg.deneme===x.id?'on':''}" data-action="pedeneme" data-id="${x.id}">${esc(x.ad)}</button>`).join(''); }
+function peHTML(){
+  const c=peCfg||peVarsayilan();
+  return `<div id="pomo-ekran" class="pe once evde" role="dialog" aria-modal="true" aria-label="Ekrana yansıt">
+    <div class="pebar">
+      <div class="pemods" role="tablist" aria-label="Sayaç kipi">
+        <button type="button" class="pebtn" data-action="pemod" data-m="evde">Evde Kütüphane</button>
+        <button type="button" class="pebtn" data-action="pemod" data-m="manuel">Manuel</button>
+        <button type="button" class="pebtn" data-action="pemod" data-m="deneme">Deneme</button>
+      </div>
+      <div class="pebar-r">
+        <button type="button" class="pebtn" data-action="peolcek" data-k="all" data-d="-1" aria-label="Küçült">A−</button>
+        <button type="button" class="pebtn" data-action="peolcek" data-k="all" data-d="1" aria-label="Büyüt">A+</button>
+        <button type="button" class="pebtn" data-action="peayar" id="pe-ayarbtn" aria-label="Ayarlar">⚙ Ayarlar</button>
+        <button type="button" class="pebtn" data-action="pefs" aria-label="Tam ekran">⛶ Tam ekran</button>
+        <button type="button" class="pebtn" data-action="petema" aria-label="Açık veya koyu görünüm">Açık / koyu</button>
+        <button type="button" class="pebtn" data-action="peses" id="pe-ses" aria-label="Geçiş sesi kapalı">🔇 Ses kapalı</button>
+        <button type="button" class="pebtn peclose" data-action="pekapat" aria-label="Kapat">✕ Kapat</button>
+      </div>
+    </div>
+    <div class="peayar" id="pe-ayar" hidden>
+      <div class="pearow"><b>Boyut</b>
+        <label>Logo <input type="range" id="pe-ol-logo" min="6" max="18" step="1"></label>
+        <label>Saat <input type="range" id="pe-ol-clock" min="6" max="18" step="1"></label>
+        <label>Sayaç <input type="range" id="pe-ol-timer" min="6" max="18" step="1"></label>
+        <label>Yazı <input type="range" id="pe-ol-lab" min="6" max="18" step="1"></label>
+      </div>
+      <div class="pearow" id="pe-sure-evde"><b>Evde Kütüphane döngüsü (yalnız bu ekran; öğrencide 25/5 kalır)</b>
+        <div class="pechips"><span>Çalışma</span>${peChip(PE_CALIS,c.evW,'evW')}<input class="pein" id="pe-cw" type="number" min="1" max="300" inputmode="numeric" aria-label="Özel çalışma (dk)" value="${c.evW}"></div>
+        <div class="pechips"><span>Mola</span>${peChip(PE_MOLA,c.evB,'evB')}<input class="pein" id="pe-cb" type="number" min="1" max="300" inputmode="numeric" aria-label="Özel mola (dk)" value="${c.evB}"></div>
+      </div>
+      <div class="pearow" id="pe-sure-man"><b>Manuel süreler</b>
+        <div class="pechips"><span>Çalışma</span>${peChip(PE_CALIS,c.manW,'manW')}<input class="pein" id="pe-mw" type="number" min="1" max="300" inputmode="numeric" aria-label="Özel çalışma (dk)" value="${c.manW}"></div>
+        <div class="pechips"><span>Mola</span>${peChip(PE_MOLA,c.manB,'manB')}<input class="pein" id="pe-mb" type="number" min="1" max="300" inputmode="numeric" aria-label="Özel mola (dk)" value="${c.manB}"></div>
+      </div>
+      <div class="pearow" id="pe-sure-den"><b>Deneme oturumu (resmi süre, mola yok)</b>
+        <div class="pechips" id="pe-den-ayar">${peDenChips()}</div>
+      </div>
+    </div>
+    <div class="pebrand">${logo('white','pelogo',96)}
+      <div class="petitle"><div class="pename">Kukul Hoca</div><h1 id="pe-baslik">Evde Kütüphane</h1></div>
+      <div class="peclock"><div class="pesa" id="pe-saat"></div><div class="pedate" id="pe-d"></div></div>
+    </div>
+    <div class="peringwrap">
+      <div class="pering">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="pebg" cx="60" cy="60" r="52"></circle>
+          <circle class="pefg" id="pe-ring" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="pecenter">
+          <div class="pesinav" id="pe-sinav"></div>
+          <div class="pelab" id="pe-l"></div>
+          <div class="petime" id="pe-t"></div>
+          <div class="pen" id="pe-n"></div>
+        </div>
+      </div>
+    </div>
+    <div class="pekont" id="pe-kont">
+      <div class="pechips pemanrow" id="pe-man-chips"><span>Çalışma</span>${peChip(PE_CALIS,c.manW,'manW')}<input class="pein" id="pe-mw2" type="number" min="1" max="300" inputmode="numeric" aria-label="Özel çalışma (dk)" value="${c.manW}"><span>Mola</span>${peChip(PE_MOLA,c.manB,'manB')}<input class="pein" id="pe-mb2" type="number" min="1" max="300" inputmode="numeric" aria-label="Özel mola (dk)" value="${c.manB}"></div>
+      <div class="pechips pedenrow" id="pe-den-chips">${peDenChips()}</div>
+      <div class="peacts">
+        <button type="button" class="pebtn pebtn-ana" data-action="pebaslat" id="pe-baslat">▶ Başlat</button>
+        <button type="button" class="pebtn" data-action="pedur" id="pe-dur">⏸ Duraklat</button>
+        <button type="button" class="pebtn" data-action="pesifir">↻ Sıfırla</button>
+      </div>
+    </div>
+    <div class="pefoot" id="pe-f"></div>
+  </div>`;
+}
+function peBeep(){
+  if(!peSes) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    if(!peCtx) peCtx=new AC();
+    if(peCtx.state==='suspended') peCtx.resume();
+    const o=peCtx.createOscillator(),g=peCtx.createGain(),tm=peCtx.currentTime;
+    o.type='sine'; o.frequency.value=peFaz==='mola'?392:523;
+    g.gain.setValueAtTime(0.0001,tm); g.gain.exponentialRampToValueAtTime(0.07,tm+0.02); g.gain.exponentialRampToValueAtTime(0.0001,tm+0.35);
+    o.connect(g); g.connect(peCtx.destination); o.start(); o.stop(tm+0.4);
+  }catch(err){}
+}
+function peEvdeState(ev,wMin,bMin){
+  const now=nowPomo(),p=ev.bas.split(':').map(Number),q=ev.bit.split(':').map(Number),ip=istParts(now);
+  const st=istAt(ip,p[0],p[1]),en=istAt(ip,q[0],q[1]);
+  const W=Math.max(1,wMin)*60000,B=Math.max(1,bMin)*60000,C=W+B,t=now-st;
+  if(t<0) return {faz:'once',kalan:-t,tamam:0,pos:0};
+  if(now>=en) return {faz:'bitti',kalan:0,tamam:Math.floor((en-st)/C),pos:1};
+  const pos=t%C,tamam=Math.floor(t/C)+(pos>=W?1:0);
+  return pos<W?{faz:'calis',kalan:W-pos,tamam,pos:pos/W}:{faz:'mola',kalan:C-pos,tamam,pos:(pos-W)/B};
+}
+function peDen(){ return PE_DENEME.find(x=>x.id===(peCfg&&peCfg.deneme))||PE_DENEME[0]; }
+function peYeniRun(mod){
+  if(mod==='deneme'){ const d=peDen(); peRun={kind:'deneme',running:false,faz:'hazir',left:d.dk*60000,total:d.dk*60000,baslik:d.ad}; }
+  else { const w=peDk(peCfg.manW,25)*60000,b=peDk(peCfg.manB,5)*60000; peRun={kind:'manuel',running:false,faz:'hazir',left:w,total:w,work:w,break:b,tamam:0,baslik:'Manuel'}; }
+}
+function peRunState(){
+  const R=peRun; if(!R) return {faz:'hazir',kalan:0,pos:0,tamam:0,baslik:''};
+  if(R.running){
+    let left=R.endAt-Date.now();
+    if(left<=0){
+      if(R.kind==='deneme'||R.faz==='son'){ R.running=false; R.faz='doldu'; R.left=0; }
+      else if(R.faz==='calis'){ R.faz='mola'; R.tamam=(R.tamam||0)+1; R.total=R.break; R.endAt=Date.now()+R.break; left=R.break; }
+      else { R.faz='calis'; R.total=R.work; R.endAt=Date.now()+R.work; left=R.work; }
+    } else R.left=left;
+  }
+  const tot=R.total||1, kalan=Math.max(0,R.left), faz=R.faz;
+  return {faz:faz,kalan:kalan,pos:faz==='doldu'||faz==='bitti'?1:faz==='hazir'?0:1-kalan/tot,tamam:R.tamam||0,baslik:R.baslik||''};
+}
+function peOlcekUygula(){
+  const el=$('#pomo-ekran'); if(!el||!peCfg) return;
+  const s=peCfg.scale||{},a=peClamp(+s.all||1,0.6,1.8);
+  const set=(k,v)=>el.style.setProperty('--pe-'+k, String(peClamp(a*(+v||1),0.5,2.2)));
+  set('logo',s.logo); set('clock',s.clock); set('timer',s.timer); set('lab',s.labels);
+  ['logo','clock','timer','lab'].forEach(k=>{ const i=$('#pe-ol-'+k); if(i) i.value=String(Math.round(peClamp(+s[k==='labels'?'labels':k]||1,0.6,1.8)*10)); });
+}
+function peSyncUi(){
+  const el=$('#pomo-ekran'); if(!el||!peCfg) return;
+  el.classList.remove('evde','manuel','deneme'); el.classList.add(peCfg.mod||'evde');
+  document.querySelectorAll('.pemods [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===peCfg.mod));
+  const ay=$('#pe-ayar'); if(ay) ay.hidden=!peCfg.ayar;
+  const ab=$('#pe-ayarbtn'); if(ab) ab.classList.toggle('on',!!peCfg.ayar);
+  const bas=$('#pe-baslik'); if(bas) bas.textContent=peCfg.mod==='deneme'?'Deneme sınavı':peCfg.mod==='manuel'?'Manuel sayaç':'Evde Kütüphane';
+  const R=peRun, dur=$('#pe-dur'), baslat=$('#pe-baslat');
+  if(baslat){ baslat.disabled=!!(R&&R.running); baslat.textContent=(R&&R.faz!=='hazir'&&R.faz!=='doldu'&&!R.running)?'▶ Devam':'▶ Başlat'; }
+  if(dur) dur.disabled=!(R&&R.running);
+  const sn=$('#pe-sinav'); if(sn) sn.textContent=peCfg.mod==='deneme'?(peDen().ad):'';
+  peOlcekUygula();
+  ['evW','evB','manW','manB'].forEach(k=>{
+    document.querySelectorAll(`.pechip[data-k="${k}"]`).forEach(b=>b.classList.toggle('on',+b.dataset.v===+peCfg[k]));
+  });
+  const map={cw:'evW',cb:'evB',mw:'manW',mb:'manB',mw2:'manW',mb2:'manB'};
+  Object.keys(map).forEach(id=>{ const i=$('#pe-'+id); if(i&&document.activeElement!==i) i.value=String(peCfg[map[id]]); });
+  document.querySelectorAll('[data-action=pedeneme]').forEach(b=>b.classList.toggle('on',b.dataset.id===peCfg.deneme));
+}
+function peTick(){
+  const el=$('#pomo-ekran'); if(!el){ if(peT){clearInterval(peT);peT=null} return; }
+  if(!peCfg) peCfg=peYukle();
+  const ev=peEv(),d=nowPomo(),mod=peCfg.mod||'evde';
+  const x=mod==='evde'?peEvdeState(ev,peCfg.evW,peCfg.evB):peRunState();
+  if(peFaz&&peFaz!==x.faz&&(x.faz==='calis'||x.faz==='mola'||x.faz==='bitti'||x.faz==='doldu')) peBeep();
+  peFaz=x.faz;
+  ['once','calis','mola','bitti','hazir','doldu','uy15','uy5'].forEach(c=>el.classList.remove(c));
+  el.classList.add(x.faz==='doldu'?'doldu':x.faz);
+  if((mod==='deneme')&&x.faz==='calis'&&x.kalan>0){
+    if(x.kalan<=5*60000) el.classList.add('uy5');
+    else if(x.kalan<=15*60000) el.classList.add('uy15');
+  }
+  let lab='',no='';
+  if(mod==='evde'){
+    lab={once:'Başlamasına',calis:'Çalışma',mola:'Mola',bitti:'Bugünkü Evde Kütüphane bitti'}[x.faz];
+    no={once:'Oturum '+ev.bas+"'te başlar",calis:(x.tamam+1)+'. pomodoro',mola:x.tamam+'. pomodoro bitti',bitti:x.tamam+' pomodoro tamamlandı'}[x.faz];
+  } else if(mod==='deneme'){
+    lab=x.faz==='doldu'?'Süre doldu':x.faz==='hazir'?'Hazır':'Kalan süre';
+    no=x.faz==='doldu'?(x.baslik+' bitti'):x.baslik;
+  } else {
+    lab=x.faz==='doldu'?'Süre doldu':x.faz==='hazir'?'Hazır':x.faz==='mola'?'Mola':'Çalışma';
+    no=x.faz==='mola'?(x.tamam+'. pomodoro bitti'):((x.tamam+(x.faz==='calis'?1:0))||1)+'. pomodoro';
+    if(x.faz==='hazir') no=peCfg.manW+' dk çalışma · '+peCfg.manB+' dk mola';
+    if(x.faz==='doldu') no='Manuel sayaç';
+  }
+  $('#pe-l').textContent=lab;
+  $('#pe-t').textContent=(x.faz==='bitti'||x.faz==='doldu')?(x.faz==='doldu'?'00:00':'✔'):mmss(x.kalan);
+  $('#pe-n').textContent=no;
+  $('#pe-d').textContent=peTarih(d);
+  $('#pe-saat').textContent=peSaat(d);
+  const C=2*Math.PI*52,pr=x.faz==='bitti'||x.faz==='doldu'?1:x.faz==='once'||x.faz==='hazir'?0:(x.pos||0);
+  const ring=$('#pe-ring'); if(ring){ ring.style.strokeDasharray=String(C); ring.style.strokeDashoffset=String(C*(1-pr)); }
+  const foot=$('#pe-f');
+  if(foot){
+    if(mod==='evde') foot.textContent=x.faz==='bitti'?'Yarın görüşmek üzere':'Oturum '+ev.bas+'–'+ev.bit+' · çalışma '+peCfg.evW+' / mola '+peCfg.evB+' dk';
+    else if(mod==='deneme') foot.textContent=x.faz==='doldu'?'Kalemleri bırakın':'Tek oturum · mola yok · son 15 ve 5 dk uyarı';
+    else foot.textContent=x.faz==='doldu'?'Sıfırlayıp yeniden başlatabilirsiniz':'Çalışma '+peCfg.manW+' dk · mola '+peCfg.manB+' dk';
+  }
+  peSyncUi();
+}
+function peAc(){
+  if(!peCfg) peCfg=peYukle();
+  peSes=!!peCfg.ses;
+  if($('#pomo-ekran')){ peTick(); return; }
+  document.body.insertAdjacentHTML('beforeend',peHTML());
+  if(peCfg.light){ $('#pomo-ekran').classList.add('light'); const img=$('#pomo-ekran .pelogo'); if(img) img.src=LOGO.dark; }
+  const sb=$('#pe-ses'); if(sb){ sb.textContent=peSes?'🔊 Ses açık':'🔇 Ses kapalı'; sb.setAttribute('aria-label',peSes?'Geçiş sesi açık':'Geçiş sesi kapalı'); }
+  if(peCfg.mod!=='evde') peYeniRun(peCfg.mod);
+  peFaz=null; peTick(); if(!peT) peT=setInterval(peTick,200);
+}
+function peCikfs(){
+  const fs=document.fullscreenElement||document.webkitFullscreenElement; if(!fs) return;
+  const x=document.exitFullscreen||document.webkitExitFullscreen; if(x) x.call(document);
+}
+function peKapat(){ peCikfs(); const el=$('#pomo-ekran'); if(el) el.remove(); if(peT){clearInterval(peT);peT=null} peFaz=null; peRun=null; }
+function peFs(){
+  const el=$('#pomo-ekran'); if(!el) return;
+  if(document.fullscreenElement||document.webkitFullscreenElement){ peCikfs(); return; }
+  const req=el.requestFullscreen||el.webkitRequestFullscreen; if(req) req.call(el);
+}
+function peTema(){
+  const el=$('#pomo-ekran'); if(!el) return;
+  el.classList.toggle('light'); peCfg.light=el.classList.contains('light'); peKaydet();
+  const img=$('#pomo-ekran .pelogo'); if(img) img.src=peCfg.light?LOGO.dark:LOGO.white;
+}
+function peSesAcKapa(){
+  peSes=!peSes; peCfg.ses=peSes; peKaydet();
+  const b=$('#pe-ses'); if(b){ b.textContent=peSes?'🔊 Ses açık':'🔇 Ses kapalı'; b.setAttribute('aria-label',peSes?'Geçiş sesi açık':'Geçiş sesi kapalı'); }
+  if(peSes){ try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ if(!peCtx) peCtx=new AC(); if(peCtx.state==='suspended') peCtx.resume(); } }catch(err){} }
+}
+function peMod(m){
+  if(m!=='evde'&&m!=='manuel'&&m!=='deneme') return;
+  peCfg.mod=m; peKaydet(); peFaz=null;
+  if(m==='evde') peRun=null; else peYeniRun(m);
+  peTick();
+}
+function peOlcek(k,d){
+  const s=peCfg.scale;
+  if(k==='all') s.all=peClamp(Math.round((+s.all||1)*10+d)/10,0.6,1.8);
+  else { const key=k==='lab'?'labels':k; s[key]=peClamp(Math.round((+s[key]||1)*10+d)/10,0.6,1.8); }
+  peKaydet(); peOlcekUygula();
+}
+function peOlcekSlider(k,val){
+  const key=k==='lab'?'labels':k; peCfg.scale[key]=peClamp((+val)/10,0.6,1.8); peKaydet(); peOlcekUygula();
+}
+function peSure(k,v){
+  v=peDk(v,k.indexOf('B')>=0?5:25); peCfg[k]=v; peKaydet();
+  if((k==='manW'||k==='manB')&&peCfg.mod==='manuel'&&(!peRun||peRun.faz==='hazir'||!peRun.running)) peYeniRun('manuel');
+  peTick();
+}
+function peDenemeSec(id){
+  if(!PE_DENEME.some(x=>x.id===id)) return;
+  peCfg.deneme=id; peKaydet();
+  if(peCfg.mod==='deneme'&&(!peRun||peRun.faz==='hazir'||peRun.faz==='doldu'||!peRun.running)) peYeniRun('deneme');
+  peTick();
+}
+function peBaslat(){
+  if(peCfg.mod==='evde') return;
+  if(!peRun||peRun.faz==='doldu'||peRun.faz==='bitti') peYeniRun(peCfg.mod);
+  if(peRun.faz==='hazir') peRun.faz=peRun.kind==='deneme'?'calis':'calis';
+  peRun.running=true; peRun.endAt=Date.now()+Math.max(0,peRun.left||peRun.total); peTick();
+}
+function peDur(){ if(!peRun||!peRun.running) return; peRun.left=Math.max(0,peRun.endAt-Date.now()); peRun.running=false; peTick(); }
+function peSifir(){ if(peCfg.mod==='evde') return; peYeniRun(peCfg.mod); peFaz=null; peTick(); }
+
 /* ---------- ekran parçaları (client2/3'ten çağrılır) ---------- */
 function v11PanelHTML(){
   if(!newApi11()) return '';
@@ -2466,6 +2834,7 @@ function v11VeliExtra(s){
 function v11AfterRender(){
   const th=$('#thread'); if(th) th.scrollTop=th.scrollHeight;
   if($('#pomo')){ pomoTick(); if(!pomoT) pomoT=setInterval(pomoTick,1000); }
+  if($('#pomo-ekran')) peTick();
 }
 
 /* ---------- olaylar ---------- */
@@ -2551,6 +2920,19 @@ function v11Action(a,el,s,id,e){
    case 'evrapduz': S.evRap=true;render();return true;
    case 'evgun': S.evT=isoAdd(S.evT||D.today.iso,+el.dataset.n);if(S.evT>D.today.iso)S.evT=D.today.iso;render();return true;
    case 'evayar': {btnBusy(el,true);call('evdeAyarKaydet',{meet:$('#ea-m').value.trim(),bas:$('#ea-b').value,bit:$('#ea-e').value,aktif:$('#ea-a').checked}).then(a=>{Object.assign(D.evde,{aktif:a.aktif,bas:a.bas,bit:a.bit,meet:a.meet,meetVar:!!a.meet});S.evR=null;render();toast('✅ Evde Kütüphane ayarları kaydedildi')}).catch(()=>btnBusy(el,false));return true;}
+   case 'pomoyansit': peAc();return true;
+   case 'pefs': peFs();return true;
+   case 'petema': peTema();return true;
+   case 'peses': peSesAcKapa();return true;
+   case 'pekapat': peKapat();return true;
+   case 'pemod': peMod(el.dataset.m);return true;
+   case 'peayar': peCfg.ayar=!peCfg.ayar; peKaydet(); peSyncUi();return true;
+   case 'peolcek': peOlcek(el.dataset.k,+el.dataset.d);return true;
+   case 'pechip': peSure(el.dataset.k,el.dataset.v);return true;
+   case 'pedeneme': peDenemeSec(el.dataset.id);return true;
+   case 'pebaslat': peBaslat();return true;
+   case 'pedur': peDur();return true;
+   case 'pesifir': peSifir();return true;
    case 'evveli': S.qTip='evde';S.qd=null;S.qL=null;S.view='sira';render();window.scrollTo(0,0);return true;
    case 'evyenile': API('getEvde',S.token).then(r=>{D.evde=r;render()}).catch(()=>{});return true;
   }
@@ -2566,6 +2948,11 @@ function katSecModal(s){
 }
 document.addEventListener('change',e=>{
   const t=e.target; if(!t||!newApi11()) return;
+  if(t.id&&t.id.indexOf('pe-ol-')===0){ peOlcekSlider(t.id.slice(6),t.value); return; }
+  if(t.id==='pe-cw'){ peSure('evW',t.value); return; }
+  if(t.id==='pe-cb'){ peSure('evB',t.value); return; }
+  if(t.id==='pe-mw'||t.id==='pe-mw2'){ peSure('manW',t.value); return; }
+  if(t.id==='pe-mb'||t.id==='pe-mb2'){ peSure('manB',t.value); return; }
   const s=stu();
   if(t.id==='msg-new'&&t.value){S.sid=t.value;S.view='mesaj';S.msgKanal='ogr';S.week=D.today.monday;render();ensureFull(stu());return}
   if(t.id==='gk-src'&&s){const W=wkOf(s);$('#gk-list').innerHTML=gkList(((W&&W.tasks[+t.value])||[]).slice().sort((a,b)=>a.time<b.time?-1:1));return}
@@ -2579,11 +2966,14 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target; if(!t) return;
+  if(t.id&&t.id.indexOf('pe-ol-')===0){ peOlcekSlider(t.id.slice(6),t.value); return; }
   if(t.matches&&t.matches('.kf')&&S.kf){S.kf[t.dataset.f]=t.value;return}
   if(t.matches&&t.matches('.kk')&&S.kf){const x=S.kf.konular[+t.dataset.i];if(x)x[t.dataset.f]=t.value;return}
   if(t.id==='kat-q'){S.katQ=t.value;const pos=t.selectionStart;render();const q=$('#kat-q');if(q){q.focus();q.setSelectionRange(pos,pos)}}
 });
-document.addEventListener('keydown',e=>{ if(e.target&&e.target.id==='msg-in'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){const b=document.querySelector('[data-action="sendmsg"]');if(b)b.click()} });
+document.addEventListener('keydown',e=>{ if(e.target&&e.target.id==='msg-in'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){const b=document.querySelector('[data-action="sendmsg"]');if(b)b.click()}
+  if(e.key==='Escape'&&$('#pomo-ekran')&&!(document.fullscreenElement||document.webkitFullscreenElement)) peKapat();
+});
 
 
 /* ---------- olaylar ---------- */
