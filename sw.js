@@ -1,8 +1,9 @@
-/* Kukul Hoca Koçluk — service worker (kh-pwa-v1)
-   Navigasyon: önce ağ, olmazsa offline.html.
+/* Kukul Hoca Koçluk — service worker (kh-pwa-v2, v12)
+   Navigasyon: önce ağ; ağ 3,5 sn içinde yanıt vermezse son kayıtlı sayfa hemen açılır (arkada güncellenir); hiç yoksa offline.html.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz.
    Yalnızca aynı kökendeki statik dosyalar önbelleğe alınır. */
-var CACHE = 'kh-pwa-v1';
+var CACHE = 'kh-pwa-v2';
+var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
   '/',
@@ -12,7 +13,10 @@ var PRECACHE = [
   '/icon-512.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
-  '/favicon.png'
+  '/favicon.png',
+  '/logo-kh-256.png',
+  '/logo-kh-white-256.png',
+  '/chart-4.4.1.umd.js'
 ];
 
 function isGoogleApi(url) {
@@ -56,20 +60,37 @@ self.addEventListener('fetch', function (event) {
     (req.destination === 'document') ||
     ((req.headers.get('accept') || '').indexOf('text/html') !== -1 && url.pathname === '/');
 
-  if (isNav) {
+  var isApp = url.pathname === '/' || url.pathname === '/index.html';
+  if (isNav && !isApp) {
     event.respondWith(
-      fetch(req).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
-        }
-        return res;
-      }).catch(function () {
-        return caches.match(req).then(function (cached) {
-          return cached || caches.match(OFFLINE_URL);
-        });
+      fetch(req).catch(function () {
+        return caches.match(req).then(function (cached) { return cached || caches.match(OFFLINE_URL); });
       })
     );
+    return;
+  }
+  if (isNav) {
+    event.respondWith(new Promise(function (resolve) {
+      var settled = false;
+      var net = fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put('/', copy); }).catch(function () {});
+        }
+        return res;
+      });
+      var fallback = function () {
+        return caches.match('/');
+      };
+      var timer = setTimeout(function () {
+        fallback().then(function (c) { if (c && !settled) { settled = true; resolve(c); } });
+      }, NAV_TIMEOUT_MS);
+      net.then(function (res) { clearTimeout(timer); if (!settled) { settled = true; resolve(res); } })
+        .catch(function () {
+          clearTimeout(timer);
+          fallback().then(function (c) { if (!settled) { settled = true; resolve(c || caches.match(OFFLINE_URL)); } });
+        });
+    }));
     return;
   }
 
