@@ -1,8 +1,10 @@
-/* Kukul Hoca Koçluk — service worker (kh-pwa-v3, v13; v12 ile aynı davranış, yalnız önbellek adı yenilendi)
-   Navigasyon: önce ağ; ağ 3,5 sn içinde yanıt vermezse son kayıtlı sayfa hemen açılır (arkada güncellenir); hiç yoksa offline.html.
-   Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz.
-   Yalnızca aynı kökendeki statik dosyalar önbelleğe alınır. */
-var CACHE = 'kh-pwa-v3';
+/* Kukul Hoca Koçluk — service worker (kh-pwa-v16)
+   Navigasyon (HTML): önce ağ; ağ 3,5 sn içinde yanıt vermezse son kayıtlı sayfa hemen açılır (arkada güncellenir); hiç yoksa offline.html.
+   Çekirdek dosyalar kurulumda önbelleğe alınır. Sürüm adlı büyük dosyalar (SheetJS xlsx-0.20.3, Chart.js 4.4.1) ilk kullanımda
+   önbelleğe alınır ve sonra önbellekten açılır (ad değişmedikçe içerik değişmez). Diğer statik dosyalar: önbellek + arkada tazele.
+   Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz. Yalnızca aynı kökendeki dosyalar önbelleğe alınır.
+   v14: bildirime dokununca uygulama açılır / öne gelir. */
+var CACHE = 'kh-pwa-v16';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
@@ -18,6 +20,7 @@ var PRECACHE = [
   '/logo-kh-white-256.png',
   '/chart-4.4.1.umd.js'
 ];
+var VERSIONED = /\/(?:xlsx-0\.20\.3\.full\.min\.js|chart-4\.4\.1\.umd\.js)$/;
 
 function isGoogleApi(url) {
   try {
@@ -44,6 +47,16 @@ self.addEventListener('activate', function (event) {
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) return list[i].focus(); }
+      if (self.clients.openWindow) return self.clients.openWindow('/?source=bildirim');
+    })
   );
 });
 
@@ -91,6 +104,20 @@ self.addEventListener('fetch', function (event) {
           fallback().then(function (c) { if (!settled) { settled = true; resolve(c || caches.match(OFFLINE_URL)); } });
         });
     }));
+    return;
+  }
+
+  /* sürüm adlı büyük dosyalar: önbellekte varsa oradan, yoksa ağdan alıp sakla */
+  if (VERSIONED.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        if (cached) return cached;
+        return fetch(req).then(function (res) {
+          if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {}); }
+          return res;
+        });
+      })
+    );
     return;
   }
 
