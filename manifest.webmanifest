@@ -3,13 +3,22 @@
   "short_name": "Kukul Hoca",
   "lang": "tr",
   "dir": "ltr",
-  "description": "LGS ve YKS öğrencileri için haftalık plan, deneme takibi ve veli raporu.",
+  "description": "LGS ve YKS öğrencileri için haftalık plan, deneme takibi, randevu ve veli raporu.",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "theme_color": "#1A365D",
   "background_color": "#F4F6FB",
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -28,6 +37,19 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Haftalık plan",
+      "short_name": "Plan",
+      "url": "/?source=pwa&v=hafta",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
