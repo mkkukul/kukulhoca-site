@@ -1,8 +1,8 @@
-/* Kukul Hoca Koçluk — service worker (kh-pwa-v2, v12)
+/* Kukul Hoca Koçluk — service worker (kh-pwa-v3, v13; v12 ile aynı davranış, yalnız önbellek adı yenilendi)
    Navigasyon: önce ağ; ağ 3,5 sn içinde yanıt vermezse son kayıtlı sayfa hemen açılır (arkada güncellenir); hiç yoksa offline.html.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz.
    Yalnızca aynı kökendeki statik dosyalar önbelleğe alınır. */
-var CACHE = 'kh-pwa-v2';
+var CACHE = 'kh-pwa-v3';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [

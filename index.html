@@ -830,6 +830,65 @@ tr.sum.tot td.gtop{background:#EEF4FF}
 .dndbar span.dndover{background:#1A365D!important;color:#fff;outline:none!important}
 .evkoc{display:block;color:var(--mute);font-weight:700;font-size:11.5px;margin-top:2px;white-space:nowrap}
 
+/* ---------- v13 ---------- */
+.btn.xs{min-height:30px;padding:4px 10px;font-size:12.5px;border-radius:9px;gap:4px}
+.turb{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;vertical-align:1px}
+.turb.on{background:#E3EEFF;color:#1E4FA3}.turb.yy{background:#F1E8FF;color:#5B2D91}
+.rvacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rvnotes{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:13px;font-weight:700;color:var(--ink)}
+.rvnotes span{background:#F6F8FC;border-radius:8px;padding:4px 8px}
+.rvline.done .rvd b{text-decoration:line-through;opacity:.7}
+.rvline.talep{opacity:.85}
+.hatcard .h2 small{margin-left:auto}
+.hatrow{display:flex;gap:10px;padding:10px 8px;border-radius:12px;border-bottom:1px dashed var(--line)}
+.hatrow:last-of-type{border-bottom:0}
+.hatrow.soon{background:var(--orangebg);border:1px solid #F5C76B}
+.hatrow.past{opacity:.6}
+.hatrow.ok .rvd b{color:var(--green)}
+.soontxt{color:#B45309;font-weight:900}
+.hatbtn{background:#EEF2F9;color:var(--navy)}.hatbtn.on{background:var(--greenbg);color:var(--green)}
+.talepcard{border:2px solid #F5C76B}
+.v13note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.btn.join{background:#1A73E8;color:#fff;min-height:36px;padding:6px 12px;font-size:13.5px;flex:none;flex-direction:column;gap:0;line-height:1.15}
+.btn.join.bekle{background:#E8EEF8;color:#5C6F8C;cursor:default;pointer-events:none}
+.btn.join.bekle small{font-size:10.5px;font-weight:700}
+.btn.join.acik{box-shadow:0 0 0 0 rgba(26,115,232,.5);animation:joinp 1.8s infinite}
+@keyframes joinp{0%{box-shadow:0 0 0 0 rgba(26,115,232,.45)}70%{box-shadow:0 0 0 10px rgba(26,115,232,0)}100%{box-shadow:0 0 0 0 rgba(26,115,232,0)}}
+.task.rvtask .btn.join{margin-left:auto}
+.rvcard .h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rvcard .h2 .btn{margin-left:auto}
+.musl{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.musrow{display:flex;align-items:center;gap:10px;background:#F6F8FC;border-radius:12px;padding:8px 10px}.musrow span{flex:1;color:var(--mute);font-weight:700;font-size:13.5px}
+.musform{margin-top:10px;box-shadow:none;border:1px solid var(--line)}
+.slotg{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.chip.slot{font-size:13.5px;min-height:34px;padding:6px 12px}.chip.slot small{color:var(--mute);font-weight:700}.chip.slot.on{background:var(--navy);color:#fff}.chip.slot.on small{color:#DAE8FC}
+.qsbtn{margin-right:4px}
+.qsside{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);margin:4px 12px 8px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:14px;text-align:left}
+.qsside svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}.qsside span{flex:1}
+.qsside kbd{font-family:inherit;font-size:11px;opacity:.75;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:1px 5px}
+.qslist{display:flex;flex-direction:column;gap:4px;margin-top:10px;max-height:52vh;overflow:auto}
+.qsit{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:12px;background:#fff;width:100%}
+.qsit .avatar{width:36px;height:36px;font-size:12px;flex:none}
+.qsit span{display:flex;flex-direction:column;min-width:0}.qsit small{color:var(--mute);font-weight:700;font-size:12.5px}
+.qsit.on,.qsit:hover{background:#EEF2F9}
+.mbusy{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.88);border-radius:inherit;text-align:center;padding:20px}
+.mbusy b{color:var(--navy);font-size:17px}.mbusy small{color:var(--mute);font-weight:700}
+.modal{position:relative}
+.modal.wide{max-width:920px}
+.bkdrop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed #B9C7DD;border-radius:16px;padding:18px;cursor:pointer;background:#F8FAFD;margin-bottom:10px}
+.bkdrop input{max-width:100%}.bkdrop small{color:var(--mute);font-weight:700}
+.bkfile{margin:12px 0 6px;font-weight:700}
+.bkmapw{margin:8px 0;background:#F6F8FC;border-radius:12px;padding:8px 12px}.bkmapw summary{cursor:pointer;font-weight:800;color:var(--navy)}
+.bkmaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;padding-bottom:6px}
+.bksum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 6px}.bksum .inp{flex:1;min-width:160px;min-height:36px;padding:6px 10px}
+.bktab{width:100%;border-collapse:collapse;font-size:13px}.bktab th,.bktab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.bktab th{background:#F6F8FC;font-weight:800;color:var(--navy);position:sticky;top:0}
+.bktab tr.var td,.bktab tr.tekrar td{opacity:.6}.bktab tr.eksik td{background:var(--redbg)}
+.bktab .no{color:var(--red);font-weight:700}
+.bkwa{display:flex;gap:4px;flex-wrap:wrap}
+.badge.grey{background:#EEF2F9;color:var(--mute)}
+.qsbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+@media (max-width:640px){.rvline.v13{flex-wrap:wrap}.rvline.v13 .rvt{flex:1 1 0;min-width:0}.rvline.v13>.btn.join,.rvtask>.btn.join{flex:1 0 100%;margin-left:0;flex-direction:row;gap:6px;justify-content:center;min-height:44px}.rvtask{flex-wrap:wrap}.rvtask .tx{flex:1 1 0;min-width:0}.rvcard .h2 .btn{margin-left:0;width:100%}}
+
 </style>
 </head>
 <body>
@@ -839,7 +898,7 @@ tr.sum.tot td.gtop{background:#EEF4FF}
 /* Kukul Hoca Koçluk — statik site ayarı.
    Apps Script "Web uygulaması" adresi (…/exec). Değişirse SADECE burayı güncelleyin. */
 window.KH_CONFIG = {
-  EXEC_URL: 'https://script.google.com/macros/s/AKfycbw2Ashoya7C_Phk8UExmXVo2UdKwdkhxuUF8DZfK87mRCnnZMhupy_KtNUrYRIimWAklw/exec',
+  EXEC_URL: 'https://script.google.com/macros/s/AKfycbwYzM93dbboIN0C2n9Jd437SUI3x_vZ3xmpD2Qpvu7JmS42aEEquD2Vyr7Ny-R2tYV-/exec',
   TIMEOUT_MS: 60000
 };
 </script>
@@ -984,7 +1043,13 @@ const msgOf=e=>String((e&&e.message)||e||'Bir hata oluştu').replace(/^(Exceptio
 /* v12: aynı anda yapılan çağrılar TEK istekte (batch) gider; okuma çağrıları bağlantı yavaşsa kendiliğinden tekrar denenir. */
 const READ_FN=/^(get|list)/, NO_BATCH=new Set(['login','logout','ping','batch','denemeOku','kitapOku']);
 let bQ=[],bT=null;
+/* v13: yazma sayacı — arkada yenileme (dcRefresh), yazmadan önce başlamış eski veriyi uygulamasın */
+let WSEQ=0,WPEND=0;const NO_WCOUNT=new Set(['login','logout','ping','batch']);
 function API(fn,...args){
+  if(!READ_FN.test(fn)&&!NO_WCOUNT.has(fn)){ WSEQ++;WPEND++; const p=API1(fn,...args); const done=()=>{WSEQ++;WPEND=Math.max(0,WPEND-1)}; p.then(done,done); return p; }
+  return API1(fn,...args);
+}
+function API1(fn,...args){
   if(D&&+D.apiV>=12&&window.KH_CONFIG&&!NO_BATCH.has(fn)) return new Promise((res,rej)=>{bQ.push({fn,args,res,rej});if(!bT)bT=setTimeout(bFlush,15)});
   return apiRetry(fn,args);
 }
@@ -1121,10 +1186,10 @@ function render(){
   const navHtml=nav.map(n=>`<button class="${S.view===n[0]?'on':''}" data-action="nav" data-v="${n[0]}"><span class="ic">${n[2]}</span>${n[1]}${navBadge(n[0])}</button>`).join('');
   root.innerHTML=`<div class="app ${showNav?'hasnav':''}">
     <aside class="side"><div class="logo">${logo('white','',40)}Kukul Hoca Koçluk</div>
-      <nav>${navHtml}</nav>
+      ${coach&&typeof qsButton==='function'&&STUDENTS.length?'<button class="qsside" data-action="qsac">'+ICON.search+'<span>Öğrenci ara</span><kbd>Ctrl K</kbd></button>':''}<nav>${navHtml}</nav>
       <div class="foot"><b>${esc(who)}</b><span style="opacity:.7">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span><div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
     <div class="content">
-      <header class="top"><div class="logo">${logo('white','',34)}Kukul Hoca Koçluk</div><div class="userchip"><span class="nmx">${esc(who)}</span><button class="icb" data-action="pw" aria-label="Şifre değiştir">${ICON.key}</button><button data-action="logout">Çıkış</button></div></header>
+      <header class="top"><div class="logo">${logo('white','',34)}Kukul Hoca Koçluk</div><div class="userchip">${coach&&typeof qsButton==='function'?qsButton():''}<span class="nmx">${esc(who)}</span><button class="icb" data-action="pw" aria-label="Şifre değiştir">${ICON.key}</button><button data-action="logout">Çıkış</button></div></header>
       <main class="main" id="main">${viewHTML()}</main>
     </div>
     ${showNav?`<nav class="bottom">${navHtml}</nav>`:''}
@@ -1219,7 +1284,7 @@ function panelHTML(){
     </div>`}).join('');
   const td=dateOf(TODAY_IDX);
   return `${versionBanner()}<div class="pagehead"><div><h1>Koç Paneli</h1><p>${DAYFULL[TODAY_IDX]}, ${td.getDate()} ${MONTHS[td.getMonth()]} · Bu haftanın özeti</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${newApi11()?`<button class="btn ghost" data-action="topluac">➕ Toplu görev</button>`:''}${newApi()?`<button class="btn ghost" data-action="nav" data-v="bildirim">🔔 Hatırlatma & Rapor</button>`:''}${D.dbUrl?`<a class="btn ghost desk-only" style="text-decoration:none" href="${esc(D.dbUrl)}" target="_blank" rel="noopener">Tabloyu aç</a>`:''}<button class="btn desk-only" data-action="addstu">+ Öğrenci ekle</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${newApi11()?`<button class="btn ghost" data-action="topluac">➕ Toplu görev</button>`:''}${newApi()?`<button class="btn ghost" data-action="nav" data-v="bildirim">🔔 Hatırlatma & Rapor</button>`:''}${D.dbUrl?`<a class="btn ghost desk-only" style="text-decoration:none" href="${esc(D.dbUrl)}" target="_blank" rel="noopener">Tabloyu aç</a>`:''}${typeof bulkBtn==='function'?bulkBtn():''}<button class="btn desk-only" data-action="addstu">+ Öğrenci ekle</button></div></div>
     <div class="kpis">
      <div class="kpi"><small>ÖĞRENCİ SAYISI</small><b>${act.length}</b></div>
      <div class="kpi"><small>ORT. HAFTALIK BAŞARI</small><b>%${avg}</b></div>
@@ -1893,6 +1958,7 @@ function exportWeekXlsx(s){
 
 /* ---------- 10. ek olaylar ---------- */
 function extraAction(a,el,s,id,e){
+  if(typeof v13Action==='function'&&v13Action(a,el,s,id,e)) return;
   if(typeof v12Action==='function'&&v12Action(a,el,s,id,e)) return;
   if(typeof v11Action==='function'&&v11Action(a,el,s,id,e)) return;
   if(typeof v10Action==='function'&&v10Action(a,el,s,id)) return;
@@ -3289,18 +3355,21 @@ function dcShow(u,token){
 function syncPill(on){ let el=$('#syncpill'); if(on&&!el){el=document.createElement('div');el.id='syncpill';el.className='syncpill';el.textContent='↻ Güncelleniyor…';document.body.appendChild(el)} if(!on&&el) el.remove(); }
 const dcSafe=()=>!document.querySelector('#layer .ov')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 function dcApply(d){ D=d; applyData(); render(); dcSave(); S.dcStale=false; S.dcNext=null; v12AfterLoad(); }
-function dcRefresh(){
-  syncPill(true);
-  API('getData',S.token).then(d=>{ if(!S.token) return; if(dcSafe()) dcApply(d); else S.dcNext=d; })
+function dcRefresh(n){
+  n=n||0; syncPill(true); const w0=WSEQ;
+  API('getData',S.token).then(d=>{ if(!S.token) return;
+    if(WSEQ!==w0||WPEND>0){ if(n<6) setTimeout(()=>dcRefresh(n+1),WPEND?1500:300); return; }   /* v13: arada yazma oldu → bu yanıt eski olabilir */
+    if(dcSafe()) dcApply(d); else S.dcNext={d,w:WSEQ}; })
   .catch(e=>{ if(String(msgOf(e)).indexOf('Oturum')>=0||/OTURUM/.test(String(e&&e.message))){ toast(msgOf(e)); doLogout(true); } else if(!isNetErr(e)) toast('⚠ '+msgOf(e)); })
   .finally(()=>syncPill(false));
 }
-function dcPending(){ if(S.dcNext&&S.token) setTimeout(()=>{ if(S.dcNext&&dcSafe()) dcApply(S.dcNext); },0); }
+function dcPending(){ if(S.token&&(S.dcNext||S.swrRender)) setTimeout(()=>{ if(!dcSafe()) return; if(S.dcNext){ const x=S.dcNext; S.dcNext=null; if(x.w!==WSEQ||WPEND>0){ dcRefresh(); return; } dcApply(x.d); } else if(S.swrRender){ S.swrRender=false; render(); } },0); }
 function netRetryBox(){ NET.fail=true; netBar(); }
 window.addEventListener('load',()=>{ if(typeof Chart!=='undefined'&&D&&document.querySelector('#root canvas')&&dcSafe()) render(); });
 
 /* ---------- koç: hoş geldin + kılavuz · yönetici: konu listesi güncelle ---------- */
 function v12AfterLoad(){
+  try{ if(typeof v13AfterLoad==='function') v13AfterLoad(); }catch(e){}
   try{
     if(S.role!=='koc'||!D||!D.me||D.me.admin||D.mustChange) return;
     const k='kh_kw_'+D.me.id; if(localStorage.getItem(k)||document.querySelector('#layer .ov')) return;
@@ -3394,6 +3463,612 @@ function v12Action(a,el,s,id,e){
 }
 
 
+/* =====================================================================
+   v13 — 4. güncelleme: randevuya ders türü + Meet linki · WhatsApp'tan tek tıkla · bugün hatırlatılacaklar
+   hız (öğrenci eklerken kaplama, eski veriyi göster + arkada yenile, önceden çekme) · tekrarlayan randevu
+   müsaitlik takvimi + randevu talebi · hızlı arama (/ veya Ctrl+K) · ders notu ve ödev · Excel/CSV'den toplu öğrenci
+   (Sunucu sürüm 13 değilse bu bölümler gizlenir; eski özellikler aynen çalışır.)
+   ===================================================================== */
+const API_V13=13;
+const newApi13=()=>!!(D&&+D.apiV>=API_V13);
+
+/* ---------- saf yardımcılar (test/v13 içinde Node ile sınanır) ---------- */
+const TRF={'ı':'i','İ':'i','I':'i','ğ':'g','Ğ':'g','ü':'u','Ü':'u','ş':'s','Ş':'s','ö':'o','Ö':'o','ç':'c','Ç':'c','â':'a','Â':'a','î':'i','Î':'i','û':'u','Û':'u'};
+const trFold=s=>String(s==null?'':s).replace(/[ıİIğĞüÜşŞöÖçÇâÂîÎûÛ]/g,c=>TRF[c]).toLowerCase();
+/* Türkiye telefonunu WhatsApp biçimine çevirir: 0532 123 45 67 / +90 532… / 5321234567 → 905321234567. Anlaşılmazsa ''. */
+function trPhone(v){
+  let d=String(v==null?'':v).replace(/\D/g,'');
+  if(!d) return '';
+  if(d.indexOf('00')===0) d=d.slice(2);
+  if(d.length===11&&d[0]==='0') d='9'+d;
+  if(d.length===10&&d[0]!=='0') d='90'+d;
+  if(d.length===12&&d.indexOf('90')===0) return d;
+  if(d.length>=11&&d.length<=15&&d.indexOf('90')!==0&&d[0]!=='0') return d;   /* yurt dışı numara */
+  return '';
+}
+function waLink(phone,msg){ return 'https://wa.me/'+trPhone(phone)+'?text='+encodeURIComponent(String(msg||'')); }
+const safeHref=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||''))?String(u):'';
+const hmMin=hm=>{const p=String(hm||'').split(':');return (+p[0]||0)*60+(+p[1]||0)};
+const MONTHS13=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const GUN13=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+function isoAdd13(iso,n){const p=String(iso).split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]+n)).toISOString().slice(0,10)}
+function gunIdx13(iso){const p=String(iso).split('-').map(Number);return (new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay()+6)%7}
+function tarihUzun(iso){const p=String(iso).split('-').map(Number);return p[2]+' '+MONTHS13[p[1]-1]+' '+p[0]}
+function gunEtiket(iso,bugun){ if(bugun&&iso===bugun) return 'Bugün'; if(bugun&&iso===isoAdd13(bugun,1)) return 'Yarın'; return GUN13[gunIdx13(iso)]; }
+const turAd=t=>t==='yuz_yuze'?'Yüz yüze ders':'Online ders';
+const turIc=t=>t==='yuz_yuze'?'🏫':'💻';
+/* Randevu hatırlatma mesajı (öğrenciye / veliye). r: randevu, o: {koc, bugun} */
+function rvMesaj(r,kime,o){
+  o=o||{};const ilk=String(r.ad||'').trim().split(/\s+/)[0]||'';
+  const satir=[ '📅 '+gunEtiket(r.tarih,o.bugun)+', '+tarihUzun(r.tarih)+' · saat '+r.saat,
+    turIc(r.dersTuru)+' '+turAd(r.dersTuru)+(r.sure?' · '+r.sure+' dk':'') ];
+  const link=r.dersTuru!=='yuz_yuze'?safeHref(r.meetLink):'';
+  if(link) satir.push('🔗 '+(kime==='veli'?'Ders linki: ':'Derse katıl: ')+link);
+  if(r.not) satir.push('📝 '+r.not);
+  const koc=o.koc||'Kukul Hoca';
+  if(kime==='veli') return 'Merhaba, ben '+koc+'. '+ilk+' için ders hatırlatması:\n'+satir.join('\n')+'\n\nİyi günler dileriz.';
+  return 'Merhaba '+ilk+' 👋\nDers hatırlatması:\n'+satir.join('\n')+'\n\nGörüşmek üzere! 💪\n'+koc;
+}
+/* Derse katıl düğmesinin durumu: 'yok' | 'bekle' (10 dk kala açılır) | 'acik' | 'bitti' */
+function joinState(r,nowMs){
+  if(!r||r.dersTuru==='yuz_yuze'||!safeHref(r.meetLink)||r.durum==='talep') return 'yok';
+  const p=String(r.tarih).split('-').map(Number),m=hmMin(r.saat);
+  const bas=new Date(p[0],p[1]-1,p[2],Math.floor(m/60),m%60).getTime(),bit=bas+((+r.sure||60)+15)*60000;
+  if(nowMs<bas-10*60000) return 'bekle';
+  if(nowMs<=bit) return 'acik';
+  return 'bitti';
+}
+function seriTarihleri(ilk,n){ const out=[];for(let i=0;i<n;i++) out.push(isoAdd13(ilk,7*i));return out; }
+/* Hızlı arama: ad, sınıf, kod, veli kodu ve telefonda; büyük/küçük harf ve Türkçe karakter fark etmez */
+function qsFilter(list,q,max){
+  const f=trFold(q).trim(); if(!f) return (list||[]).filter(s=>s.aktif!==false).slice(0,max||12);
+  const toks=f.split(/\s+/).filter(Boolean),dig=String(q).replace(/\D/g,'');
+  const out=[];
+  (list||[]).forEach(s=>{
+    const ad=trFold(s.ad),hay=ad+' '+trFold([s.sinif,s.kod,s.veliKod,s.tur,s.alan,s.kocAd].join(' '));
+    const tel=String(s.tel||'')+' '+String(s.veli||'');
+    const ok=toks.every(t=>hay.includes(t)||(dig.length>=3&&/^\d+$/.test(t)&&tel.includes(t)));
+    if(!ok) return;
+    let sc=0; if(ad.indexOf(toks[0])===0) sc+=3; if(ad.split(' ').some(w=>w.indexOf(toks[0])===0)) sc+=2; if(s.aktif!==false) sc+=1;
+    out.push({s,sc});
+  });
+  return out.sort((a,b)=>b.sc-a.sc||String(a.s.ad).localeCompare(String(b.s.ad),'tr')).slice(0,max||12).map(x=>x.s);
+}
+function slotGrupla(slotlar){ const g={};(slotlar||[]).forEach(x=>{(g[x.tarih]=g[x.tarih]||[]).push(x)});return Object.keys(g).sort().map(t=>({tarih:t,slotlar:g[t]})); }
+
+/* ---------- Excel / CSV toplu aktarım: başlık tanıma (K12net, Akbim, Eyotek ve benzeri) ---------- */
+const BK_ALANLAR=[['adSoyad','Ad Soyad'],['ad','Ad'],['soyad','Soyad'],['sinif','Sınıf'],['sube','Şube'],['tel','Öğrenci telefonu'],['veliAd','Veli adı'],['veliTel','Veli telefonu'],['veliTel2','Veli telefonu 2 (ilki boşsa)'],['okul','Okul'],['numara','Öğrenci no'],['sinav','Sınav (LGS/YKS)'],['alan','Alan'],['hedef','Hedef'],['not','Not']];
+const bkNorm=h=>trFold(h).replace(/[^a-z0-9]+/g,'');
+function bkAlan(h){
+  const n=bkNorm(h); if(!n) return '';
+  if(/^(tc|tckn|tcno|tckimlik|tckimlikno|kimlikno|kimliknumarasi|tcnumarasi|tckimliknumarasi)$/.test(n)||/tckimlik|kimlikno/.test(n)) return 'tc';
+  const tel=/tel|cep|gsm|telefon|phone|mobil/.test(n);
+  if(/veli|anne|baba|vasi/.test(n)) return tel?'veliTel':(/eposta|email|mail|meslek|adres|yakinlik/.test(n)?'':'veliAd');
+  if(tel) return 'tel';
+  if(/eposta|email|mail|adres|dogum|cinsiyet/.test(n)) return '';
+  if(/adsoyad|adisoyadi|adsoyadi|isimsoyisim|adveyasoyad|adisoyad/.test(n)) return 'adSoyad';
+  if(/soyad|soyisim/.test(n)) return 'soyad';
+  if(/sinif/.test(n)&&/sube/.test(n)) return 'sinif';
+  if(/sube/.test(n)) return 'sube';
+  if(/sinif|seviye|duzey/.test(n)) return 'sinif';
+  if(/okulno|ogrencino|ogrencinumarasi|numara|^no$|^okulnumarasi$/.test(n)) return 'numara';
+  if(/okul|kurum/.test(n)) return 'okul';
+  if(/hedef/.test(n)) return 'hedef';
+  if(/sinavturu|sinavtipi|^sinav$|^sinavlgsyks$|^grup$|program|^kurs(turu)?$/.test(n)) return 'sinav';
+  if(/^alan|alani$|puanturu/.test(n)) return 'alan';
+  if(/^not|notlar|aciklama|kocnotu/.test(n)) return 'not';
+  if(/^(ad|adi|isim|ismi|ogrenci|ogrenciadi|ogrenciismi|adiniz)$/.test(n)) return 'ad';
+  return '';
+}
+function bkDetect(headers){
+  const map={},tc=[];
+  (headers||[]).forEach((h,i)=>{const f=bkAlan(h);if(!f)return;if(f==='tc'){tc.push(i);return}if(map[f]===undefined)map[f]=i;else if(f==='veliTel'&&map.veliTel2===undefined)map.veliTel2=i;});
+  if(map.ad!==undefined&&map.soyad===undefined&&map.adSoyad===undefined){ map.adSoyad=map.ad; delete map.ad; }   /* "Öğrenci Adı" tek sütunsa tam ad kabul edilir */
+  return {map,tc};
+}
+function bkHeaderRow(rows){
+  let best=0,bi=0;
+  (rows||[]).slice(0,10).forEach((r,i)=>{const d=bkDetect(r).map,n=Object.keys(d).length+((d.adSoyad!==undefined||d.ad!==undefined)?2:0);if(n>best){best=n;bi=i}});
+  return bi;
+}
+function bkSinav(sinavHucre,sinif,varsayilan){
+  const s=trFold(sinavHucre);
+  if(/lgs/.test(s)) return 'LGS'; if(/yks|tyt|ayt|universite/.test(s)) return 'YKS';
+  const m=trFold(sinif).match(/\d{1,2}/); const n=m?+m[0]:0;
+  if(n>=5&&n<=8) return 'LGS'; if(n>=9&&n<=12) return 'YKS'; if(/mezun/.test(trFold(sinif))) return 'YKS';
+  return varsayilan==='LGS'?'LGS':'YKS';
+}
+function bkAlanDeger(v,vars){ const s=trFold(v),w=x=>new RegExp('(^|[^a-z])('+x+')([^a-z]|$)').test(s); if(/sozel/.test(s)||w('soz|ts')) return 'Sözel'; if(/esit/.test(s)||w('ea|tm')) return 'EA'; if(/sayisal/.test(s)||w('say|mf')) return 'Sayısal'; return vars||'Sayısal'; }
+function bkSinif(sinif,sube){
+  let a=String(sinif==null?'':sinif).trim(),b=String(sube==null?'':sube).trim();
+  if(b&&a&&trFold(a).includes(trFold(b))) b='';
+  return (a&&b?a+'-'+b:a||b).slice(0,30);
+}
+/* rows: tablo (dizi dizisi), hi: başlık satırı, map: alan→sütun, o: {sinav, alan}, mevcut: [ad...] → önizleme kalemleri */
+function bkBuild(rows,hi,map,o,mevcut){
+  o=o||{};const cell=(r,f)=>map[f]===undefined||map[f]===''?'':String(r[map[f]]==null?'':r[map[f]]).replace(/\s+/g,' ').trim();
+  const var_={};(mevcut||[]).forEach(a=>{var_[bkNorm(a)]=1});
+  const gor={},out=[];
+  (rows||[]).slice(hi+1).forEach((r,i)=>{
+    if(!r||!r.some(x=>String(x==null?'':x).trim())) return;
+    let ad=cell(r,'adSoyad'); if(!ad) ad=[cell(r,'ad'),cell(r,'soyad')].filter(Boolean).join(' ');
+    ad=ad.replace(/\s+/g,' ').trim().slice(0,60);
+    const sinif=bkSinif(cell(r,'sinif'),cell(r,'sube'));
+    const sinav=bkSinav(cell(r,'sinav'),sinif,o.sinav);
+    const notlar=[];
+    if(cell(r,'okul')) notlar.push('Okul: '+cell(r,'okul')); if(cell(r,'numara')) notlar.push('No: '+cell(r,'numara')); if(cell(r,'veliAd')) notlar.push('Veli: '+cell(r,'veliAd')); if(cell(r,'not')) notlar.push(cell(r,'not'));
+    const it={satir:hi+i+2,ad,sinav,alan:sinav==='LGS'?'':bkAlanDeger(cell(r,'alan')||cell(r,'sinav'),o.alan),sinif,hedef:cell(r,'hedef').slice(0,60),
+      tel:trPhone(cell(r,'tel')),veliTel:trPhone(cell(r,'veliTel'))||trPhone(cell(r,'veliTel2')),telHam:cell(r,'tel'),veliTelHam:cell(r,'veliTel')||cell(r,'veliTel2'),not:notlar.join(' · ').slice(0,500)};
+    const k=bkNorm(ad);
+    it.durum=!k?'eksik':var_[k]?'var':gor[k]?'tekrar':'yeni';
+    if(k) gor[k]=1;
+    out.push(it);
+  });
+  return out;
+}
+/* CSV: ; , sekme ayırıcı kendiliğinden; tırnak içi satır sonu desteklenir */
+function csvParse(text){
+  text=String(text||'').replace(/^\uFEFF/,'');
+  const first=text.split(/\r?\n/).find(l=>l.trim())||'';
+  const cnt=c=>first.split(c).length-1, sep=[';',',','\t'].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c; continue; }
+    if(c==='"'&&f===''){q=true;continue}
+    if(c===sep){row.push(f);f='';continue}
+    if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f);rows.push(row);row=[];f='';continue }
+    f+=c;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>String(x).trim()));
+}
+function decodeCsv(buf){
+  const u=new Uint8Array(buf);
+  try{ return new TextDecoder('utf-8',{fatal:true}).decode(u); }catch(e){}
+  try{ return new TextDecoder('windows-1254').decode(u); }catch(e){}
+  return new TextDecoder('utf-8').decode(u);
+}
+const BK_SABLON='Ad Soyad;Sınıf;Şube;Sınav (LGS/YKS);Alan (YKS için);Öğrenci Telefonu;Veli Adı Soyadı;Veli Telefonu;Okul;Hedef;Not\r\nÖrnek Öğrenci;8;A;LGS;;0532 000 00 00;Örnek Veli;0533 000 00 00;Örnek Ortaokulu;LGS 450+;Bu satırı silip kendi öğrencilerini yaz\r\nÖrnek Öğrenci 2;12;B;YKS;Sayısal;;Örnek Veli 2;0544 000 00 00;Örnek Lisesi;TYT 90 net;\r\n';
+
+/* =====================================================================
+   Tarayıcı bölümü
+   ===================================================================== */
+const XLSX_FILE='xlsx-0.20.3.full.min.js',XLSX_SRI='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';
+let XLSX_P=null;
+function loadXlsx(){
+  if(window.XLSX&&window.XLSX.read) return Promise.resolve(window.XLSX);
+  if(XLSX_P) return XLSX_P;
+  XLSX_P=new Promise((res,rej)=>{
+    const sc=document.createElement('script');
+    sc.src=window.KH_CONFIG?'/'+XLSX_FILE:'https:/'+'/cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    sc.integrity=XLSX_SRI;sc.crossOrigin='anonymous';
+    sc.onload=()=>window.XLSX?res(window.XLSX):rej(new Error('Excel okuyucu yüklenemedi.'));
+    sc.onerror=()=>{XLSX_P=null;rej(new Error('Excel okuyucu yüklenemedi. İnternetini kontrol et ya da dosyayı CSV olarak kaydedip tekrar dene.'))};
+    document.head.appendChild(sc);
+  });
+  return XLSX_P;
+}
+function dlFile(name,text,mime){
+  const b=new Blob(['\uFEFF'+text],{type:(mime||'text/csv')+';charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500);
+}
+const csvCell=v=>{const s=String(v==null?'':v);return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+
+/* ---------- 3. HIZ: yazma sayacı (client1 API), öğrenci eklerken kaplama + çift kayıt koruması ---------- */
+function stuBusy(on){
+  const m=document.querySelector('#layer .modal');if(!m)return;
+  clearTimeout(S.stuBusyT);
+  if(on){
+    modalLocked=true;m.querySelectorAll('input,select,textarea,button').forEach(x=>{x.disabled=true});
+    if(!m.querySelector('.mbusy')) m.insertAdjacentHTML('beforeend','<div class="mbusy" role="status" aria-live="polite"><div class="spin"></div><b>Öğrenci ekleniyor…</b><small>Birkaç saniye sürebilir. Lütfen bekle.</small></div>');
+    S.stuBusyT=setTimeout(()=>{const s=m.querySelector('.mbusy small');if(s)s.textContent='Hâlâ çalışıyor, lütfen bu pencereyi kapatma.'},6000);
+  } else {
+    modalLocked=false;m.querySelectorAll('input,select,textarea,button').forEach(x=>{x.disabled=false});const b=m.querySelector('.mbusy');if(b)b.remove();
+  }
+}
+function stuEkle(r){ const st=r.student||r;st.wk={};st.wk[D.today.monday]={tasks:st.tasks||[[],[],[],[],[],[],[]],note:st.note||''};if(!STUDENTS.some(x=>x.id===st.id))STUDENTS.push(st);return st; }
+/* yanıt kaybolduysa (ağ) öğrenci tabloda oluşmuş olabilir → tekrar eklemeden önce kontrol */
+function stuDogrula(ad,once){
+  toast('Bağlantı koptu; öğrencinin eklenip eklenmediği kontrol ediliyor…');
+  stuBusy(true);
+  API('getData',S.token).then(d=>{
+    const yeni=(d.students||[]).find(x=>!once.has(x.id)&&trFold(x.ad)===trFold(ad));
+    if(yeni){ stuBusy(false);closeModal();if(typeof dcApply==='function')dcApply(d);else{D=d;applyData();render()} toast('✅ '+ad+' eklenmiş. Şifreleri görmek için öğrenci kartında Düzenle → şifre yenile.'); }
+    else { stuBusy(false);toast('⚠ Öğrenci eklenemedi. Bağlantını kontrol edip tekrar “Ekle”ye bas.'); }
+  }).catch(()=>{stuBusy(false);toast('⚠ Kontrol edilemedi. Panelde öğrenci listesine bakmadan tekrar ekleme.')});
+}
+
+/* ---------- 3. HIZ: sayfalar eski veriyle ANINDA açılır, arkada yenilenir (stale-while-revalidate) ---------- */
+let swrN=0;
+function swr(key,fetcher,apply){
+  S.swrT=S.swrT||{}; if(S.swrT[key]) return; S.swrT[key]=1; swrN++; syncPill(true);
+  fetcher().then(r=>{ apply(r); if(dcSafe()) render(); else S.swrRender=true; })
+  .catch(()=>{}).finally(()=>{ S.swrT[key]=0; swrN=Math.max(0,swrN-1); if(!swrN) syncPill(false); });
+}
+function v13NavRefresh(v){
+  if(!S.token||!D) return;
+  const koc=S.role==='koc'&&!stu();
+  if(v==='mesajlar'&&koc){ if(Array.isArray(S.kutu)) swr('kutu',()=>API('getMesajKutusu',S.token),r=>{S.kutu=r.kutu;D.okunmamis=r.okunmamis}); else if(S.kutu!=='y') S.kutu=null; }
+  if(v==='sira'&&koc){ if(S.qd&&Array.isArray(S.qd.items)) swr('qd',()=>API('getMesajKuyrugu',S.token),r=>{S.qd=r}); }
+  if(v==='randevu'&&koc){ if(Array.isArray(S.rvAll)) swr('rv',()=>API('listRandevular',S.token,isoAdd(D.today.iso,-30),''),l=>{S.rvAll=l}); else if(S.rvAll!=='yukleniyor') S.rvAll=null; if(newApi13()&&S.mus) swr('mus',()=>API('listMusaitlik',S.token),r=>{S.mus=r}); }
+  if(v==='evde'&&koc&&S.evR&&S.evR.tarih) swr('evR',()=>API('getEvdeRapor',S.token,S.evR.tarih),r=>{S.evR=r});
+}
+/* ilk açılıştan sonra boşta: randevular, mesaj kutusu ve müsaitlik TEK istekte (batch) önceden çekilir */
+function v13AfterLoad(){
+  if(!D||S.role!=='koc'||!newApi11()) return;
+  const tk=S.token; if(S.preT===tk) return; S.preT=tk;
+  const go=()=>{ if(S.token!==tk) return;
+    if(!Array.isArray(S.rvAll)) API('listRandevular',tk,isoAdd(D.today.iso,-30),'').then(l=>{if(S.token===tk&&!Array.isArray(S.rvAll))S.rvAll=l}).catch(()=>{});
+    if(!Array.isArray(S.kutu)) API('getMesajKutusu',tk).then(r=>{if(S.token===tk&&!Array.isArray(S.kutu)){S.kutu=r.kutu;D.okunmamis=r.okunmamis}}).catch(()=>{});
+    if(newApi13()&&!S.mus) API('listMusaitlik',tk).then(r=>{if(S.token===tk){S.mus=r;if(S.view==='randevu'&&dcSafe())render();else updateBadges()}}).catch(()=>{});
+  };
+  if(window.requestIdleCallback) requestIdleCallback(()=>setTimeout(go,300),{timeout:2500}); else setTimeout(go,1200);
+}
+/* öğrenci kartına gelince / dokununca ayrıntılar önceden çekilir */
+function prefetchStu(id){
+  const s=STUDENTS.find(x=>x.id===id); if(!s||s.full||s.loading||!S.token) return;
+  s.loading=true;
+  API('getStudent',S.token,s.id).then(p=>{Object.assign(s,p);s.loading=false;if(S.sid===s.id){render();if($('#tm-kay')&&typeof fillTaskKaynak==='function')fillTaskKaynak(s)}}).catch(()=>{s.loading=false});
+}
+let pfT=null;
+document.addEventListener('pointerover',e=>{ const c=e.target.closest&&e.target.closest('.scard[data-action="open"]'); if(!c||e.pointerType==='touch') return; clearTimeout(pfT); pfT=setTimeout(()=>prefetchStu(c.dataset.id),150); });
+document.addEventListener('touchstart',e=>{ const c=e.target.closest&&e.target.closest('.scard[data-action="open"]'); if(c) prefetchStu(c.dataset.id); },{passive:true});
+
+/* ---------- 1 + 2. randevular (koç) ---------- */
+function rvAllList(){ const a=Array.isArray(S.rvAll)?S.rvAll:[]; const m={}; ((D&&D.randevular)||[]).concat(a).forEach(r=>{m[r.id]=r}); return Object.values(m).sort((a,b)=>(a.tarih+a.saat)<(b.tarih+b.saat)?-1:1); }
+function rvList(sid){ return ((D&&D.randevular)||[]).filter(r=>r.durum!=='talep'&&(!sid||r.sid===sid)).sort((a,b)=>(a.tarih+a.saat)<(b.tarih+b.saat)?-1:1); }
+function rvBul(id){ return rvAllList().find(x=>x.id===id); }
+function rvGuncelle(r){ if(!r)return; [D.randevular,Array.isArray(S.rvAll)?S.rvAll:null].forEach(L=>{if(!L)return;const i=L.findIndex(x=>x.id===r.id);if(i>=0)L[i]=Object.assign({},L[i],r)}); }
+function rvSil(ids){ const set=new Set(ids); D.randevular=(D.randevular||[]).filter(x=>!set.has(x.id)); if(Array.isArray(S.rvAll)) S.rvAll=S.rvAll.filter(x=>!set.has(x.id)); }
+function rvEkle(list){ (list||[]).forEach(r=>{ if(r.tarih>=D.today.iso&&!D.randevular.some(x=>x.id===r.id)) D.randevular.push(r); if(Array.isArray(S.rvAll)&&!S.rvAll.some(x=>x.id===r.id)) S.rvAll.push(r); }); }
+function turBadge(r){ return newApi13()?'<span class="turb '+(r.dersTuru==='yuz_yuze'?'yy':'on')+'">'+turIc(r.dersTuru)+' '+(r.dersTuru==='yuz_yuze'?'Yüz yüze':'Online')+'</span>':''; }
+function rvWaBtns(r,kucuk){
+  const s=STUDENTS.find(x=>x.id===r.sid)||{},o={koc:s.kocAd||D.coachName,bugun:D.today.iso},b=[];
+  const a=(tel,kime,lbl)=>'<a class="btn wa '+(kucuk?'xs':'sm')+'" data-rvwa="'+esc(r.id)+'" href="'+esc(waLink(tel,rvMesaj(Object.assign({},r,{ad:s.ad||r.ad}),kime,o)))+'" target="_blank" rel="noopener" title="'+(tel?'+'+esc(trPhone(tel)):'Numara kayıtlı değil — WhatsApp’ta kişiyi sen seçersin')+'">'+lbl+'</a>';
+  if(s.tel&&s.veli){ b.push(a(s.tel,'ogr','WhatsApp · Öğrenci'),a(s.veli,'veli','WhatsApp · Veli')); }
+  else if(s.tel) b.push(a(s.tel,'ogr','WhatsApp · Öğrenci'));
+  else if(s.veli) b.push(a(s.veli,'veli','WhatsApp · Veli'));
+  else b.push(a('','ogr','WhatsApp’tan gönder'));
+  return b.join('');
+}
+function rvLine(r,withName){
+  const koc=S.role==='koc',link=r.dersTuru!=='yuz_yuze'?safeHref(r.meetLink):'',tam=!koc||S.view==='randevu';   /* panel kutusunda kısa satır; düğmeler Randevular sayfasında */
+  const notlar=tam&&(r.dersNotu||r.odev)?'<div class="rvnotes">'+(r.dersNotu?'<span>📝 '+esc(r.dersNotu)+'</span>':'')+(r.odev?'<span>📚 Ödev: '+esc(r.odev)+'</span>':'')+'</div>':'';
+  return '<div class="rvline v13'+(r.tamamlandi?' done':'')+'"><span class="rvd">'+esc(gunAd(r.tarih))+'<b>'+esc(r.saat)+'</b></span><span class="rvt">'+(withName?'<b>'+esc(r.ad)+'</b> ':'')+turBadge(r)+(r.sure?' <small>'+r.sure+' dk</small> ':' ')+(r.not?esc(r.not):'')+(r.seriId?' <small title="Tekrarlayan randevu">🔁</small>':'')+(r.tamamlandi?' <span class="badge green">✓ Yapıldı</span>':'')+notlar
+    +(koc&&tam&&newApi13()?'<div class="rvacts">'+rvWaBtns(r,true)+(link?'<a class="btn ghost xs" href="'+esc(link)+'" target="_blank" rel="noopener">🎥 Meet</a>':'')+'<button class="btn ghost xs" data-action="rvnot" data-id="'+esc(r.id)+'">📝 Not / ödev</button></div>':'')+'</span>'
+    +(koc?'<button class="ped" data-action="editrv" data-id="'+esc(r.id)+'" aria-label="Randevuyu düzenle">'+ICON.edit+'</button>':'')+'</div>';
+}
+function bugunHTML(all){
+  const bugun=D.today.iso,now=nowHMc(),nm=hmMin(now);
+  const l=all.filter(r=>r.tarih===bugun&&r.durum!=='talep').sort((a,b)=>a.saat<b.saat?-1:1);
+  const rows=l.map(r=>{
+    const m=hmMin(r.saat),gecti=m+(+r.sure||60)<nm,yakin=!gecti&&m-nm<=120,h=!!r.hatirlatma;
+    return '<div class="hatrow'+(yakin?' soon':'')+(gecti?' past':'')+(h?' ok':'')+'"><span class="rvd"><b>'+esc(r.saat)+'</b>'+(yakin?'<small class="soontxt">'+(m-nm<=0?'şimdi':(m-nm)+' dk sonra')+'</small>':'')+'</span>'
+      +'<span class="rvt"><b>'+esc(r.ad)+'</b> '+turBadge(r)+(r.not?' <small>'+esc(r.not)+'</small>':'')+'<div class="rvacts">'+rvWaBtns(r,true)
+      +'<button class="btn xs hatbtn'+(h?' on':'')+'" data-action="rvhat" data-id="'+esc(r.id)+'" aria-pressed="'+h+'">'+(h?'✓ Hatırlatıldı':'○ Hatırlatıldı')+'</button></div></span></div>';
+  }).join('');
+  const kalan=l.filter(r=>!r.hatirlatma&&hmMin(r.saat)+(+r.sure||60)>=nm).length;
+  return '<div class="card hatcard"><div class="h2">🔔 Bugün hatırlatılacaklar <small style="color:var(--mute);font-weight:700">'+(l.length?(kalan?kalan+' kişi bekliyor':'hepsi hatırlatıldı ✓'):'')+'</small></div>'
+    +(rows||'<div class="empty">Bugün randevu yok.</div>')+(l.length?'<p class="hint">WhatsApp düğmesine basınca mesaj hazır açılır, sen Gönder’e basarsın; satır “Hatırlatıldı” olarak işaretlenir. 2 saat içindeki dersler sarıyla gösterilir.</p>':'')+'</div>';
+}
+function talepHTML(all){
+  const l=all.filter(r=>r.durum==='talep'); if(!l.length) return '';
+  return '<div class="card talepcard"><div class="h2">🙋 Randevu talepleri <span class="nbadge">'+l.length+'</span></div>'+l.map(r=>'<div class="rvline"><span class="rvd">'+esc(gunAd(r.tarih))+'<b>'+esc(r.saat)+'</b></span><span class="rvt"><b>'+esc(r.ad)+'</b> '+turBadge(r)+(r.sure?' <small>'+r.sure+' dk</small>':'')+' <small>'+(r.talepEden==='veli'?'Veli istedi':'Öğrenci istedi')+'</small>'+(r.talepNotu?'<div class="rvnotes"><span>💬 '+esc(r.talepNotu)+'</span></div>':'')
+    +'<div class="rvacts"><button class="btn xs" data-action="talepok" data-id="'+esc(r.id)+'">✓ Onayla</button><button class="btn ghost xs" data-action="talepred" data-id="'+esc(r.id)+'">Reddet</button></div></span></div>').join('')+'</div>';
+}
+function randevuHTML(){
+  if(!S.rvAll){ S.rvAll='yukleniyor'; call('listRandevular',isoAdd(D.today.iso,-30),'').then(l=>{S.rvAll=l;render()}).catch(()=>{S.rvAll=null}); }
+  const all=rvAllList(),v13=newApi13();
+  const up=all.filter(r=>r.tarih>=D.today.iso&&r.durum!=='talep'),past=all.filter(r=>r.tarih<D.today.iso&&r.durum!=='talep').reverse().slice(0,15);
+  const groups={};up.forEach(r=>{(groups[r.tarih]=groups[r.tarih]||[]).push(r)});
+  const musN=S.mus&&S.mus.tanimlar?S.mus.tanimlar.length:0;
+  return versionBanner()+'<div class="pagehead"><div><h1>Randevular</h1><p>Görüşme gününü ve saatini sen belirlersin; öğrenci ve veli kendi ekranında görür'+(v13?', online derste “Derse katıl” düğmesi çıkar':'')+'.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +(v13?'<button class="btn ghost" data-action="musait">🗓 Müsait saatlerim'+(musN?' <small>'+musN+'</small>':'')+'</button><button class="btn ghost" data-action="dersmeet">🎥 Ders linkim</button>':'')+'<button class="btn" data-action="addrv">+ Randevu ver</button></div></div>'
+    +(v13&&!D.dersMeet?'<div class="note v13note">💡 Varsayılan Meet linkini bir kez kaydedersen her online randevuya kendiliğinden eklenir. <button class="btn ghost xs" data-action="dersmeet">Linki kaydet</button></div>':'')
+    +(v13?talepHTML(all)+bugunHTML(all):'')
+    +'<div class="card"><div class="h2">Yaklaşan randevular</div>'+(Object.keys(groups).sort().map(d=>'<div class="rvgroup"><div class="rvgh">'+esc(gunAd(d))+' <small>'+trDate(d)+'</small></div>'+groups[d].map(r=>rvLine(r,true)).join('')+'</div>').join('')||'<div class="empty">Yaklaşan randevu yok. “+ Randevu ver” ile ekle.</div>')+'</div>'
+    +(past.length?'<div class="card"><div class="h2">Geçmiş randevular <small style="color:var(--mute);font-weight:700">son 30 gün · ders notu ve ödev ekleyebilirsin</small></div>'+past.map(r=>'<div class="rvline past'+(r.tamamlandi?' done':'')+'"><span class="rvd">'+trDate(r.tarih)+'<b>'+esc(r.saat)+'</b></span><span class="rvt"><b>'+esc(r.ad)+'</b> '+turBadge(r)+' '+esc(r.not)+(r.tamamlandi?' <span class="badge green">✓ Yapıldı</span>':'')+((r.dersNotu||r.odev)?'<div class="rvnotes">'+(r.dersNotu?'<span>📝 '+esc(r.dersNotu)+'</span>':'')+(r.odev?'<span>📚 Ödev: '+esc(r.odev)+'</span>':'')+'</div>':'')+'</span>'+(v13?'<button class="btn ghost xs" data-action="rvnot" data-id="'+esc(r.id)+'">📝</button>':'')+'</div>').join('')+'</div>':'');
+}
+function randevuModal(sid,r){
+  const pool=STUDENTS.filter(x=>x.aktif),v13=newApi13();
+  const tm=isoAdd(D.today.iso,1),d=r?r.tarih:tm,t=r?r.saat:'18:00',tur=r?r.dersTuru||'online':'online';
+  const link=r?(r.meetLink||''):(D.dersMeet||'');
+  modal('<h3>'+(r?'Randevuyu düzenle':'Randevu ver')+'</h3><p class="sub">Öğrenci ve veli uygulamada görür; bir gün önce “Sırayla WhatsApp” listesine hatırlatma düşer.</p>'
+   +(r?'<div class="inp" style="background:#F6F8FC">'+esc(r.ad)+'</div>':sid?'<div class="inp" style="background:#F6F8FC">'+esc((STUDENTS.find(x=>x.id===sid)||{}).ad||'')+'</div><input type="hidden" id="rv-s" value="'+esc(sid)+'">'
+     :'<label class="f" style="margin-top:0">Öğrenci</label><select class="inp" id="rv-s">'+pool.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.ad)+'</option>').join('')+'</select>')
+   +(v13?'<label class="f">Ders türü</label><div class="seg" id="rv-tur">'+[['online','💻 Online'],['yuz_yuze','🏫 Yüz yüze']].map(x=>'<button type="button" class="'+(tur===x[0]?'on':'')+'" data-action="rvtur" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><input type="hidden" id="rv-tt" value="'+esc(tur)+'">'
+     +'<div id="rv-mw" style="'+(tur==='yuz_yuze'?'display:none':'')+'"><label class="f">Ders linki (Google Meet)</label><input class="inp" id="rv-m" maxlength="500" value="'+esc(link)+'" placeholder="'+(D.dersMeet?'Boş bırakırsan varsayılan linkin eklenir':'meet.google.com/abc-defg-hij')+'" autocomplete="off" spellcheck="false"><div class="hint" id="rv-mn">'+(D.dersMeet&&!r?'Varsayılan ders linkin dolduruldu; bu derse özel başka link de yazabilirsin.':'')+'</div></div>':'')
+   +'<div class="formrow" style="grid-template-columns:1fr 1fr 1fr"><div><label class="f">Tarih</label><input class="inp" type="date" id="rv-d" min="'+D.today.iso+'" value="'+esc(d)+'"></div>'
+   +'<div><label class="f">Saat</label><input class="inp" type="time" id="rv-t" step="300" value="'+esc(t)+'"></div>'
+   +'<div><label class="f">Süre (dk)</label><input class="inp" type="number" id="rv-u" min="0" max="240" value="'+(r&&r.sure?r.sure:'')+'" placeholder="40"></div></div>'
+   +(v13&&!r?'<div class="formrow" style="grid-template-columns:1fr 1fr;align-items:end"><div><label class="f">Tekrarla</label><select class="inp" id="rv-tk"><option value="1">Tek seferlik</option><option value="h">Her hafta</option></select></div><div id="rv-hw" style="display:none"><label class="f">Kaç hafta?</label><input class="inp" type="number" id="rv-hf" min="2" max="16" value="8"></div></div><div class="hint" id="rv-hp"></div>':'')
+   +'<label class="f">Not</label><input class="inp" id="rv-n" maxlength="200" value="'+(r?esc(r.not):'')+'" placeholder="Örn. Deneme analizi görüşmesi">'
+   +'<div class="btns">'+(r?'<button class="btn red" data-action="delrv" data-id="'+esc(r.id)+'" style="flex:0 0 auto" aria-label="Randevuyu iptal et">'+ICON.trash+'</button>':'')+(r&&r.seriId&&v13?'<button class="btn ghost sm" data-action="delrvseri" data-id="'+esc(r.id)+'" style="flex:0 0 auto">Seriyi iptal et</button>':'')+'<button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="saverv" data-id="'+(r?esc(r.id):'')+'">Kaydet</button></div>');
+}
+function rvSeriOnizle(){
+  const tk=$('#rv-tk'),hp=$('#rv-hp');if(!tk||!hp)return;
+  const on=tk.value==='h';$('#rv-hw').style.display=on?'':'none';
+  if(!on){hp.textContent='';return}
+  const n=Math.max(2,Math.min(16,+$('#rv-hf').value||8)),l=seriTarihleri($('#rv-d').value||D.today.iso,n);
+  hp.textContent='🔁 '+n+' ders: '+trDate(l[0])+' → '+trDate(l[l.length-1])+' (her '+GUN13[gunIdx13(l[0])]+')';
+}
+function dersMeetModal(){
+  modal('<h3>Varsayılan ders linkin</h3><p class="sub">Online randevulara kendiliğinden eklenir; randevuda istersen başka link yazabilirsin. Öğrenci ve veli “Derse katıl” düğmesiyle bu linke girer.</p>'
+   +'<label class="f" style="margin-top:0">Google Meet bağlantısı</label><input class="inp" id="dm-m" maxlength="500" value="'+esc(D.dersMeet||'')+'" placeholder="Meet linkini olduğu gibi yapıştır" autocomplete="off" spellcheck="false"><div class="hint" id="dm-mn"></div>'
+   +'<div class="note">İpucu: Google Takvim’de tekrarlayan bir etkinlik açıp “Google Meet görüntülü toplantı ekle” dersen sabit bir ders odası linki alırsın.</div>'
+   +'<div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="dersmeetok">Kaydet</button></div>');
+}
+function linkKontrol(v){ const s=String(v||'').trim(); if(!s) return {ok:true,url:''}; const m=meetNormC(s); if(m.ok) return m; if(/^https:\/\/[^\s<>"']{4,490}$/i.test(s)) return {ok:true,url:s,diger:true}; return m; }
+function rvNotModal(r){
+  modal('<h3>Ders notu ve ödev</h3><p class="sub">'+esc(r.ad)+' · '+trDate(r.tarih)+' '+esc(r.saat)+' · Öğrenci ve veli kendi ekranında görür.</p>'
+   +'<label class="f" style="margin-top:0">Ders notu</label><textarea class="inp" id="rn-n" rows="3" maxlength="1000" placeholder="Örn. Üslü ifadelerde kural tekrarı yaptık, işlem hızı iyi.">'+esc(r.dersNotu||'')+'</textarea>'
+   +'<label class="f">Ödev</label><textarea class="inp" id="rn-o" rows="3" maxlength="1000" placeholder="Örn. Kaynak kitap s. 40–48, 30 soru.">'+esc(r.odev||'')+'</textarea>'
+   +'<label class="chk"><input type="checkbox" id="rn-t" '+(r.tamamlandi?'checked':'')+'> Ders yapıldı</label>'
+   +'<div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="rvnotok" data-id="'+esc(r.id)+'">Kaydet</button></div>');
+}
+
+/* ---------- 5. müsaitlik (koç) ---------- */
+function musaitModal(){
+  const M=S.mus;
+  if(!M){ modal('<h3>Müsait saatlerim</h3><div class="loadingbox">Yükleniyor…</div>'); call('listMusaitlik').then(r=>{S.mus=r;if($('#layer .modal'))musaitModal()}).catch(()=>{}); return; }
+  const defs=(M.tanimlar||[]).slice().sort((a,b)=>(a.tip+a.gun+a.tarih+a.bas)<(b.tip+b.gun+b.tarih+b.bas)?-1:1);
+  modal('<h3>Müsait saatlerim</h3><p class="sub">Öğrenci ve veli bu saatlerden boş olanları görüp randevu talep eder; sen onaylarsın. Dolu saatler kendiliğinden gizlenir.</p>'
+   +'<div class="musl">'+(defs.map(x=>'<div class="musrow"><b>'+(x.tip==='tarih'?esc(trDate(x.tarih)):'Her '+GUN13[x.gun])+'</b><span>'+esc(x.bas)+'–'+esc(x.bit)+' · '+x.sure+' dk · '+turIc(x.dersTuru)+' '+(x.dersTuru==='yuz_yuze'?'Yüz yüze':'Online')+'</span><button class="btn ghost xs" data-action="musdel" data-id="'+esc(x.id)+'" aria-label="Sil">✕</button></div>').join('')||'<div class="empty">Henüz müsait saat eklemedin.</div>')+'</div>'
+   +'<p class="hint">Önümüzdeki 14 günde <b>'+((M.slotlar||[]).length)+'</b> boş ders saati görünüyor.</p>'
+   +'<div class="card musform"><div class="h2">+ Müsait saat ekle</div>'
+   +'<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f" style="margin-top:0">Tekrar</label><select class="inp" id="ms-tip"><option value="haftalik">Her hafta</option><option value="tarih">Tek gün</option></select></div>'
+   +'<div><label class="f" style="margin-top:0" id="ms-gl">Gün</label><select class="inp" id="ms-g">'+GUN13.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('')+'</select><input class="inp" type="date" id="ms-d" min="'+D.today.iso+'" value="'+D.today.iso+'" style="display:none"></div></div>'
+   +'<div class="formrow" style="grid-template-columns:1fr 1fr 1fr"><div><label class="f">Başlangıç</label><input class="inp" type="time" id="ms-b" value="17:00" step="300"></div><div><label class="f">Bitiş</label><input class="inp" type="time" id="ms-e" value="21:00" step="300"></div><div><label class="f">Ders (dk)</label><input class="inp" type="number" id="ms-s" min="15" max="180" value="40"></div></div>'
+   +'<label class="f">Ders türü</label><select class="inp" id="ms-t"><option value="online">💻 Online</option><option value="yuz_yuze">🏫 Yüz yüze</option></select>'
+   +'<div class="btns"><button class="btn ghost" data-action="ovclose">Kapat</button><button class="btn" data-action="musekle">Ekle</button></div></div>');
+}
+
+/* ---------- 1 + 5 + 7. öğrenci / veli: randevular kartı, Derse katıl, ders notu ve ödev, randevu talebi ---------- */
+function joinBtn(r){
+  const st=joinState(r,Date.now()); if(st==='yok'||st==='bitti') return '';
+  const u=safeHref(r.meetLink);
+  return '<a class="btn join '+st+'" data-join="1" data-t="'+esc(r.tarih)+'" data-s="'+esc(r.saat)+'" data-u="'+(+r.sure||60)+'" data-href="'+esc(u)+'" '+(st==='acik'?'href="'+esc(u)+'"':'aria-disabled="true" tabindex="-1"')+' target="_blank" rel="noopener">🎥 Derse katıl'+(st==='bekle'?' <small>10 dk kala açılır</small>':'')+'</a>';
+}
+function joinTick(){
+  document.querySelectorAll('[data-join]').forEach(a=>{
+    const st=joinState({tarih:a.dataset.t,saat:a.dataset.s,sure:+a.dataset.u,meetLink:a.dataset.href,dersTuru:'online'},Date.now());
+    if(st==='bitti'){a.remove();return}
+    const acik=st==='acik'; if(a.classList.contains('acik')===acik) return;
+    a.classList.toggle('acik',acik);a.classList.toggle('bekle',!acik);
+    if(acik){a.setAttribute('href',a.dataset.href);a.removeAttribute('aria-disabled');a.removeAttribute('tabindex');a.innerHTML='🎥 Derse katıl'}
+  });
+}
+setInterval(joinTick,30000);
+function rvNotice(s){
+  if(!newApi11()) return '';
+  if(!newApi13()){ const l=rvList(s.id).filter(r=>r.tarih>=D.today.iso&&r.tarih<=isoAdd(D.today.iso,1)); if(!l.length) return ''; return '<div class="notice rv"><div class="nh">📅 '+(S.role==='veli'?esc(String(s.ad).split(' ')[0])+' için randevu':'Randevun var')+'</div>'+l.map(r=>'<div>'+esc(gunAd(r.tarih))+' saat <b>'+esc(r.saat)+'</b> — '+(r.not?esc(r.not):'Koçunla görüşme')+(r.sure?' ('+r.sure+' dk)':'')+'</div>').join('')+'</div>'; }
+  const all=((D&&D.randevular)||[]).filter(r=>r.sid===s.id),bugun=D.today.iso,nowM=hmMin(nowHMc());
+  const gelecek=all.filter(r=>r.tarih>bugun||(r.tarih===bugun&&hmMin(r.saat)+(+r.sure||60)+15>=nowM)).sort((a,b)=>(a.tarih+a.saat)<(b.tarih+b.saat)?-1:1).slice(0,5);
+  const notlu=all.filter(r=>(r.dersNotu||r.odev)&&!gelecek.includes(r)).sort((a,b)=>(a.tarih+a.saat)>(b.tarih+b.saat)?-1:1).slice(0,3);
+  const veli=S.role==='veli'||S.parentPreview,ilk=esc(String(s.ad).split(' ')[0]);
+  const talepBtn=D.musaitVar&&(S.role==='ogr'||S.role==='veli')&&!S.parentPreview?'<button class="btn ghost sm" data-action="rvtalep">🗓 Müsait saatlerden randevu iste</button>':'';
+  if(!gelecek.length&&!notlu.length&&!talepBtn) return '';
+  const satir=r=>'<div class="rvline v13'+(r.durum==='talep'?' talep':'')+'"><span class="rvd">'+esc(gunAd(r.tarih))+'<b>'+esc(r.saat)+'</b></span><span class="rvt">'+turBadge(r)+(r.sure?' <small>'+r.sure+' dk</small>':'')+' '+(r.durum==='talep'?'<span class="badge orange">⏳ Onay bekliyor</span>':(r.not?esc(r.not):'Koçunla ders'))
+    +(r.dersNotu||r.odev?'<div class="rvnotes">'+(r.dersNotu?'<span>📝 '+esc(r.dersNotu)+'</span>':'')+(r.odev?'<span>📚 Ödev: '+esc(r.odev)+'</span>':'')+'</div>':'')+'</span>'+joinBtn(r)+'</div>';
+  return '<div class="card rvcard"><div class="h2">📅 '+(veli?ilk+' için randevular':'Randevuların')+talepBtn+'</div>'
+    +(gelecek.length?gelecek.map(satir).join(''):'<div class="empty" style="padding:8px 0">Yaklaşan randevu yok.</div>')
+    +(notlu.length?'<div class="rvgh" style="margin-top:10px">Son derslerden not ve ödev</div>'+notlu.map(r=>'<div class="rvline past'+(r.tamamlandi?' done':'')+'"><span class="rvd">'+trDate(r.tarih)+'<b>'+esc(r.saat)+'</b></span><span class="rvt">'+turBadge(r)+(r.tamamlandi?' <span class="badge green">✓ Yapıldı</span>':'')+'<div class="rvnotes">'+(r.dersNotu?'<span>📝 '+esc(r.dersNotu)+'</span>':'')+(r.odev?'<span>📚 Ödev: '+esc(r.odev)+'</span>':'')+'</div></span></div>').join(''):'')
+    +'</div>';
+}
+function rvCell(s,iso,h){ return rvList(s.id).filter(r=>r.tarih===iso&&Math.min(20,Math.max(8,hourOf(r.saat)||8))===h).map(r=>'<div class="rvchip" title="'+esc(r.not)+'" '+(S.role==='koc'?'data-action="editrv" data-id="'+esc(r.id)+'"':'')+'>'+(newApi13()?turIc(r.dersTuru):'📅')+' '+esc(r.saat)+' '+(newApi13()?(r.dersTuru==='yuz_yuze'?'Ders':'Online ders'):'Randevu')+(r.not?' · '+esc(r.not):'')+'</div>').join(''); }
+function rvDayRows(s,iso){ return rvList(s.id).filter(r=>r.tarih===iso).map(r=>'<div class="task rvtask" '+(S.role==='koc'?'data-action="editrv" data-id="'+esc(r.id)+'"':'')+'><div class="cb">'+(newApi13()?turIc(r.dersTuru):'📅')+'</div><span class="tm">'+esc(r.saat)+'</span><span class="tx"><b>'+(newApi13()?turAd(r.dersTuru):'Randevu')+'</b> '+(r.not?esc(r.not):'Koçunla görüşme')+(r.sure?' · '+r.sure+' dk':'')+(r.odev?'<br><small>📚 Ödev: '+esc(r.odev)+'</small>':'')+'</span>'+(S.role!=='koc'?joinBtn(r):'')+'</div>').join(''); }
+function talepModal(){
+  const M=S.musO;
+  if(!M){ modal('<h3>Randevu iste</h3><div class="loadingbox">Boş saatler yükleniyor…</div>'); call('listMusaitlik').then(r=>{S.musO=r;if($('#layer .modal'))talepModal()}).catch(()=>{}); return; }
+  const g=slotGrupla(M.slotlar),dolu=M.bekleyen>=M.talepMax;
+  modal('<h3>Randevu iste</h3><p class="sub">Koçunun boş saatlerinden birini seç; koçun onaylayınca randevu ekranında görünür.'+(M.bekleyen?' Onay bekleyen talep: <b>'+M.bekleyen+'</b>.':'')+'</p>'
+   +(dolu?'<div class="note">Onay bekleyen '+M.talepMax+' talebin var. Koçun yanıtlayınca yeni talep gönderebilirsin.</div>':
+     (g.length?'<div class="slotg">'+g.map(x=>'<div class="slotday"><div class="rvgh">'+esc(gunAd(x.tarih))+' <small>'+trDate(x.tarih)+'</small></div><div class="qchips">'+x.slotlar.map(z=>'<button class="chip slot" data-action="slotsec" data-t="'+esc(z.tarih)+'" data-s="'+esc(z.saat)+'">'+turIc(z.dersTuru)+' '+esc(z.saat)+' <small>'+z.sure+' dk</small></button>').join('')+'</div></div>').join('')+'</div>'
+     +'<label class="f">Koçuna not (isteğe bağlı)</label><input class="inp" id="tl-n" maxlength="200" placeholder="Örn. Deneme sonuçlarını konuşmak istiyorum">'
+     +'<input type="hidden" id="tl-t"><input type="hidden" id="tl-s"><div class="hint" id="tl-sec">Bir saat seç.</div>'
+     :'<div class="empty">Önümüzdeki günlerde boş saat yok. Koçuna mesaj yazabilirsin.</div>'))
+   +'<div class="btns"><button class="btn ghost" data-action="ovclose">Kapat</button>'+(!dolu&&g.length?'<button class="btn" data-action="talepgonder">Talep gönder</button>':'')+'</div>');
+}
+
+/* ---------- 6. hızlı arama (/ veya Ctrl+K) ---------- */
+function qsButton(){ return S.role==='koc'&&STUDENTS.length?'<button class="icb qsbtn" data-action="qsac" aria-label="Öğrenci ara (Ctrl+K)" title="Öğrenci ara (/ veya Ctrl+K)">'+ICON.search+'</button>':''; }
+function qsOpen(){
+  if(S.role!=='koc') return;
+  S.qsSel=0;
+  modal('<h3>Öğrenci ara</h3><input class="inp" id="qs-in" placeholder="Ad, sınıf, kod ya da telefon…" autocomplete="off" spellcheck="false" aria-label="Öğrenci ara" role="combobox" aria-controls="qs-list" aria-expanded="true"><div id="qs-list" class="qslist" role="listbox"></div><p class="hint desk-only">↑ ↓ ile seç · Enter ile aç · Esc ile kapat</p>');
+  qsDraw(); const i=$('#qs-in'); if(i) i.focus();
+}
+function qsDraw(){
+  const i=$('#qs-in'),box=$('#qs-list');if(!i||!box)return;
+  const l=qsFilter(STUDENTS,i.value,12);S.qsL=l;S.qsSel=Math.min(S.qsSel||0,Math.max(0,l.length-1));
+  box.innerHTML=l.map((s,k)=>'<button class="qsit'+(k===S.qsSel?' on':'')+'" role="option" aria-selected="'+(k===S.qsSel)+'" data-action="qsopen" data-id="'+esc(s.id)+'">'+avatar(s)+'<span><b>'+esc(s.ad)+'</b><small>'+esc([s.tur,s.sinif||s.alan,s.kod,s.aktif?'':'pasif'].filter(Boolean).join(' · '))+'</small></span></button>').join('')||'<div class="empty">Eşleşen öğrenci yok.</div>';
+}
+function qsGo(id){ closeModal();S.sid=id;S.view='hafta';S.msgKanal='ogr';S.week=D.today.monday;S.day=TODAY_IDX;S.konuDers=null;S.parentPreview=false;render();window.scrollTo(0,0);ensureFull(stu()); }
+document.addEventListener('keydown',e=>{
+  const t=e.target,yazi=t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName);
+  if(t&&t.id==='qs-in'){
+    const l=S.qsL||[];
+    if(e.key==='ArrowDown'){e.preventDefault();S.qsSel=Math.min(l.length-1,(S.qsSel||0)+1);qsDraw()}
+    else if(e.key==='ArrowUp'){e.preventDefault();S.qsSel=Math.max(0,(S.qsSel||0)-1);qsDraw()}
+    else if(e.key==='Enter'){e.preventDefault();if(l[S.qsSel||0])qsGo(l[S.qsSel||0].id)}
+    else if(e.key==='Escape'){e.preventDefault();closeModal()}
+    return;
+  }
+  if(S.role!=='koc'||!D) return;
+  if(((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k')||(e.key==='/'&&!yazi&&!document.querySelector('#layer .ov'))){ e.preventDefault(); qsOpen(); }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t)return;
+  if(t.id==='qs-in'){S.qsSel=0;qsDraw()}
+  if(t.id==='rv-m'||t.id==='dm-m'){const h=$('#'+t.id+'n');if(h){const r=linkKontrol(t.value);h.className='hint '+(r.ok?(r.url?'ok':''):'no');h.textContent=!t.value.trim()?'':r.ok?'✓ Kaydedilecek: '+r.url:'⚠ '+r.err}}
+  if(t.id==='rv-hf'||t.id==='rv-d') rvSeriOnizle();
+  if(t.id==='bk-ara'){S.bkAra=t.value;const pos=t.selectionStart;bkCiz();const q=$('#bk-ara');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t)return;
+  if(t.id==='rv-tk'||t.id==='rv-d') rvSeriOnizle();
+  if(t.id==='ms-tip'){const on=t.value==='tarih';$('#ms-g').style.display=on?'none':'';$('#ms-d').style.display=on?'':'none';$('#ms-gl').textContent=on?'Tarih':'Gün'}
+  if(t.id==='bk-file'&&t.files&&t.files[0]) bkDosya(t.files[0]);
+  if(t.classList&&t.classList.contains('bk-map')){S.bk.map[t.dataset.f]=t.value===''?undefined:+t.value;bkHesapla();bkCiz()}
+  if(t.id==='bk-sinav'){S.bk.sinav=t.value;bkHesapla();bkCiz()}
+  if(t.id==='bk-alan'){S.bk.alan=t.value;bkHesapla();bkCiz()}
+  if(t.id==='bk-hdr'){S.bk.hi=+t.value;const d=bkDetect(S.bk.rows[S.bk.hi]||[]);S.bk.map=d.map;S.bk.tc=d.tc;bkHesapla();bkCiz(true)}
+});
+
+/* ---------- 8. Excel / CSV'den toplu öğrenci aktarımı ---------- */
+function bulkBtn(){ return newApi13()?'<button class="btn ghost" data-action="bulkac">📥 Toplu öğrenci aktar</button>':''; }
+function bulkModal(){
+  S.bk=null;
+  modal('<h3>Toplu Öğrenci Aktar (Excel / CSV)</h3><p class="sub">K12net, Akbim, Eyotek ya da kendi Excel listenden öğrencileri tek seferde ekle. Sütunlar kendiliğinden tanınır; önizlemede kontrol edip onaylarsın.</p>'
+   +'<label class="bkdrop"><input type="file" id="bk-file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><b>📄 Dosya seç</b><small>.xlsx · .xls · .csv</small></label>'
+   +'<div class="btns" style="justify-content:flex-start"><button class="btn ghost sm" data-action="bksablon" style="flex:0 0 auto">⬇ Örnek şablon indir (.csv)</button></div>'
+   +'<div class="note">TC kimlik numarası sütunu varsa <b>aktarılmaz</b> (KVKK). Kullanıcı kodları ve geçici şifreler her öğrenci için otomatik üretilir.</div>'
+   +'<div id="bk-body"></div>');
+  const m=document.querySelector('#layer .modal');if(m)m.classList.add('wide');
+}
+function bkDosya(f){
+  const ad=String(f.name||''),uz=ad.toLowerCase().split('.').pop();
+  if(f.size>8*1024*1024){toast('Dosya çok büyük (en fazla 8 MB).');return}
+  const body=$('#bk-body');if(body)body.innerHTML='<div class="loadingbox">Dosya okunuyor…</div>';
+  f.arrayBuffer().then(buf=>{
+    if(uz==='csv'||uz==='txt') return csvParse(decodeCsv(buf));
+    return loadXlsx().then(X=>{const wb=X.read(new Uint8Array(buf),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];return X.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',blankrows:false})});
+  }).then(rows=>{
+    rows=(rows||[]).map(r=>(r||[]).map(x=>String(x==null?'':x)));
+    if(!rows.length){if(body)body.innerHTML='<div class="empty">Dosyada satır bulunamadı.</div>';return}
+    const hi=bkHeaderRow(rows),d=bkDetect(rows[hi]);
+    S.bk={ad,rows,hi,map:d.map,tc:d.tc,sinav:STUDENTS.filter(x=>x.aktif&&x.tur==='LGS').length>=STUDENTS.filter(x=>x.aktif&&x.tur==='YKS').length?'LGS':'YKS',alan:'Sayısal',kocId:D.me&&D.me.id||'',items:[],sonuc:null};
+    bkHesapla();bkCiz(true);
+  }).catch(e=>{if(body)body.innerHTML='<div class="note" style="color:var(--red)">⚠ '+esc(msgOf(e))+'</div>'});
+}
+function bkMevcut(){ const k=S.bk&&S.bk.kocId; return STUDENTS.filter(x=>!k||!isAdmin()||x.kocId===k).map(x=>x.ad); }
+function bkHesapla(){ const B=S.bk;if(!B)return; B.items=bkBuild(B.rows,B.hi,B.map,{sinav:B.sinav,alan:B.alan},bkMevcut()); }
+function bkCiz(tam){
+  const B=S.bk,body=$('#bk-body');if(!B||!body)return;
+  if(B.sonuc){body.innerHTML=bkSonucHTML();return}
+  const hdr=B.rows[B.hi]||[],adVar=B.map.adSoyad!==undefined||B.map.ad!==undefined;
+  const yeni=B.items.filter(x=>x.durum==='yeni').length,var_=B.items.filter(x=>x.durum==='var').length,tek=B.items.filter(x=>x.durum==='tekrar').length,eks=B.items.filter(x=>x.durum==='eksik').length;
+  const opt=f=>'<select class="inp bk-map" data-f="'+f+'"><option value="">— yok —</option>'+hdr.map((h,i)=>'<option value="'+i+'" '+(B.map[f]===i?'selected':'')+'>'+esc(h||('Sütun '+(i+1)))+'</option>').join('')+'</select>';
+  const q=trFold(S.bkAra||'');
+  const goster=B.items.filter(x=>!q||trFold(x.ad).includes(q)).slice(0,80);
+  const DL={yeni:['green','Yeni'],var:['grey','Zaten var'],tekrar:['orange','Listede tekrar'],eksik:['red','Ad eksik']};
+  body.innerHTML='<div class="bkfile">📄 <b>'+esc(B.ad)+'</b> · '+(B.rows.length-B.hi-1)+' satır'+(B.tc.length?' · <span class="badge orange">TC kimlik sütunu bulundu — aktarılmayacak</span>':'')+'</div>'
+   +'<details class="bkmapw" '+(adVar?'':'open')+'><summary>Sütun eşleştirme '+(adVar?'<span class="badge green">✓ tanındı</span>':'<span class="badge red">Ad sütununu seç</span>')+'</summary><div id="bk-maps" class="bkmaps">'
+   +'<div><label class="f">Başlık satırı</label><select class="inp" id="bk-hdr">'+B.rows.slice(0,10).map((r,i)=>'<option value="'+i+'" '+(i===B.hi?'selected':'')+'>'+(i+1)+'. satır: '+esc(r.filter(Boolean).slice(0,3).join(', ').slice(0,40))+'</option>').join('')+'</select></div>'
+   +BK_ALANLAR.map(x=>'<div><label class="f">'+x[1]+'</label>'+opt(x[0])+'</div>').join('')+'</div></details>'
+   +'<div class="formrow" style="grid-template-columns:1fr 1fr'+(isAdmin()&&(D.coaches||[]).length>1?' 1fr':'')+'"><div><label class="f">Sınav türü (sınıftan anlaşılmazsa)</label><select class="inp" id="bk-sinav"><option '+(B.sinav==='LGS'?'selected':'')+'>LGS</option><option '+(B.sinav==='YKS'?'selected':'')+'>YKS</option></select></div>'
+   +'<div><label class="f">YKS alanı (yazmıyorsa)</label><select class="inp" id="bk-alan">'+['Sayısal','EA','Sözel'].map(a=>'<option '+(B.alan===a?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'
+   +(isAdmin()&&(D.coaches||[]).length>1?'<div>'+coachSelect('bk-koc',B.kocId)+'</div>':'')+'</div>'
+   +'<div class="bksum"><span class="badge green">'+yeni+' yeni</span>'+(var_?'<span class="badge grey">'+var_+' zaten var</span>':'')+(tek?'<span class="badge orange">'+tek+' tekrar</span>':'')+(eks?'<span class="badge red">'+eks+' adı eksik</span>':'')+'<input class="inp" id="bk-ara" placeholder="Önizlemede ara…" value="'+esc(S.bkAra||'')+'"></div>'
+   +'<div class="xscroll"><table class="bktab"><thead><tr><th>#</th><th>Durum</th><th>Ad Soyad</th><th>Sınav</th><th>Sınıf</th><th>Öğrenci tel.</th><th>Veli tel.</th><th>Not</th></tr></thead><tbody>'
+   +goster.map(x=>'<tr class="'+x.durum+'"><td>'+x.satir+'</td><td><span class="badge '+DL[x.durum][0]+'">'+DL[x.durum][1]+'</span></td><td>'+esc(x.ad||'—')+'</td><td>'+esc(x.sinav+(x.alan?' · '+x.alan:''))+'</td><td>'+esc(x.sinif)+'</td><td>'+(x.tel?'+'+esc(x.tel):x.telHam?'<span class="no">'+esc(x.telHam)+' ⚠</span>':'')+'</td><td>'+(x.veliTel?'+'+esc(x.veliTel):x.veliTelHam?'<span class="no">'+esc(x.veliTelHam)+' ⚠</span>':'')+'</td><td><small>'+esc(x.not)+'</small></td></tr>').join('')
+   +'</tbody></table></div>'+(B.items.length>goster.length?'<p class="hint">İlk '+goster.length+' satır gösteriliyor (toplam '+B.items.length+').</p>':'')
+   +'<p class="hint">“Zaten var” ve “tekrar” satırlar aktarılmaz. ⚠ işaretli telefon numaraları anlaşılamadı; öğrenci yine eklenir, numarayı sonra düzenleyebilirsin.</p>'
+   +'<div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="bkaktar" '+(yeni?'':'disabled')+'>'+yeni+' öğrenciyi aktar</button></div>';
+}
+function bkSonucHTML(){
+  const R=S.bk.sonuc;
+  return '<div class="note" style="background:var(--greenbg)">✅ <b>'+R.eklenen+'</b> öğrenci eklendi'+(R.atlanan.length?' · '+R.atlanan.length+' satır atlandı':'')+(R.hata?' · <span style="color:var(--red)">'+esc(R.hata)+'</span>':'')+'</div>'
+   +(R.kimlik.length?'<p class="sub" style="margin-top:10px">Giriş bilgileri <b>yalnız şimdi</b> gösterilir. WhatsApp’tan gönder ya da dosyayı indirip güvenli bir yerde sakla (dosyayı paylaşma).</p>'
+   +'<div class="btns" style="justify-content:flex-start"><button class="btn sm" data-action="bkkimlik" style="flex:0 0 auto">⬇ Giriş bilgilerini indir (.csv)</button></div>'
+   +'<div class="xscroll"><table class="bktab"><thead><tr><th>Ad Soyad</th><th>Öğrenci kodu / şifre</th><th>Veli kodu / şifre</th><th>Gönder</th></tr></thead><tbody>'
+   +R.kimlik.map(k=>{const s=STUDENTS.find(x=>x.id===k.sid)||{};return '<tr><td>'+esc(k.ad)+'</td><td><b>'+esc(k.kod)+'</b> · '+esc(k.ogrSifre)+'</td><td><b>'+esc(k.veliKod)+'</b> · '+esc(k.veliSifre)+'</td><td class="bkwa"><a class="btn wa xs" href="'+esc(waLink(s.tel,bkKimlikMsg(s,k,'ogr')))+'" target="_blank" rel="noopener">Öğrenci</a><a class="btn wa xs" href="'+esc(waLink(s.veli,bkKimlikMsg(s,k,'veli')))+'" target="_blank" rel="noopener">Veli</a></td></tr>'}).join('')+'</tbody></table></div>':'')
+   +(R.atlanan.length?'<details class="bkmapw"><summary>Atlanan satırlar ('+R.atlanan.length+')</summary>'+R.atlanan.map(a=>'<div class="hint">'+esc(a.ad||'—')+': '+esc(a.neden)+'</div>').join('')+'</details>':'')
+   +'<div class="btns"><button class="btn" data-action="ovclose">Tamam</button></div>';
+}
+function bkKimlikMsg(s,k,kime){
+  const veli=kime==='veli',first=String(k.ad).split(' ')[0],kod=veli?k.veliKod:k.kod,sifre=veli?k.veliSifre:k.ogrSifre;
+  return 'Merhaba'+(veli?'':' '+first)+', ben '+(s.kocAd||D.coachName)+'. '+(veli?first+' için veli takip sayfası':'Koçluk takip sayfan')+' hazır 🎉\n\nGiriş: '+siteLink(kod,veli?'veli':'ogr')+'\nKullanıcı kodu: '+kod+'\nŞifre: '+sifre+'\n\nİlk girişten sonra şifreni değiştirebilirsin.\n\n📘 Kullanım kılavuzu: '+guideUrl(veli?'veli':'ogr');
+}
+async function bkAktar(el){
+  const B=S.bk;if(!B||B.busy)return;
+  const list=B.items.filter(x=>x.durum==='yeni').map(x=>({ad:x.ad,sinav:x.sinav,alan:x.alan,sinif:x.sinif,hedef:x.hedef,tel:x.tel,veliTel:x.veliTel,not:x.not}));
+  if(!list.length)return;
+  const kk=$('#bk-koc');if(kk)B.kocId=kk.value;
+  B.busy=true;btnBusy(el,true);modalLocked=true;
+  const R={eklenen:0,atlanan:[],kimlik:[],hata:''},PARCA=40;
+  for(let i=0;i<list.length;i+=PARCA){
+    el.textContent='Aktarılıyor… '+Math.min(i+PARCA,list.length)+'/'+list.length;
+    try{
+      const r=await call('addStudentsBulk',list.slice(i,i+PARCA),{kocId:isAdmin()?B.kocId:''});
+      (r.ogrenciler||[]).forEach(st=>stuEkle(st));R.eklenen+=r.eklenen;R.atlanan=R.atlanan.concat(r.atlanan||[]);R.kimlik=R.kimlik.concat(r.kimlik||[]);
+    }catch(e){ R.hata='Aktarım '+(i+1)+'. öğrenciden itibaren yarıda kaldı: '+msgOf(e)+'. Dosyayı yeniden seçersen eklenenler “Zaten var” görünür, kalanları aktarabilirsin.'; break; }
+  }
+  B.busy=false;modalLocked=false;B.sonuc=R;refreshCoaches();if(typeof dcSave==='function')dcSave();render();bkCiz();
+  if(R.eklenen) toast('✅ '+R.eklenen+' öğrenci eklendi');
+}
+
+/* ---------- olaylar (client5 extraAction'dan önce) ---------- */
+function v13Action(a,el,s,id,e){
+  switch(a){
+   case 'qsac': qsOpen();return true;
+   case 'qsopen': qsGo(id);return true;
+   // randevu
+   case 'rvtur': {const t=el.dataset.t;$('#rv-tt').value=t;$('#rv-tur').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const w=$('#rv-mw');if(w)w.style.display=t==='yuz_yuze'?'none':'';return true;}
+   case 'saverv': {
+     const tt=$('#rv-tt'),o={id:id||'',sid:$('#rv-s')?$('#rv-s').value:'',tarih:$('#rv-d').value,saat:$('#rv-t').value,sure:$('#rv-u').value,not:$('#rv-n').value};
+     if(!o.tarih||!o.saat){toast('Tarih ve saat seç');return true}
+     if(!o.id&&!o.sid){toast('Öğrenci seç');return true}
+     let hafta=1;
+     if(tt){ o.dersTuru=tt.value; if(o.dersTuru==='online'){ const lk=linkKontrol($('#rv-m')?$('#rv-m').value:''); if(!lk.ok){toast('⚠ '+lk.err);return true} o.meetLink=lk.url; }
+       const tk=$('#rv-tk'); if(tk&&tk.value==='h'){ hafta=+$('#rv-hf').value||0; if(!(hafta>=2&&hafta<=16)){toast('Hafta sayısı 2–16 arasında olmalı');return true} } }
+     btnBusy(el,true);
+     if(!o.id&&hafta>1){ const so={sid:o.sid,tarih:o.tarih,saat:o.saat,sure:o.sure,not:o.not,dersTuru:o.dersTuru,meetLink:o.meetLink,hafta}; call('saveRandevuSeri',so).then(r=>{rvEkle(r.list);closeModal();render();toast('✅ '+r.list.length+' haftalık randevu oluşturuldu'+(r.cakisma&&r.cakisma.length?' · ⚠ '+r.cakisma.length+' gün başka randevuyla çakışıyor ('+r.cakisma.map(trDate).slice(0,3).join(', ')+(r.cakisma.length>3?'…':'')+')':''))}).catch(()=>btnBusy(el,false)); return true; }
+     call('saveRandevu',o).then(r=>{D.randevular=(D.randevular||[]).filter(x=>x.id!==r.id);if(r.tarih>=D.today.iso)D.randevular.push(r);if(Array.isArray(S.rvAll)){S.rvAll=S.rvAll.filter(x=>x.id!==r.id);S.rvAll.push(r)}closeModal();render();toast('✅ Randevu kaydedildi')}).catch(()=>btnBusy(el,false));
+     return true;}
+   case 'delrv': if(!armDelete(el))return true; call('deleteRandevu',id).then(r=>{rvSil((r&&r.iptal)||[id]);closeModal();render();toast('Randevu iptal edildi')}).catch(()=>{});return true;
+   case 'delrvseri': {
+     if(el.dataset.arm!=='1'){el.dataset.arm='1';el.classList.add('arm');el.textContent='Bu ve sonraki tüm haftalar iptal?';return true}
+     btnBusy(el,true);call('deleteRandevu',id,true).then(r=>{rvSil(r.iptal||[id]);closeModal();render();toast('🔁 '+((r.iptal||[]).length)+' randevu iptal edildi')}).catch(()=>btnBusy(el,false));return true;}
+   case 'dersmeet': dersMeetModal();return true;
+   case 'dersmeetok': {const lk=linkKontrol($('#dm-m').value);if(!lk.ok){toast('⚠ '+lk.err);return true}
+     btnBusy(el,true);call('kocDersMeetKaydet',lk.url).then(r=>{D.dersMeet=r.dersMeet;closeModal();render();toast(r.dersMeet?'✅ Ders linkin kaydedildi':'Ders linki kaldırıldı')}).catch(()=>btnBusy(el,false));return true;}
+   case 'rvnot': {const r=rvBul(id);if(r)rvNotModal(r);return true;}
+   case 'rvnotok': btnBusy(el,true);call('setRandevuNot',id,{dersNotu:$('#rn-n').value,odev:$('#rn-o').value,tamamlandi:$('#rn-t').checked}).then(r=>{rvGuncelle(r);closeModal();render();toast('✅ Ders notu kaydedildi')}).catch(()=>btnBusy(el,false));return true;
+   case 'rvhat': {const r=rvBul(id);if(!r)return true;const on=!r.hatirlatma,eski=r.hatirlatma;rvGuncelle({id,hatirlatma:on?'…':''});render();
+     call('randevuHatirlatildi',id,on).then(x=>{rvGuncelle({id,hatirlatma:x.hatirlatma});if(dcSafe())render()}).catch(()=>{rvGuncelle({id,hatirlatma:eski});render()});return true;}
+   case 'talepok': case 'talepred': {const onay=a==='talepok';btnBusy(el,true);
+     call('talepYanit',id,onay).then(x=>{if(onay&&x.randevu)rvGuncelle(x.randevu);else rvSil([id]);S.mus=null;render();toast(onay?'✅ Randevu onaylandı. Öğrenciye WhatsApp’tan haber verebilirsin.':'Talep reddedildi')}).catch(()=>btnBusy(el,false));return true;}
+   // müsaitlik
+   case 'musait': musaitModal();return true;
+   case 'musekle': {
+     const tip=$('#ms-tip').value,o={tip,gun:+$('#ms-g').value,tarih:$('#ms-d').value,bas:$('#ms-b').value,bit:$('#ms-e').value,sure:$('#ms-s').value,dersTuru:$('#ms-t').value};
+     if(!o.bas||!o.bit){toast('Başlangıç ve bitiş saatini seç');return true}
+     if(hmMin(o.bit)-hmMin(o.bas)<(+o.sure||40)){toast('Bitiş, başlangıçtan en az bir ders süresi sonra olmalı');return true}
+     btnBusy(el,true);call('saveMusaitlik',o).then(r=>{S.mus=r;D.musaitVar=true;musaitModal();toast('✅ Müsait saat eklendi')}).catch(()=>btnBusy(el,false));return true;}
+   case 'musdel': if(!armDelete(el))return true; call('deleteMusaitlik',id).then(r=>{S.mus=r;D.musaitVar=(r.tanimlar||[]).length>0;musaitModal()}).catch(()=>{});return true;
+   // öğrenci / veli talep
+   case 'rvtalep': S.musO=null;talepModal();return true;
+   case 'slotsec': {document.querySelectorAll('.chip.slot').forEach(c=>c.classList.toggle('on',c===el));$('#tl-t').value=el.dataset.t;$('#tl-s').value=el.dataset.s;$('#tl-sec').textContent='Seçilen: '+gunAd(el.dataset.t)+' '+trDate(el.dataset.t)+' · saat '+el.dataset.s;return true;}
+   case 'talepgonder': {const t=$('#tl-t').value,sa=$('#tl-s').value;if(!t||!sa){toast('Önce bir saat seç');return true}
+     btnBusy(el,true);call('randevuTalep',{tarih:t,saat:sa,not:$('#tl-n').value}).then(r=>{D.randevular=(D.randevular||[]).concat([r.randevu]);S.musO=r.ozet;closeModal();render();toast('✅ Talebin koçuna iletildi. Onaylanınca burada görünecek.')}).catch(()=>{btnBusy(el,false);S.musO=null});return true;}
+   // toplu aktarım
+   case 'bulkac': bulkModal();return true;
+   case 'bksablon': dlFile('ogrenci-aktarim-sablonu.csv',BK_SABLON);return true;
+   case 'bkaktar': bkAktar(el);return true;
+   case 'bkkimlik': {const R=S.bk&&S.bk.sonuc;if(!R)return true;dlFile('giris-bilgileri.csv','Ad Soyad;Öğrenci kodu;Öğrenci şifresi;Veli kodu;Veli şifresi\r\n'+R.kimlik.map(k=>[k.ad,k.kod,k.ogrSifre,k.veliKod,k.veliSifre].map(csvCell).join(';')).join('\r\n')+'\r\n');return true;}
+  }
+  return false;
+}
+/* Bugün hatırlatılacaklar: WhatsApp'a basınca satır "Hatırlatıldı" olur (geri almak için düğmeye bas) */
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[data-rvwa]'); if(!a||!a.closest('.hatcard')) return;
+  const id=a.dataset.rvwa,r=rvBul(id); if(!r||r.hatirlatma) return;
+  rvGuncelle({id,hatirlatma:'…'}); setTimeout(()=>{ if(dcSafe()) render(); },50);
+  API('randevuHatirlatildi',S.token,id,true).then(x=>rvGuncelle({id,hatirlatma:x.hatirlatma})).catch(()=>{rvGuncelle({id,hatirlatma:''});if(dcSafe())render()});
+});
+/* nav rozeti: randevu talepleri */
+function navBadge(v){
+  if(!newApi11()) return '';
+  let n=0; const s=stu();
+  if(v==='mesajlar') n=unreadTotal();
+  else if(v==='mesaj') n=S.role==='koc'?(s?unreadFor(s.id):0):unreadTotal();
+  else if(v==='randevu'&&S.role==='koc'&&newApi13()) n=rvAllList().filter(r=>r.durum==='talep').length;
+  return n?'<span class="nbadge" aria-label="'+n+(v==='randevu'?' randevu talebi':' okunmamış mesaj')+'">'+(n>99?'99+':n)+'</span>':'';
+}
+
+
 /* ---------- olaylar ---------- */
 function armDelete(el){ if(el.dataset.arm==='1') return true; el.dataset.arm='1';el.classList.add('arm');el.textContent='Sil?';setTimeout(()=>{if(el.isConnected){el.dataset.arm='';el.classList.remove('arm');el.textContent='✕'}},3000);return false; }
 function btnBusy(el,on){ if(!el) return; el.disabled=on; }
@@ -3411,7 +4086,7 @@ document.addEventListener('click',e=>{
      if(n.length<6){toast('Yeni şifre en az 6 karakter olmalı');break}
      if(n!==n2){toast('Yeni şifreler aynı değil');break}
      btnBusy(el,true);call('changePassword',o,n).then(()=>{if(D)D.mustChange=false;if(D&&D.coaches&&D.me){const c=D.coaches.find(x=>x.id===D.me.id);if(c)c.gecici=false;render()}closeModal();toast('✅ Şifren değişti')}).catch(()=>btnBusy(el,false));break;}
-   case 'nav': S.parentPreview=false;S.view=el.dataset.v;if(S.view==='panel'||S.view==='koclar'||(S.role==='koc'&&typeof V11_KOC_VIEWS!=='undefined'&&V11_KOC_VIEWS.includes(S.view)&&S.view!=='evde'&&S.view!=='katalog'))S.sid=null;if(S.view==='mesajlar')S.kutu=null;if(S.view==='sira')S.qd=null;if(S.view==='randevu')S.rvAll=null;if(S.view==='evde'&&S.role==='koc'&&!stu())S.evR=null;render();window.scrollTo(0,0);break;
+   case 'nav': S.parentPreview=false;S.view=el.dataset.v;if(S.view==='panel'||S.view==='koclar'||(S.role==='koc'&&typeof V11_KOC_VIEWS!=='undefined'&&V11_KOC_VIEWS.includes(S.view)&&S.view!=='evde'&&S.view!=='katalog'))S.sid=null;if(typeof v13NavRefresh==='function')v13NavRefresh(S.view);else{if(S.view==='mesajlar')S.kutu=null;if(S.view==='sira')S.qd=null;if(S.view==='randevu')S.rvAll=null;if(S.view==='evde'&&S.role==='koc'&&!stu())S.evR=null;}render();window.scrollTo(0,0);break;
    case 'open': S.sid=id;S.view='hafta';S.msgKanal='ogr';S.week=D.today.monday;S.day=TODAY_IDX;S.konuDers=null;render();window.scrollTo(0,0);ensureFull(stu());break;
    case 'filter': S.filter=el.dataset.f;render();break;
    case 'wa': waModal(id,'wa');break;
@@ -3423,11 +4098,14 @@ document.addEventListener('click',e=>{
    case 'nstur': nsTur=el.dataset.t;document.querySelectorAll('#ns-seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===nsTur));$('#ns-alanw').style.display=nsTur==='LGS'?'none':'';break;
    case 'nsalan': nsAlan=el.dataset.t;document.querySelectorAll('#ns-alan button').forEach(b=>b.classList.toggle('on',b.dataset.t===nsAlan));break;
    case 'savestu': {
+     if(S.stuSaving) break;   /* v13: çift tıklama / çift kayıt koruması */
      const ad=$('#ns-ad').value.trim();if(!ad){toast('Lütfen ad soyad yaz');break}
-     btnBusy(el,true);
+     const once=new Set(STUDENTS.map(x=>x.id));
+     S.stuSaving=true;btnBusy(el,true);if(typeof stuBusy==='function')stuBusy(true);
      call('addStudent',{ad,kocId:$('#ns-k')?$('#ns-k').value:'',sinav:nsTur,alan:nsAlan,sinif:$('#ns-s').value,hedef:$('#ns-h').value,tel:$('#ns-t').value,veliTel:$('#ns-v').value}).then(r=>{
-       STUDENTS.push(r.student);refreshCoaches();render();credModal(r.student,[{which:'ogr',kod:r.kod,sifre:r.ogrSifre},{which:'veli',kod:r.veliKod,sifre:r.veliSifre}]);
-     }).catch(()=>btnBusy(el,false));break;}
+       S.stuSaving=false;if(typeof stuBusy==='function')stuBusy(false);
+       if(typeof stuEkle==='function')stuEkle(r);else STUDENTS.push(r.student);refreshCoaches();if(typeof dcSave==='function')dcSave();render();credModal(r.student,[{which:'ogr',kod:r.kod,sifre:r.ogrSifre},{which:'veli',kod:r.veliKod,sifre:r.veliSifre}]);
+     }).catch(e=>{S.stuSaving=false;if(typeof stuBusy==='function')stuBusy(false);btnBusy(el,false);if(isNetErr(e)&&typeof stuDogrula==='function')stuDogrula(ad,once)});break;}
    case 'editstu': editStudentModal(STUDENTS.find(x=>x.id===id));break;
    case 'updstu': {
      const st=STUDENTS.find(x=>x.id===id),p={ad:$('#es-ad').value,sinif:$('#es-s').value,hedef:$('#es-h').value,tel:$('#es-t').value,veliTel:$('#es-v').value,not:$('#es-n').value,aktif:$('#es-a').checked};
