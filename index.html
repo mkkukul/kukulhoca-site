@@ -2276,6 +2276,86 @@ html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-fmore summary{back
   .v19-story-in{font-size:20px}
   .v19-peek{padding:14px}
 }
+
+/* ========== v19.2 Paket 2 + v19.3 Premium Koyu Mod ========== */
+.v19-app .scard{border-radius:18px;border:1px solid rgba(15,23,42,.08);transition:transform .14s,box-shadow .14s,border-color .14s}
+.v19-app .scard .nm{font-size:16.5px;letter-spacing:-.01em}
+.v19-app .scard .stat{border:1px solid rgba(15,23,42,.06)}
+.v19-app .scard .stat small{font-size:11px;letter-spacing:.03em}
+.v19-app .scard .acts{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.v19-app .scard .acts .btn{width:100%;min-width:0;padding:7px 8px;font-size:12.5px;min-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center}
+
+/* Açık Mod — 4 Dil Girişle Uyumlu */
+.v19-shell[data-v19="kasaba"],.v19-app[data-v19="kasaba"]{--v19-bg:#F2F7FB;--v19-side:#FFFFFF;--v19-card:#FFFFFF;--v19-tile:#F5F8FC;--v19-border:#DCE6F2;--v19-ink:#1E293B;--v19-mute:#5A6B82}
+.v19-app[data-v19="kasaba"]{background:var(--v19-bg)!important;color:var(--v19-ink)}
+.v19-app[data-v19="kasaba"] .card,.v19-app[data-v19="kasaba"] .scard,.v19-app[data-v19="kasaba"] .kpi{background:var(--v19-card);border-color:var(--v19-border)}
+.v19-app[data-v19="kasaba"] .scard .stat{background:var(--v19-tile);border-color:var(--v19-border)}
+body[data-role="koc"] .v19-app[data-v19="kasaba"],body[data-role="koc"] .v19-shell[data-v19="kasaba"]{--role-accent:#4F46E5;--role-accent2:#4338CA;--role-soft:#EEF2FF;--role-ring:rgba(79,70,229,.2)}
+
+.v19-shell[data-v19="yolculuk"],.v19-app[data-v19="yolculuk"]{--v19-bg:#FAF7F2;--v19-side:#FFFDF9;--v19-card:#FFFFFF;--v19-tile:#F6F1E8;--v19-border:#E7DFD1;--v19-ink:#1F242D;--v19-mute:#645D53;--role-accent:#B45309;--role-accent2:#92400E;--role-soft:#FEF3C7;--role-ring:rgba(180,83,9,.22)}
+.v19-shell[data-v19="yolculuk"],.v19-app[data-v19="yolculuk"]{background:var(--v19-bg)!important;color:var(--v19-ink)}
+.v19-app[data-v19="yolculuk"] .side{background:var(--v19-side)!important;border-right-color:var(--v19-border)!important}
+.v19-app[data-v19="yolculuk"] .card,.v19-app[data-v19="yolculuk"] .scard,.v19-app[data-v19="yolculuk"] .kpi{background:var(--v19-card);border-color:var(--v19-border)}
+.v19-app[data-v19="yolculuk"] .scard{border-left:4px solid var(--role-accent)}
+.v19-app[data-v19="yolculuk"] .scard .stat{background:var(--v19-tile);border-color:var(--v19-border)}
+
+.v19-shell[data-v19="hikaye"],.v19-app[data-v19="hikaye"]{--v19-bg:#F6F5FA;--v19-side:#FFFFFF;--v19-card:#FFFFFF;--v19-tile:#F2F1F8;--v19-border:#E3E1F0;--v19-ink:#1D1B38;--v19-mute:#615E7E;--role-accent:#5B5BD6;--role-accent2:#4949B8;--role-soft:#EEF0FF;--role-ring:rgba(91,91,214,.22)}
+.v19-app[data-v19="hikaye"]{background:var(--v19-bg)!important;color:var(--v19-ink)}
+.v19-app[data-v19="hikaye"] .card,.v19-app[data-v19="hikaye"] .scard,.v19-app[data-v19="hikaye"] .kpi{background:var(--v19-card);border-color:var(--v19-border);border-radius:22px}
+.v19-app[data-v19="hikaye"] .scard .stat{background:var(--v19-tile);border-color:var(--v19-border)}
+
+/* Koyu Mod — Nötr Kömür / Antrasit Yüzeyler (4 Dil) */
+html[data-theme="dark"] .v19-shell[data-v19="kasaba"],html[data-theme="dark"] .v19-app[data-v19="kasaba"]{--v19-bg:#0B0D11;--v19-side:#0F1218;--v19-card:#141820;--v19-tile:#1A1F29;--v19-border:rgba(255,255,255,.085);--v19-border-hi:rgba(255,255,255,.16);--v19-ink:#F3F4F6;--v19-mute:#8B949E;--role-accent:#60A5FA;--role-accent2:#93C5FD;--role-soft:rgba(96,165,250,.13);--role-ring:rgba(96,165,250,.28)}
+html[data-theme="dark"] .v19-shell[data-v19="yolculuk"],html[data-theme="dark"] .v19-app[data-v19="yolculuk"]{--v19-bg:#0D0C0B;--v19-side:#12110F;--v19-card:#181614;--v19-tile:#201D1A;--v19-border:rgba(255,245,230,.085);--v19-border-hi:rgba(245,158,11,.28);--v19-ink:#F4F1EC;--v19-mute:#9E968A;--role-accent:#F59E0B;--role-accent2:#FCD34D;--role-soft:rgba(245,158,11,.13);--role-ring:rgba(245,158,11,.30)}
+html[data-theme="dark"] .v19-shell[data-v19="hikaye"],html[data-theme="dark"] .v19-app[data-v19="hikaye"]{--v19-bg:#0C0C10;--v19-side:#111117;--v19-card:#171720;--v19-tile:#1F1F2B;--v19-border:rgba(255,255,255,.085);--v19-border-hi:rgba(129,140,248,.30);--v19-ink:#F3F4F8;--v19-mute:#9496A8;--role-accent:#818CF8;--role-accent2:#A5B4FC;--role-soft:rgba(129,140,248,.14);--role-ring:rgba(129,140,248,.30)}
+.v19-app[data-v19="radar"]{--v19-bg:#0B110E;--v19-side:#101814;--v19-card:#141F1A;--v19-tile:#1A2721;--v19-border:rgba(212,163,89,.18);--v19-border-hi:rgba(212,163,89,.36);--v19-ink:#F2ECE0;--v19-mute:#98A79A;--role-accent:#D4A359;--role-accent2:#E8C382;--role-soft:rgba(212,163,89,.14);--role-ring:rgba(212,163,89,.30);background:var(--v19-bg)!important;color:var(--v19-ink)!important}
+
+html[data-theme="dark"] .v19-app{background:var(--v19-bg)!important;color:var(--v19-ink)!important}
+html[data-theme="dark"] .v19-app .card,html[data-theme="dark"] .v19-app .scard,html[data-theme="dark"] .v19-app .kpi,html[data-theme="dark"] .v19-app .weeknav,html[data-theme="dark"] .v19-app .daycard,html[data-theme="dark"] .v19-app .pwabanner,html[data-theme="dark"] .v19-app .v19-kcmd,.v19-app[data-v19="radar"] .card,.v19-app[data-v19="radar"] .scard,.v19-app[data-v19="radar"] .kpi,.v19-app[data-v19="radar"] .weeknav,.v19-app[data-v19="radar"] .daycard,.v19-app[data-v19="radar"] .pwabanner{background:var(--v19-card)!important;color:var(--v19-ink)!important;border:1px solid var(--v19-border)!important;box-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] .v19-app .scard:hover,.v19-app[data-v19="radar"] .scard:hover{border-color:var(--v19-border-hi)!important;box-shadow:0 6px 20px rgba(0,0,0,.38)!important}
+html[data-theme="dark"] .v19-app .scard .stat,html[data-theme="dark"] .v19-app .stats3 div,.v19-app[data-v19="radar"] .scard .stat,.v19-app[data-v19="radar"] .stats3 div,.v19-app[data-v19="radar"] .vtask,.v19-app[data-v19="radar"] .evplan{background:var(--v19-tile)!important;border:1px solid var(--v19-border)!important;color:var(--v19-ink)!important}
+html[data-theme="dark"] .v19-app .scard .nm,html[data-theme="dark"] .v19-app .shead .nm,html[data-theme="dark"] .v19-app .pagehead h1,html[data-theme="dark"] .v19-app .h2,html[data-theme="dark"] .v19-app .kpi b,html[data-theme="dark"] .v19-app .scard .stat b,html[data-theme="dark"] .v19-app .ringwrap b,.v19-app[data-v19="radar"] .scard .nm,.v19-app[data-v19="radar"] .shead .nm,.v19-app[data-v19="radar"] .pagehead h1,.v19-app[data-v19="radar"] .h2,.v19-app[data-v19="radar"] .kpi b,.v19-app[data-v19="radar"] .scard .stat b,.v19-app[data-v19="radar"] .ringwrap b,.v19-app[data-v19="radar"] .back{color:#F9FAFB!important;font-weight:700}
+html[data-theme="dark"] .v19-app .scard .stat small,html[data-theme="dark"] .v19-app .kpi small,html[data-theme="dark"] .v19-app .sub,html[data-theme="dark"] .v19-app .hint,.v19-app[data-v19="radar"] .scard .stat small,.v19-app[data-v19="radar"] .kpi small,.v19-app[data-v19="radar"] .sub,.v19-app[data-v19="radar"] .hint{color:var(--v19-mute)!important}
+
+/* Yumuşatılmış avatar & %0 halkası */
+html[data-theme="dark"] .v19-app .avatar,.v19-app[data-v19="radar"] .avatar{background:rgba(255,255,255,.07)!important;color:#E5E7EB!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
+html[data-theme="dark"] .v19-app .ringwrap svg circle:first-child,.v19-app[data-v19="radar"] .ringwrap svg circle:first-child{stroke:rgba(255,255,255,.11)!important}
+html[data-theme="dark"] .v19-app .ringwrap svg circle:nth-child(2),.v19-app[data-v19="radar"] .ringwrap svg circle:nth-child(2){stroke:var(--role-accent)!important}
+html[data-theme="dark"] .v19-app .v19-sbar,.v19-app[data-v19="radar"] .v19-sbar{background:rgba(255,255,255,.07)!important}
+html[data-theme="dark"] .v19-app .v19-sbar i,.v19-app[data-v19="radar"] .v19-sbar i{background:var(--role-accent)!important}
+
+/* Sakin rozetler & butonlar */
+html[data-theme="dark"] .v19-app .tag,.v19-app[data-v19="radar"] .tag{background:rgba(255,255,255,.06)!important;color:#D1D5DB!important;border:1px solid rgba(255,255,255,.10)!important}
+html[data-theme="dark"] .v19-app .tag.lgs,.v19-app[data-v19="radar"] .tag.lgs{background:rgba(245,158,11,.11)!important;color:#FBBF24!important;border:1px solid rgba(245,158,11,.22)!important}
+html[data-theme="dark"] .v19-app .tag.koc,.v19-app[data-v19="radar"] .tag.koc{background:rgba(255,255,255,.05)!important;color:#CBD5E1!important;border:1px solid rgba(255,255,255,.09)!important}
+html[data-theme="dark"] .v19-app .badge.green,.v19-app[data-v19="radar"] .badge.green{background:rgba(34,197,94,.11)!important;color:#4ADE80!important;border:1px solid rgba(34,197,94,.22)!important}
+html[data-theme="dark"] .v19-app .badge.orange,html[data-theme="dark"] .v19-app .badge.kv16,.v19-app[data-v19="radar"] .badge.orange,.v19-app[data-v19="radar"] .badge.kv16{background:rgba(245,158,11,.10)!important;color:#FCD34D!important;border:1px solid rgba(245,158,11,.20)!important}
+html[data-theme="dark"] .v19-app .badge.red,.v19-app[data-v19="radar"] .badge.red{background:rgba(239,68,68,.12)!important;color:#FCA5A5!important;border:1px solid rgba(239,68,68,.24)!important}
+html[data-theme="dark"] .v19-app .btn.ghost,.v19-app[data-v19="radar"] .btn.ghost{background:rgba(255,255,255,.04)!important;color:#E5E7EB!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .btn.ghost:hover,.v19-app[data-v19="radar"] .btn.ghost:hover{background:rgba(255,255,255,.08)!important;border-color:var(--v19-border-hi)!important;color:#FFFFFF!important}
+html[data-theme="dark"] .v19-app .btn.wa,.v19-app[data-v19="radar"] .btn.wa{background:rgba(34,197,94,.12)!important;color:#4ADE80!important;border:1px solid rgba(34,197,94,.25)!important}
+html[data-theme="dark"] .v19-app .btn.wa:hover,.v19-app[data-v19="radar"] .btn.wa:hover{background:rgba(34,197,94,.20)!important;color:#86EFAC!important}
+html[data-theme="dark"] .v19-app .btn:not(.ghost):not(.wa):not(.red),.v19-app[data-v19="radar"] .btn:not(.ghost):not(.wa):not(.red){background:var(--role-accent)!important;color:#0B0D11!important;font-weight:700;border:1px solid transparent!important}
+
+/* Sade sol menü & tablolar */
+html[data-theme="dark"] .v19-app .side,.v19-app[data-v19="radar"] .side{background:var(--v19-side)!important;color:var(--v19-ink)!important;border-right:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .side .logo,.v19-app[data-v19="radar"] .side .logo{color:#F9FAFB!important}
+html[data-theme="dark"] .v19-app .side .qsside,.v19-app[data-v19="radar"] .side .qsside{background:rgba(255,255,255,.04)!important;color:#D1D5DB!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .side .side-tog18,.v19-app[data-v19="radar"] .side .side-tog18{background:rgba(255,255,255,.06)!important;color:var(--v19-ink)!important;border-color:var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .side nav button,.v19-app[data-v19="radar"] .side nav button{color:#9CA3AF!important;box-shadow:none!important}
+html[data-theme="dark"] .v19-app .side nav button:hover,.v19-app[data-v19="radar"] .side nav button:hover{background:rgba(255,255,255,.05)!important;color:#F3F4F6!important}
+html[data-theme="dark"] .v19-app .side nav button.on,.v19-app[data-v19="radar"] .side nav button.on{background:var(--role-soft)!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 var(--role-accent)!important;border:1px solid var(--role-ring)!important}
+html[data-theme="dark"] .v19-app .side .foot,.v19-app[data-v19="radar"] .side .foot{background:rgba(255,255,255,.03)!important;border:1px solid var(--v19-border)!important;color:var(--v19-ink)!important}
+html[data-theme="dark"] .v19-app .side .foot button,.v19-app[data-v19="radar"] .side .foot button{background:rgba(255,255,255,.04)!important;color:#E5E7EB!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .side .foot .v19-swb.on,.v19-app[data-v19="radar"] .side .foot .v19-swb.on{background:var(--role-soft)!important;color:#FFFFFF!important;border-color:var(--role-accent)!important}
+html[data-theme="dark"] .v19-app .ksec,html[data-theme="dark"] .v19-app .ksec.ky,.v19-app[data-v19="radar"] .ksec,.v19-app[data-v19="radar"] .ksec.ky{background:var(--v19-tile)!important;color:var(--v19-ink)!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .xt th,html[data-theme="dark"] .v19-app .kytable thead .st0,html[data-theme="dark"] .v19-app .kytable thead .st1,html[data-theme="dark"] .v19-app .kytable th.ky,.v19-app[data-v19="radar"] .xt th,.v19-app[data-v19="radar"] .kytable thead .st0,.v19-app[data-v19="radar"] .kytable thead .st1,.v19-app[data-v19="radar"] .kytable th.ky{background:var(--v19-tile)!important;color:#E5E7EB!important;border-color:var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .xt td,html[data-theme="dark"] .v19-app .kytable .st0,html[data-theme="dark"] .v19-app .kytable .st1,.v19-app[data-v19="radar"] .xt td,.v19-app[data-v19="radar"] .kytable .st0,.v19-app[data-v19="radar"] .kytable .st1{background:var(--v19-card)!important;color:var(--v19-ink)!important;border-color:var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .xt tr.alt td,html[data-theme="dark"] .v19-app .kytable tr.alt .st0,html[data-theme="dark"] .v19-app .kytable tr.alt .st1,html[data-theme="dark"] .v19-app .kytable td.na,.v19-app[data-v19="radar"] .xt tr.alt td,.v19-app[data-v19="radar"] .kytable tr.alt .st0,.v19-app[data-v19="radar"] .kytable tr.alt .st1,.v19-app[data-v19="radar"] .kytable td.na{background:rgba(255,255,255,.025)!important}
+html[data-theme="dark"] .v19-app .chip,.v19-app[data-v19="radar"] .chip{background:rgba(255,255,255,.04)!important;color:#9CA3AF!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app .chip.on,.v19-app[data-v19="radar"] .chip.on{background:var(--role-soft)!important;color:#FFFFFF!important;border-color:var(--role-accent)!important}
+html[data-theme="dark"] .v19-app input,html[data-theme="dark"] .v19-app select,html[data-theme="dark"] .v19-app textarea,html[data-theme="dark"] .v19-app .inp,.v19-app[data-v19="radar"] input,.v19-app[data-v19="radar"] select,.v19-app[data-v19="radar"] textarea,.v19-app[data-v19="radar"] .inp{background:var(--v19-bg)!important;color:var(--v19-ink)!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .modal-box,html[data-theme="dark"] .modal .box{background:#141820!important;color:#F3F4F6!important;border:1px solid rgba(255,255,255,.10)!important}
 </style>
 </head>
 <body>
