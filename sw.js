@@ -4,7 +4,7 @@
    önbelleğe alınır ve sonra önbellekten açılır (ad değişmedikçe içerik değişmez). Diğer statik dosyalar: önbellek + arkada tazele.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz. Yalnızca aynı kökendeki dosyalar önbelleğe alınır.
    v14: bildirime dokununca uygulama açılır / öne gelir. */
-var CACHE = 'kh-pwa-v18';
+var CACHE = 'kh-pwa-v19';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
@@ -18,6 +18,7 @@ var PRECACHE = [
   '/favicon.png',
   '/logo-kh-256.png',
   '/logo-kh-white-256.png',
+  '/img/kasaba.webp',
   '/chart-4.4.1.umd.js'
 ];
 var VERSIONED = /\/(?:xlsx-0\.20\.3\.full\.min\.js|chart-4\.4\.1\.umd\.js)$/;
