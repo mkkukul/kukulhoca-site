@@ -2155,6 +2155,92 @@ html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-kcmd{background:#1
 html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-kradar{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.35)}
 html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-kradar b{color:#FDE68A}
 html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-kradar small{color:#FCD34D}
+
+/* ========== v19.1 Kontrast, Koyu Mod, Sol Menü & İkon Düzeltmeleri ========== */
+@media(min-width:900px){
+  .v19-app .side{background:#fff!important;color:#1E293B!important;border-right:1px solid rgba(15,23,42,.08)!important}
+  .v19-app .side .foot{padding:10px 10px!important}
+  .v19-app .side .foot .btn,.v19-app .side .foot button{padding:7px 8px;font-size:12.5px}
+  .v19-app[data-v19="radar"] .side{background:#111B16!important;color:#E5DFD2!important;border-right:1px solid rgba(212,163,89,.24)!important}
+}
+.v19-hring svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.v19-app[data-v19="radar"] .v19-sidelang button{background:#0E1512!important;color:#C8D1C7!important;border-color:rgba(212,163,89,.28)!important}
+.v19-app[data-v19="radar"] .v19-sidelang button.on{background:#D4A359!important;color:#0E1512!important;border-color:#D4A359!important}
+
+/* Koyu Modda dinamik rol değişkenleri (tüm açık tasarımlar için yüksek kontrast) */
+html[data-theme="dark"]{--role-accent:#3B82F6;--role-accent2:#93C5FD;--role-soft:rgba(59,130,246,.18);--role-bg:#0F172A;--role-ring:rgba(59,130,246,.38)}
+html[data-theme="dark"] body[data-role="ogr"]{--role-accent:#3B82F6;--role-accent2:#93C5FD;--role-soft:rgba(59,130,246,.18);--role-bg:#0F172A;--role-ring:rgba(59,130,246,.38)}
+html[data-theme="dark"] body[data-role="veli"]{--role-accent:#10B981;--role-accent2:#6EE7B7;--role-soft:rgba(16,185,129,.18);--role-bg:#0F172A;--role-ring:rgba(16,185,129,.38)}
+html[data-theme="dark"] body[data-role="koc"]{--role-accent:#8B5CF6;--role-accent2:#C4B5FD;--role-soft:rgba(139,92,246,.22);--role-bg:#0F172A;--role-ring:rgba(139,92,246,.42)}
+
+/* Koyu Mod — Giriş Ekranları (Kasaba, Yolculuk, Hikaye) */
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]){color:#E2E8F0}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-brand{color:#F8FAFC}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-langsw,
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-dkbtn{background:#1E293B;color:#E2E8F0;border:1px solid #334155}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-langsw button{color:#CBD5E1}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-langsw button.on{background:var(--role-accent);color:#fff}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-card{background:#162033;border-color:#334155;color:#E2E8F0;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-card-h h2{color:#F8FAFC}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-card .sub,
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-card label.f{color:#CBD5E1}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-seg{background:#0F172A;border:1px solid #26354E}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-seg button{color:#CBD5E1}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-seg button.on{background:var(--role-accent);color:#fff}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-card .inp{background:#0F172A;border-color:#334155;color:#F8FAFC}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-card .inp::placeholder{color:#94A3B8}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-card .note{background:#1E293B;color:#CBD5E1;border:1px solid #334155}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-kasaba-wrap{background:#162033;border-color:#334155}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-pin{background:rgba(15,23,42,.92);color:#F8FAFC;border-color:#475569}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-pin.on{background:var(--role-accent);color:#fff;border-color:#fff}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-yol-wrap svg text{fill:#E2E8F0!important}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v19-peek{background:#182338;color:#E2E8F0;border:1px solid #334155}
+
+/* Koyu Mod — İç Paneller (Kasaba, Yolculuk, Hikaye) */
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]){background:#0F172A;color:#E2E8F0}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side{background:#131C2E!important;color:#E2E8F0!important;border-right:1px solid #24324A!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side .logo{color:var(--role-accent2)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side nav button{color:#CBD5E1}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side nav button:hover{background:var(--role-soft);color:#F8FAFC}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side nav button.on{background:var(--role-accent);color:#fff}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side .foot{background:#1B263B;color:#F8FAFC;border-color:#2D3D5A}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side .foot .v19-fsub{color:#94A3B8}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side .foot button{background:#0F172A;color:#E2E8F0;border-color:#334155}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-sidelang button{background:#0F172A!important;color:#CBD5E1!important;border-color:#334155!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-sidelang button.on{background:var(--role-accent)!important;color:#fff!important;border-color:var(--role-accent)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-hchip{color:#CBD5E1}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-hring{background:#182338;border-color:#334155;color:#E2E8F0}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-hchip.on{color:var(--role-accent2)}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-hchip.on .v19-hring{background:var(--role-soft);border-color:var(--role-accent);color:#fff}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-kchip{color:#CBD5E1}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-kring{background:#182338;border-color:#2D5E4C;color:#6EE7B7}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-kchip.on{color:#6EE7B7}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-lopt{background:#162033;border-color:#334155}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-lopt small{color:#94A3B8}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-mitem{background:#162033;border-color:#334155;color:#F1F5F9}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-ogr-task{background:#131C2E;border-color:#26354E;color:#E2E8F0}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-ppills span{background:#131C2E;border-color:#26354E;color:#94A3B8}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-ppills span b{color:#F8FAFC}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-navgrp{color:#94A3B8}
+
+/* Kompakt açılır-kapanır sol menü alt kutusu */
+.v19-fhead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.v19-fhead > div:first-child{min-width:0;overflow:hidden}
+.v19-fhead b{display:block;font-size:13.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v19-fquick{display:flex;gap:4px;flex:none}
+.v19-fquick button{width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;margin:0!important;border-radius:9px!important;display:grid!important;place-items:center;font-size:14px!important}
+.v19-fmore{margin:4px 0 6px}
+.v19-fmore summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:9px;font-size:12px;font-weight:800;background:rgba(15,23,42,.06);color:#334155;user-select:none}
+.v19-fmore summary::-webkit-details-marker{display:none}
+.v19-fmore summary::after{content:'▾';font-size:12px;transition:transform .16s}
+.v19-fmore[open] summary::after{transform:rotate(180deg)}
+.v19-fmore-body{padding-top:6px;max-height:240px;overflow-y:auto}
+.v19-fmore-body .v19-sidelang{margin:0 0 6px}
+.v19-app .side .foot .row2{margin-top:4px;gap:6px}
+.v19-app .side .foot .row2 button{min-height:32px;padding:5px 8px;font-size:12px;margin:0}
+.v19-app .side .foot .vmode17 button.on{background:var(--role-accent)!important;color:#fff!important;border-color:var(--role-accent)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-fmore summary{background:rgba(255,255,255,.07);color:#CBD5E1}
+.v19-app[data-v19="radar"] .v19-fmore summary{background:rgba(212,163,89,.12);color:#E8C382}
 </style>
 </head>
 <body>
@@ -2543,7 +2629,7 @@ function render(){
   root.innerHTML=`<div class="app v19-app ${showNav?'hasnav':''}" data-v19="${lang}">
     <aside class="side"><div class="logo">${sideLogo}<span>Kukul Hoca</span><button type="button" class="side-tog18" data-action="side18" title="Sol menüyü gizle" aria-label="Sol menüyü gizle">◀</button></div>
       ${coach&&typeof qsButton==='function'&&STUDENTS.length?'<button class="qsside" data-action="qsac">'+ICON.search+'<span>Öğrenci ara</span><kbd>Ctrl K</kbd></button>':''}<nav>${navHtml}</nav>
-      <div class="foot"><b>${esc(who)}</b><span class="v19-fsub">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span>${v19SideLangHTML()}${typeof v14SideExtra==='function'?v14SideExtra():''}${typeof v15TopToggles==='function'?'<div class="side15">'+v15TopToggles()+'</div>':''}${modBtn}<div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
+      <div class="foot"><div class="v19-fhead"><div><b>${esc(who)}</b><span class="v19-fsub">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span></div><div class="v19-fquick"><button type="button" data-action="v19langopen" title="Tasarım dili">🎨</button><button type="button" data-action="tema15" title="${dk?'Açık moda geç':'Koyu moda geç'}">${dk?'☀️':'🌙'}</button></div></div><details class="v19-fmore"><summary>⚙️ Görünüm &amp; Araçlar</summary><div class="v19-fmore-body">${v19SideLangHTML()}${typeof v14SideExtra==='function'?v14SideExtra():''}${typeof v15TopToggles==='function'?'<div class="side15">'+v15TopToggles()+'</div>':''}${modBtn}</div></details><div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
     <div class="content">
       <button type="button" class="side-open18" data-action="side18" title="Sol menüyü aç" aria-label="Sol menüyü aç">☰ Menü</button>
       <header class="top"><div class="logo">${logo('white','',32)}Kukul Hoca</div><div class="userchip">${coach&&typeof qsButton==='function'?qsButton():''}<button class="icb" data-action="v19langmodal" title="Tasarım dili seç" aria-label="Tasarım dili">🎨</button>${coach?'<button class="icb" data-action="moduller17" title="Modüller" aria-label="Modüller">⚙️</button>':''}${typeof v15TopToggles==='function'?v15TopToggles():''}<span class="nmx">${esc(who)}</span><button class="icb" data-action="pw" aria-label="Şifre değiştir">${ICON.key}</button><button data-action="logout">Çıkış</button></div></header>
