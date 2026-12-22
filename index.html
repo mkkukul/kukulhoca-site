@@ -2258,6 +2258,7 @@ html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-fmore summary{back
 .v19-card .lg-pwa18{margin-top:7px;padding:7px 10px;min-height:34px;font-size:12px}
 .v19-card .note{margin-top:8px;padding:7px 10px;font-size:11.5px;line-height:1.35}
 .v19-shell[data-v19="radar"] .v19-act-trial{background:rgba(212,163,89,.2);color:#F3EDE0;border:1px solid rgba(212,163,89,.45)}
+.v19-shell[data-v19="radar"] .lg-pwa18{background:rgba(212,163,89,.12)!important;color:#E8C382!important;border:1px solid rgba(212,163,89,.32)!important}
 
 @media(min-width:960px){
   .v19-shell{height:100dvh;min-height:0;overflow:hidden}
@@ -2856,7 +2857,7 @@ function ensureFull(s){
 /* ---------- 1. Giriş (v19 Paket 1: 4 Bağımsız Tasarım Dili + Dinamik Rol Renkleri) ---------- */
 function v19LoginCardHTML(t,info,pre,pwaOk,lang){
   const roleLabel={ogr:'ÖĞRENCİ',veli:'VELİ',koc:'KOÇ'}[t]||'ÖĞRENCİ';
-  const title=lang==='radar'?'[PORTAL_ACCESS]':'Hoş Geldin 👋';
+  const title=lang==='radar'?'Portal Girişi':'Hoş Geldin 👋';
   return `<form class="v19-card" id="lgform" onsubmit="return false">
     <div class="v19-card-h"><h2>${title}</h2><span class="v19-rolepill">${roleLabel}</span></div>
     <p class="sub">${info[0]}</p>
@@ -2936,7 +2937,7 @@ function loginHTML(){
         </svg>
         <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
           <div style="max-width:340px">
-            <div style="font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#D4A359;letter-spacing:.08em;margin-bottom:8px">TERRAIN_NAV // LGS &amp; YKS</div>
+            <div style="font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#D4A359;letter-spacing:.08em;margin-bottom:8px">KOÇLUK RADARI // LGS &amp; YKS</div>
             <h1 style="font-size:clamp(26px,3.2vw,36px);font-weight:900;line-height:1.15;color:#F3EDE0;margin:0 0 10px">LGS ve YKS'de planlı, takipli, kararlı ilerle.</h1>
             <p style="font-size:14px;color:#A8B5A8;line-height:1.5;margin:0">Erken kopma radarı, net yörüngesi, yanlış defteri ve veli karne sistemi tek komuta merkezinde.</p>
           </div>
