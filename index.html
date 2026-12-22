@@ -7,6 +7,7 @@
 <meta name="description" content="Kukul Hoca Koçluk: LGS ve YKS öğrencileri için haftalık plan, deneme takibi ve veli raporu.">
 <link rel="canonical" href="https://kukulhoca.com/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>Kukul Hoca Koçluk</title>
@@ -86,18 +87,18 @@ label.f{display:block;font-size:13px;font-weight:800;color:var(--mute);margin:14
 .ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 @media(min-width:900px){
-  .login{grid-template-columns:1.1fr 1fr}.hero{display:flex}
-  .app{display:grid;grid-template-columns:250px 1fr}
-  .side{display:flex;flex-direction:column;background:var(--navy);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh}
-  .side .logo{padding:4px 8px 22px}.side .logo img{width:40px;height:40px}
-  .side nav{display:flex;flex-direction:column;gap:4px}
-  .side nav button{display:flex;align-items:center;gap:12px;color:#C9D6EC;font-weight:800;padding:12px 14px;border-radius:12px;text-align:left}
-  .side nav button.on{background:rgba(255,255,255,.14);color:#fff}
-  .side nav button:hover{background:rgba(255,255,255,.08)}
+  .login{grid-template-columns:1.15fr 1fr}.hero{display:flex}
+  .app{display:grid;grid-template-columns:250px 1fr;align-items:stretch}
+  .side{display:flex;flex-direction:column;background:var(--navy);color:#fff;padding:20px 14px;position:sticky;top:0;height:100vh;height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;align-self:start;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+  .side .logo{padding:4px 8px 18px;flex:none}.side .logo img{width:40px;height:40px}
+  .side nav{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+  .side nav button{display:flex;align-items:center;gap:12px;color:#C9D6EC;font-weight:800;padding:11px 13px;border-radius:12px;text-align:left;flex:none}
+  .side nav button.on{background:rgba(255,255,255,.16);color:#fff}
+  .side nav button:hover{background:rgba(255,255,255,.09)}
   .side nav .ic{width:24px;height:24px;background:none!important}
-  .side .foot{margin-top:auto;padding:14px;background:rgba(255,255,255,.08);border-radius:14px;font-size:14px}
+  .side .foot{margin-top:12px;padding:13px;background:rgba(255,255,255,.09);border-radius:14px;font-size:14px;flex:none}
   .side .foot b{display:block;font-size:15px}
-  .side .foot button{margin-top:10px;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;width:100%;min-height:38px}
+  .side .foot button{margin-top:8px;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;width:100%;min-height:36px}
   .top{display:none}
   .bottom{display:none}
   .main{padding:28px 32px 48px}
@@ -1477,6 +1478,222 @@ html[data-theme="dark"] .yla{background:#27303f!important}
   [data-theme=dark] .ak16c.warn{background:#3b2a12}[data-theme=dark] .ak16c.ok{background:#12301f}
 }
 
+/* =========================== v17 · Paket B (UI & UX) =========================== */
+/* 1. Sol menü arka plan kesilmeme garantisi */
+.side{background:var(--navy)!important}
+.side::-webkit-scrollbar,.side nav::-webkit-scrollbar{width:5px}
+.side::-webkit-scrollbar-thumb,.side nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:99px}
+
+/* 2. Koyu mod tam okunurluk düzeltmesi */
+@media screen{
+  html[data-theme="dark"]{--navy:#132540;--navy2:#2B5EA7;--bg:#0B1220;--card:#151F30;--ink:#EDF2FA;--mute:#A3B5CE;--line:#293850;--green:#4ADE80;--greenbg:#133522;--red:#F87171;--redbg:#3D1B20;--orange:#FBBF24;--orangebg:#3B2B10;--shadow:0 4px 18px rgba(0,0,0,.42);color-scheme:dark}
+  html[data-theme="dark"] body{background:var(--bg)!important;color:var(--ink)!important}
+  html[data-theme="dark"] .btn{background:#2563EB!important;color:#fff!important}
+  html[data-theme="dark"] .btn:hover{background:#3B82F6!important}
+  html[data-theme="dark"] .btn.ghost{background:#202E45!important;color:#E6EDF7!important;border:1px solid #324666!important}
+  html[data-theme="dark"] .btn.ghost:hover{background:#293B58!important}
+  html[data-theme="dark"] .btn.wa{background:#134E2E!important;color:#86EFAC!important}
+  html[data-theme="dark"] .btn.wa:hover{background:#166534!important}
+  html[data-theme="dark"] .btn.red{background:#451A1F!important;color:#FCA5A5!important}
+  html[data-theme="dark"] .btn.deneme16{background:linear-gradient(90deg,#D97706,#EA580C)!important;color:#fff!important}
+  html[data-theme="dark"] .side{background:#0E1B30!important;border-right:1px solid #22324B}
+  html[data-theme="dark"] .top{background:#0E1B30!important;border-bottom:1px solid #22324B}
+  html[data-theme="dark"] .bottom{background:#111B2D!important;border-top-color:#263650!important;box-shadow:0 -4px 18px rgba(0,0,0,.45)!important}
+  html[data-theme="dark"] .bottom button{color:#9FB0C8!important}
+  html[data-theme="dark"] .bottom button.on{color:#93C5FD!important}
+  html[data-theme="dark"] .bottom button.on .ic{background:rgba(59,130,246,.22)!important}
+  html[data-theme="dark"] .login-card{background:#151F30!important;border:1px solid #293850;box-shadow:0 16px 44px rgba(0,0,0,.5)!important}
+  html[data-theme="dark"] .login-brand .logo-name{color:#E6EDF7!important}
+  html[data-theme="dark"] .login-card h2,html[data-theme="dark"] .modal h3,html[data-theme="dark"] .dayhead h2{color:#F1F5F9!important}
+  html[data-theme="dark"] label.f,html[data-theme="dark"] .sub,html[data-theme="dark"] .hint,html[data-theme="dark"] .empty,html[data-theme="dark"] .km{color:#A3B5CE!important}
+  html[data-theme="dark"] .inp,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0E1726!important;color:#F1F5F9!important;border-color:#2D3F5B!important}
+  html[data-theme="dark"] .inp::placeholder,html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#6E82A0!important}
+  html[data-theme="dark"] select option{background:#151F30;color:#F1F5F9}
+  html[data-theme="dark"] .tag{background:#1E3A5F!important;color:#BFDBFE!important}
+  html[data-theme="dark"] .tag.lgs{background:#432812!important;color:#FDE68A!important}
+  html[data-theme="dark"] .badge.orange{background:#3B2B10!important;color:#FCD34D!important}
+  html[data-theme="dark"] .badge.green{background:#133522!important;color:#86EFAC!important}
+  html[data-theme="dark"] .badge.red{background:#3D1B20!important;color:#FCA5A5!important}
+  html[data-theme="dark"] .badge.blue{background:#1E3A5F!important;color:#93C5FD!important}
+  html[data-theme="dark"] .badge.lgs16{background:#2E1F54!important;color:#DDD6FE!important}
+  html[data-theme="dark"] .dayhead .badge{background:#1E293B!important}
+  html[data-theme="dark"] .rol16{background:#202E45!important;color:#CBD5E1!important}
+  html[data-theme="dark"] .rol16.veli{background:#3B2B10!important;color:#FDE68A!important}
+  html[data-theme="dark"] .rol16.ogr{background:#133522!important;color:#86EFAC!important}
+  html[data-theme="dark"] .rol16.ziyaretci{background:#3F1D32!important;color:#FBCFE8!important}
+  html[data-theme="dark"] .pgrid thead th{background:#1B2B44!important;color:#E2E8F0!important}
+  html[data-theme="dark"] .pgrid thead th.today{background:#1E3A6E!important;color:#93C5FD!important}
+  html[data-theme="dark"] .pgrid thead th.sub{background:#162338!important;color:#9FB0C8!important}
+  html[data-theme="dark"] .pt{background:#1C293F!important;border-color:#2D3F5B!important;color:#E6EDF7!important}
+  html[data-theme="dark"] .pt.done{background:#133022!important;border-color:#22543D!important}
+  html[data-theme="dark"] .pt.late{background:#381A20!important;border-color:#6B2732!important}
+  html[data-theme="dark"] .pt .tm,html[data-theme="dark"] .ptx em{color:#93C5FD!important}
+  html[data-theme="dark"] .ptx span,html[data-theme="dark"] .task .tx{color:#E2E8F0!important}
+  html[data-theme="dark"] .day{background:#182336!important;border-color:#2B3B54!important;color:#CBD5E1!important}
+  html[data-theme="dark"] .day.on{background:#2563EB!important;color:#fff!important;border-color:#3B82F6!important}
+  html[data-theme="dark"] .dayhead{background:#1A2840!important;border-bottom:1px solid #293850}
+  html[data-theme="dark"] .qad,html[data-theme="dark"] .tplrow,html[data-theme="dark"] .gsbox{background:#1A263A!important;border-color:#2B3C56!important;color:#E6EDF7!important}
+  html[data-theme="dark"] .qad:hover{background:#243552!important}
+  html[data-theme="dark"] .chip{background:#1A263A!important;color:#CBD5E1!important;border:1px solid #2B3C56}
+  html[data-theme="dark"] .chip.on{background:#2563EB!important;color:#fff!important;border-color:#3B82F6!important}
+  html[data-theme="dark"] .chk16,html[data-theme="dark"] .chk{color:#CBD5E1!important}
+  html[data-theme="dark"] .kv16chk{background:#362812!important;border-color:#6B4E1A!important;color:#FDE68A!important}
+  html[data-theme="dark"] .kv16rc div{background:#133522!important;color:#E6EDF7!important}
+  html[data-theme="dark"] .kv16rc small{color:#86EFAC!important}
+  html[data-theme="dark"] .guide-link{background:#1B2940!important;color:#93C5FD!important;border-color:#2D4263!important}
+  html[data-theme="dark"] .ov{background:rgba(5,9,18,.76)!important}
+  html[data-theme="dark"] .dndghost{background:#2563EB!important;color:#fff!important}
+  html[data-theme="dark"] .dndbar{background:#0E1B30!important;border-color:#2B3E5C!important}
+  html[data-theme="dark"] .dndbar span{background:#1C2C46!important;color:#E6EDF7!important}
+  html[data-theme="dark"] .dndbar span.dndover{background:#2563EB!important;color:#fff!important}
+}
+
+/* 5. Telefon / Tablet / PC görünüm modları */
+.vmode17{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.12);padding:3px;border-radius:10px}
+.vmode17 button{min-height:28px;padding:3px 7px;border-radius:7px;font-size:12px;font-weight:800;color:rgba(255,255,255,.78);line-height:1;width:auto!important;margin-top:0!important;background:transparent!important}
+.vmode17 button.on{background:rgba(255,255,255,.26)!important;color:#fff!important}
+.side .foot .side15{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+@media screen{
+  html[data-vmode="phone"] .app{display:block!important;max-width:460px;margin:0 auto;box-shadow:0 0 0 1px var(--line),0 10px 40px rgba(0,0,0,.14);min-height:100vh}
+  html[data-vmode="phone"] .side{display:none!important}
+  html[data-vmode="phone"] .top{display:flex!important}
+  html[data-vmode="phone"] .bottom{display:flex!important;max-width:460px;left:50%;right:auto;width:100%;transform:translateX(-50%)}
+  html[data-vmode="phone"] .main{padding:14px 12px 96px!important;max-width:460px!important}
+  html[data-vmode="phone"] .planner{display:none!important}
+  html[data-vmode="phone"] .pmobile{display:block!important}
+  html[data-vmode="phone"] .desk-only{display:none!important}
+  html[data-vmode="phone"] .mob-only{display:inline!important}
+  html[data-vmode="phone"] .students,html[data-vmode="phone"] .grid2,html[data-vmode="phone"] .v11row,html[data-vmode="phone"] .dgrid,html[data-vmode="phone"] .katgrid{grid-template-columns:1fr!important}
+  html[data-vmode="phone"] .kpis{grid-template-columns:1fr 1fr!important}
+
+  html[data-vmode="tablet"] .app{display:block!important;max-width:880px;margin:0 auto;box-shadow:0 0 0 1px var(--line);min-height:100vh}
+  html[data-vmode="tablet"] .side{display:none!important}
+  html[data-vmode="tablet"] .top{display:flex!important}
+  html[data-vmode="tablet"] .bottom{display:flex!important;max-width:880px;left:50%;right:auto;width:100%;transform:translateX(-50%)}
+  html[data-vmode="tablet"] .main{padding:18px 20px 96px!important;max-width:880px!important}
+  html[data-vmode="tablet"] .planner{display:block!important}
+  html[data-vmode="tablet"] .pmobile{display:none!important}
+  html[data-vmode="tablet"] .students,html[data-vmode="tablet"] .grid2{grid-template-columns:1fr 1fr!important}
+  html[data-vmode="tablet"] .kpis{grid-template-columns:repeat(4,1fr)!important}
+
+  html[data-vmode="pc"] .app{display:grid!important;grid-template-columns:250px 1fr!important;min-width:960px}
+  html[data-vmode="pc"] .side{display:flex!important;flex-direction:column;position:sticky;top:0;height:100dvh;max-height:100dvh;overflow-y:auto}
+  html[data-vmode="pc"] .top,html[data-vmode="pc"] .bottom{display:none!important}
+  html[data-vmode="pc"] .main{padding:26px 30px 48px!important;max-width:1280px!important}
+  html[data-vmode="pc"] .planner{display:block!important}
+  html[data-vmode="pc"] .pmobile{display:none!important}
+  html[data-vmode="pc"] .desk-only{display:inline-flex!important}
+  html[data-vmode="pc"] .mob-only{display:none!important}
+}
+
+/* 6. Sürükle-bırak iyileştirmeleri */
+.dndghost{position:fixed;z-index:9999;pointer-events:none;background:var(--navy);color:#fff;padding:8px 14px;border-radius:12px;font-weight:800;font-size:13.5px;box-shadow:0 10px 28px rgba(0,0,0,.28);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.96}
+.dndover{outline:2.5px dashed #2563EB!important;outline-offset:-2px;background:rgba(37,99,235,.12)!important}
+.dndsrc{opacity:.42!important}
+body.dnding{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
+.dndbar{position:fixed;top:max(10px,env(safe-area-inset-top));left:8px;right:8px;z-index:9990;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:8px;background:var(--navy);border:1px solid rgba(255,255,255,.18);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.32)}
+.dndbar span{padding:11px 2px;text-align:center;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:13px}
+.dndbar span.cur{opacity:.55}
+.dndbar span.dndover{background:#F59E0B!important;color:#111827!important;transform:scale(1.06)}
+
+/* 7. Haftalık plan kopyala-yapıştır panosu */
+.clip17{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:linear-gradient(135deg,#EFF6FF,#F8FAFF);border:2px solid #93C5FD;border-radius:16px;padding:10px 14px;margin:10px 0}
+.clip17 .clt{font-weight:800;font-size:13.5px;color:var(--navy);flex:1 1 200px}
+.clip17 .cldays{display:flex;flex-wrap:wrap;gap:4px}
+.clip17 .cldays button{padding:5px 9px;border-radius:8px;background:#fff;border:1px solid #BFDBFE;color:var(--navy);font-weight:800;font-size:12px;min-height:30px}
+.clip17 .cldays button:hover{background:#2563EB;color:#fff;border-color:#2563EB}
+.pgrid th.sub .thcp{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}
+.pgrid th.sub .thcp button{padding:2px 5px;border-radius:6px;background:rgba(26,54,93,.1);color:inherit;font-size:11px;font-weight:800;line-height:1.2}
+.pgrid th.sub .thcp button:hover{background:rgba(26,54,93,.22)}
+.pt .pcp,.task .tcp{opacity:.72;padding:3px 5px;border-radius:7px;font-size:12px;flex:none}
+.pt .pcp:hover,.task .tcp:hover{opacity:1;background:rgba(37,99,235,.12)}
+html[data-theme="dark"] .clip17{background:#14233C!important;border-color:#3B82F6!important}
+html[data-theme="dark"] .clip17 .clt{color:#BFDBFE!important}
+html[data-theme="dark"] .clip17 .cldays button{background:#1D2E4B!important;border-color:#3B5580!important;color:#E2E8F0!important}
+html[data-theme="dark"] .clip17 .cldays button:hover{background:#2563EB!important;color:#fff!important}
+html[data-theme="dark"] .pgrid th.sub .thcp button{background:rgba(255,255,255,.12)!important}
+
+/* 8. Koç modül kapatma + Öğrenci Sade/Odak Modu */
+.mod17grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+@media(min-width:600px){.mod17grid{grid-template-columns:1fr 1fr}}
+.mod17item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:800;font-size:14px;cursor:pointer}
+.mod17item input{width:19px;height:19px;accent-color:#2563EB}
+.odak17bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0F766E,#115E59);color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(15,118,110,.22)}
+.odak17bar b{font-size:15px}.odak17bar small{display:block;opacity:.88;font-size:12.5px}
+.odak17bar .btn{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important}
+.odak17pill{margin-bottom:10px;display:flex;justify-content:flex-end}
+html[data-odak="1"] .plegend,html[data-odak="1"] .v11row,html[data-odak="1"] .v14ban,html[data-odak="1"] .kv16card,html[data-odak="1"] .cdmini,html[data-odak="1"] .pnotes{display:none!important}
+
+/* 15. Giriş sayfası modern vitrin yenilemesi */
+.login17{min-height:100vh;display:grid;grid-template-columns:1fr;background:var(--bg)}
+@media(min-width:960px){.login17{grid-template-columns:1.18fr 1fr}}
+.hero17{background:linear-gradient(155deg,#0F2544 0%,#1B3B6F 55%,#1E4E8C 100%);color:#fff;padding:28px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:22px;position:relative;overflow:hidden}
+@media(min-width:960px){.hero17{padding:44px 48px}}
+.hero17:after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.18),transparent 70%);pointer-events:none}
+.hero17-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.hero17-theme{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:13px}
+.hero17-theme:hover{background:rgba(255,255,255,.24)}
+.hero17-main{position:relative;z-index:1}
+.hero17-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(251,191,36,.18);color:#FDE68A;font-weight:800;font-size:12.5px;margin-bottom:14px}
+.hero17 h1{font-size:clamp(26px,3.6vw,42px);font-weight:900;line-height:1.14;margin:0 0 12px;letter-spacing:-.02em}
+.hero17-lead{font-size:16px;line-height:1.55;color:rgba(236,243,255,.88);max-width:520px;margin:0 0 20px}
+.hero17-cards{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:18px}
+@media(min-width:600px){.hero17-cards{grid-template-columns:repeat(3,1fr)}}
+.hero17-card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px 14px;backdrop-filter:blur(6px)}
+.hero17-card b{display:block;font-size:14px;margin-bottom:4px;color:#fff}
+.hero17-card p{margin:0;font-size:12.5px;line-height:1.45;color:rgba(226,236,252,.82)}
+.hero17-trust{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.hero17-trust span{background:rgba(255,255,255,.12);padding:6px 12px;border-radius:99px;font-weight:800;font-size:12.5px;color:#E2ECFC}
+.lgpw17{position:relative}
+.lgpw17 .inp{padding-right:46px}
+.lgpw17 button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--mute);font-size:16px}
+.lgpw17 button:hover{background:rgba(26,54,93,.08)}
+html[data-theme="dark"] .hero17{background:linear-gradient(155deg,#091222 0%,#10203B 55%,#142B50 100%)}
+html[data-theme="dark"] .lgpw17 button:hover{background:rgba(255,255,255,.1)}
+
+/* v17 Paket D: YouTube konu videoları, Duolingo seviye yolu, 3sn yorgunluk & verimlilik */
+.yt17-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.yt17-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:#FDECEA;color:#C62828;font-size:12px;font-weight:800;border:1px solid rgba(198,40,40,.22);vertical-align:middle;margin-left:6px}
+.yt17-btn:hover{background:#FAD4D0}
+html[data-theme="dark"] .yt17-btn{background:rgba(239,68,68,.18);color:#FCA5A5;border-color:rgba(248,113,113,.35)}
+.yt17-box{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#991B1B,#DC2626);color:#fff;margin:10px 0;text-decoration:none}
+.yt17-box .yic{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:24px;flex:none}
+.duo17-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#1A365D,#2563EB);color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:14px;cursor:pointer}
+.duo17-bar .dlv{display:flex;align-items:center;gap:10px}
+.duo17-bar .dbadge{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:900;font-size:17px}
+.duo17-bar .dprog{flex:1;min-width:160px;max-width:340px}
+.duo17-bar .dtrack{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:4px}
+.duo17-bar .dtrack i{display:block;height:100%;background:linear-gradient(90deg,#FDE047,#4ADE80);border-radius:99px}
+.duo17-path{display:flex;flex-wrap:wrap;gap:10px;padding:10px 0 4px}
+.duo17-node{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:13px;font-weight:800;min-width:170px;flex:1 1 190px;max-width:280px}
+.duo17-node .dn-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;background:var(--line)}
+.duo17-node.done{border-color:#2E7D32;background:var(--greenbg);color:var(--green)}
+.duo17-node.done .dn-ic{background:#2E7D32;color:#fff}
+.duo17-node.now{border-color:#F59E0B;background:var(--orangebg);color:#92400E;box-shadow:0 4px 12px rgba(245,158,11,.2)}
+.duo17-node.now .dn-ic{background:#F59E0B;color:#fff}
+.duo17-node.lock{opacity:.68}
+html[data-theme="dark"] .duo17-node.done{background:rgba(46,125,50,.22);color:#86EFAC}
+html[data-theme="dark"] .duo17-node.now{background:rgba(245,158,11,.2);color:#FDE68A}
+.yg17{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);margin-bottom:14px;box-shadow:var(--shadow)}
+.yg17-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.yg17-lbl{font-size:13px;font-weight:800;color:var(--mute);min-width:96px}
+.yg17-pills{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.yg17-pill{padding:6px 11px;border-radius:10px;border:1.5px solid var(--line);font-size:13px;font-weight:800;background:var(--bg);color:var(--ink)}
+.yg17-pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .yg17-pill{background:#1B263B;color:#E2E8F0;border-color:#2D3D5A}
+html[data-theme="dark"] .yg17-pill.on{background:#3B82F6;border-color:#3B82F6;color:#fff}
+.ver17-tier{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:16px;margin-bottom:14px;border:2px solid var(--line)}
+.ver17-tier.red{background:var(--redbg);border-color:rgba(198,40,40,.35);color:var(--red)}
+.ver17-tier.orange{background:var(--orangebg);border-color:rgba(245,158,11,.4);color:#92400E}
+.ver17-tier.blue{background:#E8F1FD;border-color:rgba(37,99,235,.35);color:#1E40AF}
+.ver17-tier.green{background:var(--greenbg);border-color:rgba(46,125,50,.35);color:var(--green)}
+html[data-theme="dark"] .ver17-tier.red{background:rgba(220,38,38,.18);color:#FCA5A5}
+html[data-theme="dark"] .ver17-tier.orange{background:rgba(245,158,11,.18);color:#FDE68A}
+html[data-theme="dark"] .ver17-tier.blue{background:rgba(37,99,235,.2);color:#93C5FD}
+html[data-theme="dark"] .ver17-tier.green{background:rgba(34,197,94,.18);color:#86EFAC}
+.ver17-score{font-size:34px;font-weight:900;line-height:1}
+.ver17-list{display:flex;flex-direction:column;gap:8px}
+.ver17-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 </style>
 </head>
 <body>
@@ -1772,22 +1989,24 @@ function render(){
   if(s&&!parent) nav.push(['hafta','Haftalık Plan',ICON.cal],['deneme','Denemeler',ICON.chart],['gelisim','Net Durumu',ICON.target],['soru','Soru Takibi',ICON.q],['konu','Konu Takibi',ICON.book],['kaynak','Kaynak Takibi',ICON.stack],['analiz','Deneme Analizi',ICON.search],['kitap','Kitap Okuma',ICON.read]);
   if(s&&!parent&&newApi11()){ const i=nav.findIndex(n=>n[0]==='hafta')+1; nav.splice(i,0,...(S.role==='ogr'?[['evde','Evde Kütüphane',ICON.lamp],['mesaj','Mesajlar',ICON.chat]]:[['mesaj','Mesajlar',ICON.chat]])); if(S.role==='ogr') nav.push(['katalog','Kitap Kataloğu',ICON.books]); }
   if(S.role==='veli'&&!S.parentPreview&&newApi11()) nav.push(['veli','Durum',ICON.panel],['mesaj','Koça mesaj',ICON.chat]);
-  if(s&&typeof newApi15==='function'&&newApi15()){   /* v15 */
+  if(s&&typeof newApi15==='function'&&newApi15()){   /* v15 + v17 */
     if(!parent){ const ad=(after,item)=>{const i=nav.findIndex(n=>n[0]===after);nav.splice(i<0?nav.length:i+1,0,item)};
-      ad(S.role==='ogr'?'evde':'hafta',['hedef','Hedef & Rozetler',ICON.target]); ad('deneme',['netanaliz','Net Analizi',ICON.chart]); ad('soru',['yanlis','Yanlış Defteri',ICON.book]); }
-    else if(S.role==='veli'&&!S.parentPreview){ const i=nav.findIndex(n=>n[0]==='mesaj'); nav.splice(i<0?nav.length:i,0,['hedef','Hedef & Rozetler',ICON.target],['netanaliz','Net Analizi',ICON.chart],['yanlis','Yanlış Defteri',ICON.book]); }
+      ad(S.role==='ogr'?'evde':'hafta',['hedef','Hedef & Rozetler',ICON.target]); ad('hedef',['verimlilik','Verimlilik & Seviye',ICON.chart]); ad('deneme',['netanaliz','Net Analizi',ICON.chart]); ad('soru',['yanlis','Yanlış Defteri',ICON.book]); }
+    else if(S.role==='veli'&&!S.parentPreview){ const i=nav.findIndex(n=>n[0]==='mesaj'); nav.splice(i<0?nav.length:i,0,['verimlilik','Verimlilik & Gelişim',ICON.chart],['hedef','Hedef & Rozetler',ICON.target],['netanaliz','Net Analizi',ICON.chart],['yanlis','Yanlış Defteri',ICON.book]); }
   }
   if(typeof v16Nav==='function') v16Nav(nav,s,coach,parent);   /* v16 */
+  if(typeof v17FilterNav==='function') v17FilterNav(nav,s,coach,parent);   /* v17 */
   const showNav=nav.length>1;
   const who=coach?D.coachName:S.role==='veli'?(String(s.ad).split(' ')[0]+' · Veli'):s.ad;
   const navHtml=nav.map(n=>`<button class="${S.view===n[0]?'on':''}" data-action="nav" data-v="${n[0]}"><span class="ic">${n[2]}</span>${n[1]}${navBadge(n[0])}</button>`).join('');
+  const modBtn=coach?'<button data-action="moduller17" title="Kullanmadığın modülleri gizle/aç">⚙️ Modüller</button>':'';
   root.innerHTML=`<div class="app ${showNav?'hasnav':''}">
     <aside class="side"><div class="logo">${logo('white','',40)}Kukul Hoca Koçluk</div>
       ${coach&&typeof qsButton==='function'&&STUDENTS.length?'<button class="qsside" data-action="qsac">'+ICON.search+'<span>Öğrenci ara</span><kbd>Ctrl K</kbd></button>':''}<nav>${navHtml}</nav>
-      <div class="foot"><b>${esc(who)}</b><span style="opacity:.7">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span>${typeof v14SideExtra==='function'?v14SideExtra():''}${typeof v15TopToggles==='function'?'<div class="side15">'+v15TopToggles()+'</div>':''}<div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
+      <div class="foot"><b>${esc(who)}</b><span style="opacity:.7">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span>${typeof v14SideExtra==='function'?v14SideExtra():''}${typeof v15TopToggles==='function'?'<div class="side15">'+v15TopToggles()+'</div>':''}${modBtn}<div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
     <div class="content">
-      <header class="top"><div class="logo">${logo('white','',34)}Kukul Hoca Koçluk</div><div class="userchip">${coach&&typeof qsButton==='function'?qsButton():''}${typeof v15TopToggles==='function'?v15TopToggles():''}<span class="nmx">${esc(who)}</span><button class="icb" data-action="pw" aria-label="Şifre değiştir">${ICON.key}</button><button data-action="logout">Çıkış</button></div></header>
-      <main class="main" id="main">${typeof v14Banner==='function'?v14Banner():''}${viewHTML()}</main>
+      <header class="top"><div class="logo">${logo('white','',34)}Kukul Hoca Koçluk</div><div class="userchip">${coach&&typeof qsButton==='function'?qsButton():''}${coach?'<button class="icb" data-action="moduller17" title="Modüller" aria-label="Modüller">⚙️</button>':''}${typeof v15TopToggles==='function'?v15TopToggles():''}<span class="nmx">${esc(who)}</span><button class="icb" data-action="pw" aria-label="Şifre değiştir">${ICON.key}</button><button data-action="logout">Çıkış</button></div></header>
+      <main class="main" id="main">${typeof v17OdakBanner==='function'?v17OdakBanner():''}${typeof v14Banner==='function'?v14Banner():''}${viewHTML()}</main>
     </div>
     ${showNav?`<nav class="bottom">${navHtml}</nav>`:''}
   </div>`;
@@ -1803,6 +2022,7 @@ function render(){
 function viewHTML(){
   { const v16=typeof v16View==='function'?v16View():null; if(v16!=null) return v16; }   /* v16 */
   if(S.role==='veli'&&!S.parentPreview&&S.view==='mesaj'&&newApi11()&&stu()) return mesajHTML(stu());
+  if(S.role==='veli'&&!S.parentPreview&&S.view==='verimlilik'&&stu()&&typeof v17VerimlilikHTML==='function') return v17VerimlilikHTML(stu());
   if(S.role==='veli'&&!S.parentPreview&&typeof newApi15==='function'&&newApi15()&&V15_VIEWS.includes(S.view)&&stu()) return ({netanaliz:netAnalizHTML,yanlis:yanlisHTML,hedef:hedefHTML})[S.view](stu());   /* v15: veli salt okunur */
   if(S.parentPreview||S.role==='veli') return veliHTML();
   if(S.role==='koc'&&!stu()&&newApi11()&&V11_KOC_VIEWS.includes(S.view)) return ({sira:siraHTML,mesajlar:mesajlarHTML,randevu:randevuHTML,evde:evdeKocHTML,katalog:()=>katalogHTML(null),gelir:()=>typeof gelirHTML==='function'?gelirHTML():''})[S.view]();
@@ -1810,7 +2030,7 @@ function viewHTML(){
   if(S.role==='koc'&&S.view==='bildirim'&&!stu()) return bildirimHTML();
   if(S.role==='koc'&&(S.view==='panel'||S.view==='koclar'||S.view==='bildirim')) return panelHTML();
   const s=stu(); if(!s) return '<div class="loadingbox">Öğrenci bulunamadı.</div>';
-  return studentHead(s)+({hafta:haftaHTML,deneme:denemeHTML,gelisim:gelisimHTML,soru:soruHTML,konu:konuHTML,kaynak:kaynakHTML,analiz:analizHTML,kitap:kitapHTML,mesaj:mesajHTML,evde:s=>evdeOgrHTML(s)+(typeof yoklamaKartHTML==='function'?yoklamaKartHTML(s):''),katalog:katalogHTML,netanaliz:netAnalizHTML,yanlis:yanlisHTML,hedef:hedefHTML}[S.view]||haftaHTML)(s);
+  return studentHead(s)+({hafta:haftaHTML,deneme:denemeHTML,gelisim:gelisimHTML,soru:soruHTML,konu:konuHTML,kaynak:kaynakHTML,analiz:analizHTML,kitap:kitapHTML,mesaj:mesajHTML,evde:s=>evdeOgrHTML(s)+(typeof yoklamaKartHTML==='function'?yoklamaKartHTML(s):''),katalog:katalogHTML,netanaliz:netAnalizHTML,yanlis:yanlisHTML,hedef:hedefHTML,verimlilik:typeof v17VerimlilikHTML==='function'?v17VerimlilikHTML:haftaHTML}[S.view]||haftaHTML)(s);
 }
 function ensureFull(s){
   if(!s||s.full||s.loading) return;
@@ -1818,23 +2038,34 @@ function ensureFull(s){
   call('getStudent',s.id).then(p=>{Object.assign(s,p);s.loading=false;if(S.sid===s.id){render();if($('#tm-kay'))fillTaskKaynak(s)}}).catch(()=>{s.loading=false});
 }
 
-/* ---------- 1. Giriş ---------- */
+/* ---------- 1. Giriş (v17 modern vitrin + hızlı giriş kartı) ---------- */
 function loginHTML(){
-  const t=S.loginTab;
-  const info={koc:['Öğrencilerinin tüm planlarını tek panelden yönet.','Koç kodu'],ogr:['Haftalık görevlerini işaretle, netlerini gir.','Örn. TUNA-01'],veli:['Çocuğunuzun haftalık ilerlemesini görün.','Örn. V-TUNA-01']}[t];
+  const t=S.loginTab,dk=typeof ls15!=='undefined'&&ls15.get('kh_tema')==='dark';
+  const info={koc:['Öğrencilerinin tüm plan, deneme ve randevularını tek panelden yönet.','Koç kodu'],ogr:['Haftalık görevlerini işaretle, netlerini ve hedeflerini takip et.','Örn. TUNA-01'],veli:['Çocuğunuzun haftalık planını, deneme gelişimini ve raporlarını anlık görün.','Örn. V-TUNA-01']}[t];
   const pre=BOOTD.k&&(!BOOTD.r||BOOTD.r===t)?esc(BOOTD.k):'';
-  return `<div class="login">
-   <section class="hero"><div class="logo">${logo('white','',44)}Kukul Hoca Koçluk</div>
-     <div><h1>LGS ve YKS’de<br>planlı, takipli,<br>kararlı ilerle.</h1><p>Haftalık görevler, deneme netleri, soru ve konu takibi — hepsi tek yerde, telefondan bile işaretlenir.</p></div>
-     <div class="pills"><span>✔ Haftalık plan</span><span>📈 Net gelişimi</span><span>📚 Konu takibi</span><span>💬 WhatsApp bildirimi</span></div></section>
+  return `<div class="login17">
+   <section class="hero17">
+     <div class="hero17-top"><div class="logo">${logo('white','',42)}Kukul Hoca Koçluk</div><button type="button" class="hero17-theme" data-action="tema15" aria-label="Tema değiştir">${dk?'☀️ Açık Mod':'🌙 Koyu Mod'}</button></div>
+     <div class="hero17-main">
+       <span class="hero17-eyebrow">✨ LGS · YKS Bireysel ve Kurumsal Koçluk Sistemi</span>
+       <h1>Planlı çalışma,<br>ölçülebilir gelişim,<br>şeffaf veli takibi.</h1>
+       <p class="hero17-lead">Haftalık çalışma planı, deneme analizi, konu ve kaynak takibi tek ekranda. Öğrenci odaklanır, veli her hafta net gelişimini görür, kurumlar tüm koçları güvenle yönetir.</p>
+       <div class="hero17-cards">
+         <div class="hero17-card"><b>🎯 Öğrenciler İçin</b><p>Sade odak modu, haftalık görev takibi, yanlış defteri ve Pomodoro zamanlayıcı.</p></div>
+         <div class="hero17-card"><b>👨‍👩‍👧 Veliler İçin</b><p>Haftalık başarı özeti, deneme gelişim grafikleri ve tek tıkla WhatsApp raporu.</p></div>
+         <div class="hero17-card"><b>🏫 Kurumlar İçin</b><p>Çoklu koç yönetimi, kurumsal panel, güvenli oturum ve KVKK uyumlu veri yapısı.</p></div>
+       </div>
+     </div>
+     <div class="hero17-trust"><span>🔒 KVKK Uyumlu</span><span>📱 Mobil · Tablet · PC</span><span>📊 Deneme & Konu Analizi</span><span>💬 WhatsApp Raporlama</span></div>
+   </section>
    <section class="login-panel"><form class="login-card" id="lgform" onsubmit="return false">
-     <div class="login-brand">${logo('dark','',120)}<div class="logo-name">Kukul Hoca Koçluk</div></div>
-     <h2>Hoş geldin 👋</h2><p class="sub">${info[0]}</p>
+     <div class="login-brand">${logo(dk?'white':'dark','',96)}<div class="logo-name">Hızlı Giriş</div></div>
+     <p class="sub" style="text-align:center;margin-top:4px">${info[0]}</p>
      <div class="seg">${[['koc','Koç'],['ogr','Öğrenci'],['veli','Veli']].map(x=>`<button type="button" class="${t===x[0]?'on':''}" data-action="logtab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>
      <label class="f" for="lg-k">Kullanıcı kodu</label><input class="inp" id="lg-k" value="${pre}" placeholder="${info[1]}" autocomplete="username" autocapitalize="characters" spellcheck="false">
-     <label class="f" for="lg-p">Şifre</label><input class="inp" id="lg-p" type="password" placeholder="••••••" autocomplete="current-password">
+     <label class="f" for="lg-p">Şifre</label><div class="lgpw17"><input class="inp" id="lg-p" type="password" placeholder="••••••••" autocomplete="current-password"><button type="button" data-action="pwvis17" aria-label="Şifreyi göster">👁</button></div>
      <button type="submit" class="btn full" data-action="login" id="lg-btn">Giriş yap</button>
-     <div class="note">Kullanıcı kodunu ve şifreni koçun Kukul Hoca verir.<br>Şifreni unuttuysan koçuna yaz, yenisini gönderir.</div>
+     <div class="note">Kullanıcı kodunu ve şifreni koçun verir. Şifreni unuttuysan koçuna yaz, yenisini tanımlasın.</div>
      <a class="guide-link lg-guide" href="${esc(guideUrl(t))}" target="_blank" rel="noopener">📘 ${t==='koc'?'Koç':t==='veli'?'Veli':'Öğrenci'} kullanım kılavuzu (PDF)</a>
    </form>${typeof v16LoginExtra==='function'?v16LoginExtra():''}</section></div>`;
 }
@@ -1947,17 +2178,18 @@ function ptItem(t,d,mon,coach){
   const late=lateAt(t,d,mon),cls=(t.done?'done':late?'late':'')+(byOgr(t)?' by-ogr':''),l=taskLabel(t);
   return `<div class="pt ${cls}" data-action="tick" data-d="${d}" data-id="${esc(t.id)}">${dndHandle(t,d)}<span class="cb">${CHECK}</span>
     <span class="ptx"><small class="tm">${esc(t.time)}</small>${byOgr(t)?OGR_BADGE:''}${l.head?`<b>${esc(l.head)}</b>`:''}${l.soru?`<em>${esc(l.soru)}</em>`:''}${l.kay?`<small class="kay">${esc(l.kay)}</small>`:''}${l.text?`<span>${esc(l.text)}</span>`:''}</span>
-    ${canEditTask(t)?`<button class="ped" data-action="edittask" data-d="${d}" data-id="${esc(t.id)}" aria-label="Düzenle">${ICON.edit}</button>`:''}</div>`;
+    ${canAddTask()?`<button class="pcp" data-action="cp17task" data-d="${d}" data-id="${esc(t.id)}" title="Görevi panoya kopyala" aria-label="Kopyala">📋</button>`:''}${canEditTask(t)?`<button class="ped" data-action="edittask" data-d="${d}" data-id="${esc(t.id)}" aria-label="Düzenle">${ICON.edit}</button>`:''}</div>`;
 }
 function taskRow(s,d,t,mon){
   const late=lateAt(t,d,mon),cls=(t.done?'done':late?'late':'')+(byOgr(t)?' by-ogr':''),l=taskLabel(t);
   return `<div class="task ${cls}" data-action="tick" data-d="${d}" data-id="${esc(t.id)}">${dndHandle(t,d)}
     <div class="cb">${CHECK}</div><span class="tm">${esc(t.time)}</span><span class="tx">${byOgr(t)?OGR_BADGE+' ':''}${l.head?`<b>${esc(l.head)}</b> `:''}${l.soru?`<em class="sq">${esc(l.soru)}</em> `:''}${l.kay?`<small class="kay">${esc(l.kay)}</small> `:''}${esc(l.text)}${late?' <span class="badge red" style="margin-left:4px">Gecikti</span>':''}</span>
-    ${canEditTask(t)?`<span class="ed"><button data-action="edittask" data-d="${d}" data-id="${esc(t.id)}" aria-label="Düzenle">${ICON.edit}</button></span>`:''}</div>`;
+    ${canAddTask()||canEditTask(t)?`<span class="ed">${canAddTask()?`<button class="tcp" data-action="cp17task" data-d="${d}" data-id="${esc(t.id)}" title="Panoya kopyala" aria-label="Kopyala">📋</button>`:''}${canEditTask(t)?`<button data-action="edittask" data-d="${d}" data-id="${esc(t.id)}" aria-label="Düzenle">${ICON.edit}</button>`:''}</span>`:''}</div>`;
 }
 function haftaHTML(s){
   const W=wkOf(s),mon=S.week,coach=S.role==='koc',canNote=S.role!=='veli',canAdd=canAddTask(),ogr=S.role==='ogr';
-  const tools=`<span class="wtools"><button class="btn ghost sm" data-action="xlsx">⬇ Excel olarak indir</button><button class="btn ghost sm desk-only" data-action="print">🖨 Yazdır</button></span>`;
+  const clip=typeof v17ClipGet==='function'?v17ClipGet():null;
+  const tools=`<span class="wtools">${canAdd?`<button class="btn ghost sm" data-action="cp17week" title="Bu haftanın tüm görevlerini panoya kopyala">📋 Haftayı kopyala</button>`:''}<button class="btn ghost sm" data-action="xlsx">⬇ Excel olarak indir</button><button class="btn ghost sm desk-only" data-action="print">🖨 Yazdır</button></span>`;
   if(!W){ loadWeek(s,mon); return weekNav(tools)+'<div class="card loadingbox">Hafta yükleniyor…</div>'; }
   const T=W.tasks,w=weekStatW(T,mon),d=S.day,ds=dayStatW(T,d,mon),dt=isoDate(isoAdd(mon,d)),today=D.today.iso;
   const empty=!w.total,kocN=T.flat().filter(t=>!byOgr(t)).length;
@@ -1966,7 +2198,7 @@ function haftaHTML(s){
   const hours=[];for(let h=8;h<=20;h++)hours.push(h);
   const slot=t=>Math.min(20,Math.max(8,hourOf(t.time)||8));
   const head1=DAYFULL.map((n,i)=>`<th style="background:${DAYCOL[i]}" class="${isoAdd(mon,i)===today?'today':''}">${n.toLocaleUpperCase('tr')}</th>`).join('');
-  const head2=DAYS.map((n,i)=>`<th class="sub" style="background:${DAYCOL[i]}">✔ GÖREV • ${trDate(isoAdd(mon,i))}</th>`).join('');
+  const head2=DAYS.map((n,i)=>`<th class="sub" style="background:${DAYCOL[i]}">✔ GÖREV • ${trDate(isoAdd(mon,i))}${canAdd?`<span class="thcp"><button data-action="cp17day" data-d="${i}" title="${DAYFULL[i]} gününü panoya kopyala">📋</button>${clip&&clip.type!=='week'?`<button data-action="ps17day" data-d="${i}" title="Panoyu ${DAYFULL[i]} gününe yapıştır">📥</button>`:''}</span>`:''}</th>`).join('');
   const body=hours.map((h,k)=>`<tr class="${k%2?'alt':''}"><td class="hr">${String(h).padStart(2,'0')}:00 - ${String(h+1).padStart(2,'0')}:00</td>${DAYS.map((_,i)=>{
       const items=(T[i]||[]).filter(t=>slot(t)===h).sort((a,b)=>a.time<b.time?-1:1);
       return `<td class="cell" data-drop="1" data-d="${i}" data-h="${h}">${newApi11()?rvCell(s,isoAdd(mon,i),h):''}${items.map(t=>ptItem(t,i,mon,coach)).join('')}${canAdd?`<button class="padd" data-action="celladd" data-d="${i}" data-h="${h}" aria-label="Görev ekle">+</button>`:''}</td>`}).join('')}</tr>`).join('');
@@ -1989,13 +2221,13 @@ function haftaHTML(s){
       <div class="bar"><i style="width:${w.pct}%"></i></div><div class="days">${chips}</div></div>
     <div class="daycard" style="margin-top:14px;--dc:${DAYCOL[d]}">
       <div class="dayhead"><div><h2>${DAYFULL[d]}</h2><small>${dt.getDate()} ${MONTHS[dt.getMonth()]} · ${ds.done}/${ds.total} görev${di===today?' · Bugün':di<today?' · Geçmiş gün':''}</small>${gunToplamTxt(T[d])?`<small class="gtop">${esc(gunToplamTxt(T[d]))}</small>`:''}</div>
-        ${coach?`<button class="btn sm" data-action="addtask">+ Görev ekle</button>`:`<span style="display:flex;gap:6px;align-items:center"><span class="badge ${ds.pct===100?'green':'orange'}" style="background:#fff">%${ds.pct}</span>${canAdd?`<button class="btn sm" data-action="addtask">+ Görev ekle</button>`:''}</span>`}</div>
+        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${canAdd?`<button class="btn ghost sm" data-action="cp17day" data-d="${d}" title="Günü panoya kopyala">📋</button>`:''}${coach?`<button class="btn sm" data-action="addtask">+ Görev ekle</button>`:`<span class="badge ${ds.pct===100?'green':'orange'}" style="background:#fff">%${ds.pct}</span>${canAdd?`<button class="btn sm" data-action="addtask">+ Görev ekle</button>`:''}`}</span></div>
       <div class="tasks">${newApi11()?rvDayRows(s,di):''}${rows||`<div class="empty">${coach?'Bu gün için görev yok. “+ Görev ekle” ile ekle.':canAdd?'Bu gün için görev yok. “+ Görev ekle” ile kendi görevini ekleyebilirsin.':'Bu gün için görev yok.'}</div>`}</div></div></div>`;
   const notes=`<div class="card pnotes"><div class="h2">NOTLAR <small style="color:var(--mute);font-weight:700">${weekLabel(mon)}</small></div>
     <textarea class="inp" id="wk-note" rows="4" maxlength="2000" ${canNote?'':'readonly'} placeholder="${canNote?'Bu hafta için notlar, hedefler, hatırlatmalar…':''}">${esc(W.note||'')}</textarea>
     ${canNote?'<div class="btns" style="margin-top:8px"><button class="btn sm" data-action="savenote">Notu kaydet</button></div>':''}</div>`;
-  const legend=`<div class="plegend"><span><i class="lg-todo"></i>Yapılacak</span><span><i class="lg-done"></i>Tamamlandı (yeşil, üstü çizili)</span><span><i class="lg-late"></i>Günü geçti, yapılmadı (kırmızı)</span>${T.flat().some(byOgr)||canAdd?'<span><i class="lg-ogr"></i>Öğrencinin kendi eklediği görev (mor şerit)</span>':''}${coach?'<span class="dk">Hücrenin üstüne gelin: <b>+</b> görev ekle · ✎ düzenle</span>':ogr&&canAdd?'<span class="dk">Hücrenin üstüne gelin: <b>+</b> kendi görevini ekle · ✎ yalnız kendi eklediklerin düzenlenir</span>':''}</div>`;
-  return (S.role==='ogr'&&typeof v15OgrHome==='function'?v15OgrHome(s):'')+weekNav(tools)+ogrNoticeHTML(s)+(S.role==='ogr'?rvNotice(s):'')+(copyBtn?`<div class="copybar">${copyBtn}<small>${weekRange(isoAdd(mon,-7))} haftasındaki koç görevleri bu haftaya kopyalanır (öğrencinin kendi eklediği görevler kopyalanmaz).</small></div>`:'')+tplBarHTML(s,kocN)+v11HaftaBar(s)+(typeof v12HaftaBar==='function'?v12HaftaBar(s,kocN):'')+(typeof v14OgrExtra==='function'?v14OgrExtra(s):'')+grid+mobile+legend+(typeof ptKart==='function'?ptKart(s,T,mon):'')+notes;
+  const legend=`<div class="plegend"><span><i class="lg-todo"></i>Yapılacak</span><span><i class="lg-done"></i>Tamamlandı (yeşil, üstü çizili)</span><span><i class="lg-late"></i>Günü geçti, yapılmadı (kırmızı)</span>${T.flat().some(byOgr)||canAdd?'<span><i class="lg-ogr"></i>Öğrencinin kendi eklediği görev (mor şerit)</span>':''}${coach?'<span class="dk">Hücrenin üstüne gelin: <b>+</b> görev ekle · 📋 kopyala · ✎ düzenle · ⠿ sürükle</span>':ogr&&canAdd?'<span class="dk">Hücrenin üstüne gelin: <b>+</b> kendi görevini ekle · ✎ yalnız kendi eklediklerin düzenlenir</span>':''}</div>`;
+  return (S.role==='ogr'&&typeof v17YorgunlukCard==='function'?v17YorgunlukCard(s):'')+(typeof v17SeviyeBar==='function'?v17SeviyeBar(s):'')+(S.role==='ogr'&&typeof v15OgrHome==='function'?v15OgrHome(s):'')+weekNav(tools)+ogrNoticeHTML(s)+(S.role==='ogr'?rvNotice(s):'')+(copyBtn?`<div class="copybar">${copyBtn}<small>${weekRange(isoAdd(mon,-7))} haftasındaki koç görevleri bu haftaya kopyalanır (öğrencinin kendi eklediği görevler kopyalanmaz).</small></div>`:'')+tplBarHTML(s,kocN)+v11HaftaBar(s)+(typeof v12HaftaBar==='function'?v12HaftaBar(s,kocN):'')+(typeof v17ClipBar==='function'?v17ClipBar(s):'')+(typeof v14OgrExtra==='function'?v14OgrExtra(s):'')+grid+mobile+legend+(typeof ptKart==='function'?ptKart(s,T,mon):'')+notes;
 }
 function taskModal(s,d,t,h){
   if(!s.full) ensureFull(s);
@@ -2173,14 +2405,20 @@ function konuHTML(s){
   const cur=s.konu[S.konuDers];
   const cb=(t,k)=>`<div class="cb ${t[k]?'on':''}" ${canEdit?`data-action="ktick" data-id="${esc(t.id)}" data-k="${k}"`:''}>${CHECK}</div>`;
   const cnt=k=>cur.filter(t=>t[k]).length;
-  return `<div class="dgrid konu"><div class="card"><div class="h2">Genel ilerleme <span class="badge green">%${pc(all)}</span></div>
+  const coach=S.role==='koc';
+  const dersYt=typeof v17YtList==='function'?v17YtList(S.konuDers,''):[];
+  const ytBar=dersYt.length?'<div class="yt17-bar">'+dersYt.map(v=>'<button class="yt17-btn" data-action="ytplay17" data-id="'+esc(v.id)+'">▶ '+esc(v.baslik)+'</button>').join('')+'</div>':'';
+  const kocTools=coach?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost sm" data-action="muf17" data-id="'+esc(s.id)+'">📚 Müfredat Yükle (7/11/Maarif)</button><button class="btn ghost sm" data-action="ytadd17" data-d="'+esc(S.konuDers)+'">▶ YouTube Video Ekle</button><button class="btn ghost sm" data-action="sevyol17">🏆 Seviye Yolu: '+(D&&D.seviyeYoluAcik===false?'Kapalı':'Açık')+'</button></div>':'';
+  return (typeof v17SeviyeBar==='function'?v17SeviyeBar(s):'')+`<div class="dgrid konu"><div class="card"><div class="h2">Genel ilerleme <span class="badge green">%${pc(all)}</span></div>
     <div class="bar" style="height:14px"><i style="width:${pc(all)}%"></i></div>
     <div style="margin-top:14px">${dersler.map(d=>`<div class="kprog" data-action="kders" data-d="${esc(d)}"><span>${esc(d)}</span><div class="bar" style="flex:1;height:9px"><i style="width:${pc(s.konu[d])}%"></i></div><b>%${pc(s.konu[d])}</b></div>`).join('')}</div>
+    ${kocTools}
     <p style="color:var(--mute);font-size:13px;margin:12px 0 0;line-height:1.5">Aşamalar: <b>Konu</b> çalışıldı → <b>Soru</b> çözüldü → <b>Tekrar</b> yapıldı → <b>Deneme</b>de doğru yapıldı. Eksikleri “Not” sütununa yazın.</p></div>
    <div class="card"><div class="dersrow">${dersler.map(d=>`<button class="chip ${S.konuDers===d?'on':''}" data-action="kders" data-d="${esc(d)}">${esc(d)} <small>${pc(s.konu[d])}%</small></button>`).join('')}</div>
     <div class="ksec"><b>${esc(S.konuDers).toLocaleUpperCase('tr')} KONULARI</b><span>BÖLÜM İLERLEMESİ <b>%${pc(cur)}</b></span></div>
+    ${ytBar}${typeof v17DuolingoPath==='function'?v17DuolingoPath(S.konuDers,cur):''}
     <div class="xscroll"><table class="xt ktable"><thead><tr><th>NO</th><th class="l">KONULAR</th>${STG.map(x=>`<th>${x[1]}</th>`).join('')}<th>DURUM</th><th class="l">EKSİKLER / NOTLAR</th></tr></thead><tbody>
-    ${cur.map((t,i)=>{const n=tpc(t);return `<tr class="${n===4?'all':''} ${i%2?'alt':''}"><td>${i+1}</td><td class="l">${esc(t.name)}${t.bolum&&t.bolum!=='LGS'?`<span class="tag bol">${esc(t.bolum)}</span>`:''}${(()=>{const k=konuKaynakStat(s,t,S.konuDers);return k.n?`<span class="tag kb ${k.done===k.n?'ok':''}" title="Kaynaklarda bitti">📚 ${k.done}/${k.n}</span>`:''})()}</td>${STG.map(x=>`<td>${cb(t,x[0])}</td>`).join('')}<td><span class="durum d${n}">${n===4?'TAMAM':n?'DEVAM '+n+'/4':'—'}</span></td>
+    ${cur.map((t,i)=>{const n=tpc(t);const tv=typeof v17YtList==='function'?v17YtList(S.konuDers,t.name):[];return `<tr class="${n===4?'all':''} ${i%2?'alt':''}"><td>${i+1}</td><td class="l">${esc(t.name)}${t.bolum&&t.bolum!=='LGS'?`<span class="tag bol">${esc(t.bolum)}</span>`:''}${(()=>{const k=konuKaynakStat(s,t,S.konuDers);return k.n?`<span class="tag kb ${k.done===k.n?'ok':''}" title="Kaynaklarda bitti">📚 ${k.done}/${k.n}</span>`:''})()}${tv.map(v=>`<button class="yt17-btn" data-action="ytplay17" data-id="${esc(v.id)}" title="${esc(v.baslik)}">▶ Video</button>`).join('')}${coach?`<button class="btn ghost xs" style="margin-left:4px;padding:2px 6px;min-height:24px;font-size:11px" data-action="ytadd17" data-d="${esc(S.konuDers)}" data-k="${esc(t.name)}" title="Bu konuya YouTube videosu ekle">+▶</button>`:''}</td>${STG.map(x=>`<td>${cb(t,x[0])}</td>`).join('')}<td><span class="durum d${n}">${n===4?'TAMAM':n?'DEVAM '+n+'/4':'—'}</span></td>
       <td class="l note">${canEdit?`<button class="knote" data-action="knot" data-id="${esc(t.id)}">${t.not?esc(t.not):'<span>+ not</span>'}</button>`:esc(t.not)}</td></tr>`}).join('')}
     <tr class="agg"><td colspan="2" class="l">TAMAMLANAN</td>${STG.map(x=>`<td>${cnt(x[0])} / ${cur.length}</td>`).join('')}<td>${cur.filter(t=>tpc(t)===4).length} konu</td><td></td></tr>
     <tr class="agg"><td colspan="2" class="l">İLERLEME %</td>${STG.map(x=>`<td>${cur.length?Math.round(cnt(x[0])/cur.length*100):0}%</td>`).join('')}<td colspan="2"></td></tr></tbody></table></div></div></div>`;
@@ -2255,8 +2493,9 @@ function addStudentModal(){
    <label class="f" style="margin-top:0">Ad Soyad</label><input class="inp" id="ns-ad" maxlength="60" placeholder="Örn. Ayşe T.">
    <label class="f">Sınav türü</label><div class="seg" id="ns-seg"><button class="on" data-action="nstur" data-t="YKS">YKS</button><button data-action="nstur" data-t="LGS">LGS</button></div>
    <div id="ns-alanw"><label class="f">Alan</label><div class="seg" id="ns-alan">${['Sayısal','EA','Sözel'].map((a,i)=>`<button class="${i?'':'on'}" data-action="nsalan" data-t="${a}">${a}</button>`).join('')}</div></div>
+   <label class="f">Müfredat / Konu Listesi</label><select class="inp" id="ns-muf"><option value="">Otomatik (LGS / YKS veya 7/11. sınıf)</option><option value="7_SINIF">7. Sınıf MEB Müfredatı</option><option value="11_SINIF">11. Sınıf MEB Müfredatı</option><option value="MAARIF_ORTAOKUL">MEB Türkiye Yüzyılı Maarif Modeli (Ortaokul 5–6)</option><option value="MAARIF_LISE">MEB Türkiye Yüzyılı Maarif Modeli (Lise 9–10)</option></select>
    ${coachSelect('ns-k',D.me&&D.me.id)}
-   <div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Sınıf</label><input class="inp" id="ns-s" maxlength="30" placeholder="Örn. 12. sınıf"></div><div><label class="f">Hedef</label><input class="inp" id="ns-h" maxlength="60" placeholder="Örn. TYT 90 net"></div></div>
+   <div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Sınıf</label><input class="inp" id="ns-s" maxlength="30" placeholder="Örn. 7. sınıf / 11. sınıf / 12. sınıf"></div><div><label class="f">Hedef</label><input class="inp" id="ns-h" maxlength="60" placeholder="Örn. TYT 90 net"></div></div>
    <div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Öğrenci telefonu</label><input class="inp" id="ns-t" inputmode="tel" placeholder="05xx xxx xx xx"></div><div><label class="f">Veli telefonu</label><input class="inp" id="ns-v" inputmode="tel" placeholder="05xx xxx xx xx"></div></div>
    <div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="savestu">Ekle</button></div>`);
 }
@@ -2566,6 +2805,7 @@ function exportWeekXlsx(s){
 
 /* ---------- 10. ek olaylar ---------- */
 function extraAction(a,el,s,id,e){
+  if(typeof v17Action==='function'&&v17Action(a,el,s,id,e)) return;
   if(typeof v16Action==='function'&&v16Action(a,el,s,id,e)) return;
   if(typeof v15Action==='function'&&v15Action(a,el,s,id,e)) return;
   if(typeof v14Action==='function'&&v14Action(a,el,s,id,e)) return;
@@ -3816,23 +4056,45 @@ function tmSetDers(s,ders){
 }
 function chipPick(boxSel,el){ const box=$(boxSel);if(!box)return; const on=el.classList.contains('on'); box.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); if(!on) el.classList.add('on'); return !on; }
 
-/* ---------- sürükle-bırak (fare + dokunmatik; ⠿ tutamağından) ---------- */
-function dndHandle(t,d){ return newApi12()&&canEditTask(t)&&S.role!=='veli'&&!S.parentPreview?`<span class="dnd" data-dnd="${esc(t.id)}" data-d="${d}" title="Tutup sürükle: başka güne / saate taşı" aria-label="Sürükle">⠿</span>`:''; }
-let DND=null,DND_T=0;
-function dndEnd(){ if(!DND) return; if(DND.ghost) DND.ghost.remove(); if(DND.bar) DND.bar.remove(); document.querySelectorAll('.dndover').forEach(x=>x.classList.remove('dndover')); if(DND.src) DND.src.classList.remove('dndsrc'); document.body.classList.remove('dnding'); DND=null; }
+/* ---------- sürükle-bırak (v17: fare + parmakla uzun basma / ⠿ tutamağı + kenar kaydırma) ---------- */
+function dndHandle(t,d){ return canEditTask(t)&&S.role!=='veli'&&!S.parentPreview?`<span class="dnd" data-dnd="${esc(t.id)}" data-d="${d}" title="Tutup sürükle: başka güne / saate taşı" aria-label="Sürükle">⠿</span>`:''; }
+let DND=null,DND_T=0,DND_LP=null;
+function dndEnd(){ if(DND_LP){clearTimeout(DND_LP);DND_LP=null} if(!DND) return; if(DND.ghost) DND.ghost.remove(); if(DND.bar) DND.bar.remove(); document.querySelectorAll('.dndover').forEach(x=>x.classList.remove('dndover')); if(DND.src) DND.src.classList.remove('dndsrc'); document.body.classList.remove('dnding'); DND=null; }
+function dndStartVisual(e){
+  if(!DND||DND.moved) return;
+  DND.moved=true; document.body.classList.add('dnding');
+  if(DND.src){DND.src.classList.add('dndsrc');const g=document.createElement('div');g.className='dndghost';g.textContent=(DND.src.querySelector('b')||DND.src.querySelector('.tx')||DND.src).textContent.trim().slice(0,55)||'Görev';document.body.appendChild(g);DND.ghost=g}
+  const mob=typeof v17IsMobPlan==='function'?v17IsMobPlan():window.innerWidth<900;
+  if(mob){const bar=document.createElement('div');bar.className='dndbar';bar.innerHTML=DAYS.map((n,i)=>`<span data-drop="1" data-d="${i}" class="${i===DND.d?'cur':''}">${n}</span>`).join('');document.body.appendChild(bar);DND.bar=bar}
+  if(DND.ghost&&e){const ty=e.pointerType==='touch'?-46:12;DND.ghost.style.left=Math.max(8,Math.min(window.innerWidth-180,e.clientX-20))+'px';DND.ghost.style.top=Math.max(8,e.clientY+ty)+'px'}
+}
 document.addEventListener('pointerdown',e=>{
-  const h=e.target.closest&&e.target.closest('.dnd'); if(!h||!newApi12()) return;
-  e.preventDefault(); dndEnd();
-  DND={id:h.dataset.dnd,d:+h.dataset.d,x:e.clientX,y:e.clientY,src:h.closest('.pt,.task'),ghost:null,moved:false,over:null};
-  try{h.setPointerCapture(e.pointerId)}catch(x){}
+  if(e.button>0) return;
+  const h=e.target.closest&&e.target.closest('.dnd');
+  if(h){
+    e.preventDefault(); dndEnd();
+    DND={id:h.dataset.dnd,d:+h.dataset.d,x:e.clientX,y:e.clientY,src:h.closest('.pt,.task'),ghost:null,moved:false,over:null,touch:e.pointerType==='touch',ready:true};
+    try{h.setPointerCapture(e.pointerId)}catch(x){}
+    return;
+  }
+  if(e.pointerType==='touch'&&!e.target.closest('button,a,input,select,textarea,.cb')){
+    const card=e.target.closest&&e.target.closest('.pt,.task'),dh=card&&card.querySelector('.dnd');
+    if(dh){
+      dndEnd();
+      DND={id:dh.dataset.dnd,d:+dh.dataset.d,x:e.clientX,y:e.clientY,src:card,ghost:null,moved:false,over:null,touch:true,ready:false};
+      const sx=e.clientX,sy=e.clientY;
+      DND_LP=setTimeout(()=>{ if(DND&&!DND.ready){ DND.ready=true; dndStartVisual({clientX:sx,clientY:sy,pointerType:'touch'}); if(navigator.vibrate)try{navigator.vibrate(18)}catch(v){} } },300);
+    }
+  }
 },{passive:false});
 document.addEventListener('pointermove',e=>{
   if(!DND) return;
+  if(!DND.ready){ if(Math.hypot(e.clientX-DND.x,e.clientY-DND.y)>10) dndEnd(); return; }
   if(!DND.moved&&Math.hypot(e.clientX-DND.x,e.clientY-DND.y)<6) return;
   e.preventDefault();
-  if(!DND.moved){ DND.moved=true; document.body.classList.add('dnding'); if(DND.src){DND.src.classList.add('dndsrc');const g=document.createElement('div');g.className='dndghost';g.textContent=(DND.src.querySelector('b')||DND.src).textContent.trim().slice(0,60)||'Görev';document.body.appendChild(g);DND.ghost=g}
-    if(window.innerWidth<900){const bar=document.createElement('div');bar.className='dndbar';bar.innerHTML=DAYS.map((n,i)=>`<span data-drop="1" data-d="${i}" class="${i===DND.d?'cur':''}">${n}</span>`).join('');document.body.appendChild(bar);DND.bar=bar} }
-  if(DND.ghost){DND.ghost.style.left=(e.clientX+10)+'px';DND.ghost.style.top=(e.clientY+10)+'px'}
+  if(!DND.moved) dndStartVisual(e);
+  if(DND.ghost){const ty=e.pointerType==='touch'?-46:12;DND.ghost.style.left=Math.max(8,Math.min(window.innerWidth-180,e.clientX-20))+'px';DND.ghost.style.top=Math.max(8,e.clientY+ty)+'px'}
+  if(e.clientY<56) window.scrollBy(0,-14); else if(e.clientY>window.innerHeight-56) window.scrollBy(0,14);
   const el=document.elementFromPoint(e.clientX,e.clientY),z=el&&el.closest&&el.closest('[data-drop]');
   if(z!==DND.over){ if(DND.over) DND.over.classList.remove('dndover'); DND.over=z; if(z) z.classList.add('dndover'); }
 },{passive:false});
@@ -3949,17 +4211,17 @@ document.addEventListener('input',e=>{
   h.className='hint '+(r.ok?(r.url?'ok':''):'no'); h.textContent=!t.value.trim()?'':r.ok?'✓ Kaydedilecek: '+r.url:'⚠ '+r.err;
 });
 
-/* ---------- hızlı açılış: son veri bu cihazda (localStorage) · arkada yenileme ---------- */
+/* ---------- hızlı açılış: son veri yalnızca bu sekmede (sessionStorage) · arkada yenileme ---------- */
 const DC_KEY='kh_dc';
 const tkH=t=>{let h=2166136261;const x=String(t);for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 function dcSave(){
-  try{ if(!D||!S.token) return; const d=Object.assign({},D); delete d.dbUrl;
+  try{ try{localStorage.removeItem(DC_KEY)}catch(x){} if(!D||!S.token) return; const d=Object.assign({},D); delete d.dbUrl;
     const j=JSON.stringify({v:1,u:store.get('kh_u')||'',tk:tkH(S.token),ts:Date.now(),d});
-    if(j.length>2500000){localStorage.removeItem(DC_KEY);return} localStorage.setItem(DC_KEY,j);
-  }catch(e){ try{localStorage.removeItem(DC_KEY)}catch(x){} }
+    if(j.length>2500000){sessionStorage.removeItem(DC_KEY);return} sessionStorage.setItem(DC_KEY,j);
+  }catch(e){ try{sessionStorage.removeItem(DC_KEY)}catch(x){} }
 }
-function dcClear(){ try{localStorage.removeItem(DC_KEY)}catch(e){} }
-function dcGet(){ try{ const o=JSON.parse(localStorage.getItem(DC_KEY)||'null'); if(!o||o.v!==1||!o.d||Date.now()-o.ts>7*864e5) return null; return o; }catch(e){ return null; } }
+function dcClear(){ try{sessionStorage.removeItem(DC_KEY);localStorage.removeItem(DC_KEY)}catch(e){} }
+function dcGet(){ try{ const o=JSON.parse(sessionStorage.getItem(DC_KEY)||'null'); if(!o||o.v!==1||!o.d||Date.now()-o.ts>864e5) return null; return o; }catch(e){ return null; } }
 function dcShow(u,token){
   const o=dcGet(); if(!o) return false;
   if(token?o.tk!==tkH(token):(!u||o.u!==u)) return false;
@@ -4267,7 +4529,7 @@ function dlFile(name,text,mime){
   const b=new Blob(['\uFEFF'+text],{type:(mime||'text/csv')+';charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
   a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500);
 }
-const csvCell=v=>{const s=String(v==null?'':v);return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const csvCell=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 
 /* ---------- 3. HIZ: yazma sayacı (client1 API), öğrenci eklerken kaplama + çift kayıt koruması ---------- */
 function stuBusy(on){
@@ -4347,9 +4609,11 @@ function rvWaBtns(r,kucuk){
   return b.join('');
 }
 function rvLine(r,withName){
-  const koc=S.role==='koc',link=r.dersTuru!=='yuz_yuze'?safeHref(r.meetLink):'',tam=!koc||S.view==='randevu';   /* panel kutusunda kısa satır; düğmeler Randevular sayfasında */
+  const koc=S.role==='koc',link=r.dersTuru!=='yuz_yuze'?safeHref(r.meetLink):'',konum=r.dersTuru==='yuz_yuze'?safeHref(r.konumLink):'',tam=!koc||S.view==='randevu';
+  const yerB=r.dersTuru==='yuz_yuze'&&(r.yer||konum)?'<div class="rvnotes">'+(r.yer?'<span>📍 '+esc(r.yer)+'</span>':'')+(konum?'<a class="btn ghost xs" href="'+esc(konum)+'" target="_blank" rel="noopener">🗺 Konumu aç</a>':'')+'</div>':'';
+  const ucretB=koc&&r.ucretTipi==='ders_basi'&&r.ucret?' <span class="badge '+(r.borcYazildi?'green':'blue')+'">💵 '+tl14(r.ucret)+(r.borcYazildi?' · Cariye yazıldı':' · Ders başı')+'</span>':'';
   const notlar=tam&&(r.dersNotu||r.odev)?'<div class="rvnotes">'+(r.dersNotu?'<span>📝 '+esc(r.dersNotu)+'</span>':'')+(r.odev?'<span>📚 Ödev: '+esc(r.odev)+'</span>':'')+'</div>':'';
-  return '<div class="rvline v13'+(r.tamamlandi?' done':'')+'"><span class="rvd">'+esc(gunAd(r.tarih))+'<b>'+esc(r.saat)+'</b></span><span class="rvt">'+(withName?'<b>'+esc(r.ad)+'</b> ':'')+(typeof rvTipEtiket==='function'?rvTipEtiket(r):'')+turBadge(r)+(r.sure?' <small>'+r.sure+' dk</small> ':' ')+(r.not?esc(r.not):'')+(r.seriId?' <small title="Tekrarlayan randevu">🔁</small>':'')+(r.tamamlandi?' <span class="badge green">✓ Yapıldı</span>':'')+(koc&&r.talepDurumu==='bekliyor'?' <span class="badge orange">↔ '+(r.talepTuru==='iptal'?'İptal':'Erteleme')+' talebi</span>':'')+notlar
+  return '<div class="rvline v13'+(r.tamamlandi?' done':'')+'"><span class="rvd">'+esc(gunAd(r.tarih))+'<b>'+esc(r.saat)+'</b></span><span class="rvt">'+(withName?'<b>'+esc(r.ad)+'</b> ':'')+(typeof rvTipEtiket==='function'?rvTipEtiket(r):'')+turBadge(r)+(r.sure?' <small>'+r.sure+' dk</small> ':' ')+(r.not?esc(r.not):'')+(r.seriId?' <small title="Tekrarlayan randevu">🔁</small>':'')+(r.tamamlandi?' <span class="badge green">✓ Yapıldı</span>':'')+ucretB+(koc&&r.talepDurumu==='bekliyor'?' <span class="badge orange">↔ '+(r.talepTuru==='iptal'?'İptal':'Erteleme')+' talebi</span>':'')+yerB+notlar
     +(koc&&tam&&newApi13()?'<div class="rvacts">'+rvWaBtns(r,true)+(link?'<a class="btn ghost xs" href="'+esc(link)+'" target="_blank" rel="noopener">🎥 Meet</a>':'')+'<button class="btn ghost xs" data-action="rvnot" data-id="'+esc(r.id)+'">📝 Not / ödev</button></div>':'')+'</span>'
     +(koc?'<button class="ped" data-action="editrv" data-id="'+esc(r.id)+'" aria-label="Randevuyu düzenle">'+ICON.edit+'</button>':'')+'</div>';
 }
@@ -4386,16 +4650,26 @@ function randevuHTML(){
 }
 function randevuModal(sid,r){
   const pool=STUDENTS.filter(x=>x.aktif),v13=newApi13();
-  const tm=isoAdd(D.today.iso,1),d=r?r.tarih:tm,t=r?r.saat:'18:00',tur=r?r.dersTuru||'online':'online';
+  const tm=isoAdd(D.today.iso,1),d=r?r.tarih:tm,t=r?r.saat:'18:00',tur=r?r.dersTuru||'yuz_yuze':'yuz_yuze';
   const link=r?(r.meetLink||''):(D.dersMeet||'');
-  modal('<h3>'+(r?'Randevuyu düzenle':'Randevu ver')+'</h3><p class="sub">Öğrenci ve veli uygulamada görür; bir gün önce “Sırayla WhatsApp” listesine hatırlatma düşer.</p>'
+  const defYer=(D&&D.odemeAyar&&D.odemeAyar.varsayilanYer)||'';
+  const yer=r?(r.yer||''):defYer,konum=r?(r.konumLink||''):'';
+  const curSid=r?r.sid:(sid||(pool[0]&&pool[0].id)||'');
+  const fin=(D&&D.ogrFinans&&D.ogrFinans[curSid])||{};
+  const uTip=r?(r.ucretTipi||'paket'):(fin.dersUcret>0?'ders_basi':'paket');
+  const ucret=r?(r.ucret||''):(fin.dersUcret||'');
+  modal('<h3>'+(r?'Randevuyu düzenle':'Randevu ver')+'</h3><p class="sub">Yüz yüze veya online ders türünü en üstten seçin; öğrenci ve veli kendi ekranında görür.</p>'
+   +(v13?'<div class="seg" id="rv-tur" style="margin-bottom:10px">'+[['yuz_yuze','🏫 Yüz Yüze'],['online','💻 Online']].map(x=>'<button type="button" class="'+(tur===x[0]?'on':'')+'" data-action="rvtur" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><input type="hidden" id="rv-tt" value="'+esc(tur)+'">':'')
    +(r?'<div class="inp" style="background:#F6F8FC">'+esc(r.ad)+'</div>':sid?'<div class="inp" style="background:#F6F8FC">'+esc((STUDENTS.find(x=>x.id===sid)||{}).ad||'')+'</div><input type="hidden" id="rv-s" value="'+esc(sid)+'">'
      :'<label class="f" style="margin-top:0">Öğrenci</label><select class="inp" id="rv-s">'+pool.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.ad)+'</option>').join('')+'</select>')
-   +(v13?'<label class="f">Ders türü</label><div class="seg" id="rv-tur">'+[['online','💻 Online'],['yuz_yuze','🏫 Yüz yüze']].map(x=>'<button type="button" class="'+(tur===x[0]?'on':'')+'" data-action="rvtur" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><input type="hidden" id="rv-tt" value="'+esc(tur)+'">'
-     +'<div id="rv-mw" style="'+(tur==='yuz_yuze'?'display:none':'')+'"><label class="f">Ders linki (Google Meet)</label><input class="inp" id="rv-m" maxlength="500" value="'+esc(link)+'" placeholder="'+(D.dersMeet?'Boş bırakırsan varsayılan linkin eklenir':'meet.google.com/abc-defg-hij')+'" autocomplete="off" spellcheck="false"><div class="hint" id="rv-mn">'+(D.dersMeet&&!r?'Varsayılan ders linkin dolduruldu; bu derse özel başka link de yazabilirsin.':'')+'</div></div>':'')
+   +(v13?'<div id="rv-yyw" style="'+(tur==='yuz_yuze'?'':'display:none')+'"><label class="f">📍 Yer / Adres</label><input class="inp" id="rv-yer" maxlength="200" value="'+esc(yer)+'" placeholder="Örn. Kızılay Ofis, 3. Kat / Öğrenci evi"><label class="f">🗺 Konum bağlantısı (isteğe bağlı)</label><input class="inp" id="rv-konum" maxlength="500" value="'+esc(konum)+'" placeholder="https://maps.google.com/…" autocomplete="off" spellcheck="false"></div>'
+     +'<div id="rv-mw" style="'+(tur==='online'?'':'display:none')+'"><label class="f">🎥 Ders linki (Meet / Zoom / Teams)</label><input class="inp" id="rv-m" maxlength="500" value="'+esc(link)+'" placeholder="'+(D.dersMeet?'Boş bırakırsan varsayılan linkin eklenir':'meet.google.com/abc-defg-hij')+'" autocomplete="off" spellcheck="false"><div class="hint" id="rv-mn">'+(D.dersMeet&&!r?'Varsayılan ders linkin dolduruldu; bu derse özel başka link de yazabilirsin.':'')+'</div></div>':'')
    +'<div class="formrow" style="grid-template-columns:1fr 1fr 1fr"><div><label class="f">Tarih</label><input class="inp" type="date" id="rv-d" min="'+D.today.iso+'" value="'+esc(d)+'"></div>'
    +'<div><label class="f">Saat</label><input class="inp" type="time" id="rv-t" step="300" value="'+esc(t)+'"></div>'
    +'<div><label class="f">Süre (dk)</label><input class="inp" type="number" id="rv-u" min="0" max="240" value="'+(r&&r.sure?r.sure:'')+'" placeholder="40"></div></div>'
+   +'<div class="formrow" style="grid-template-columns:1.3fr 1fr;align-items:end"><div><label class="f">Ücretlendirme</label><div class="seg" id="rv-utip">'+[['paket','📦 Paket'],['ders_basi','💵 Ders başı']].map(x=>'<button type="button" class="'+(uTip===x[0]?'on':'')+'" data-action="rvutip17" data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><input type="hidden" id="rv-utv" value="'+esc(uTip)+'"></div>'
+   +'<div id="rv-ucw" style="'+(uTip==='ders_basi'?'':'opacity:.5')+'"><label class="f">Ders ücreti (₺)</label><input class="inp" id="rv-uc" type="text" inputmode="decimal" value="'+esc(ucret)+'" placeholder="Örn. 750"></div></div>'
+   +'<div class="hint">Ders başı seçiliyse ders “yapıldı” işaretlenince bu tutar koç gelirine/veli cari hesabına otomatik yazılır; ileride fiyat değişse bile bu dersin ücreti korunur.</div>'
    +(v13&&!r?'<div class="formrow" style="grid-template-columns:1fr 1fr;align-items:end"><div><label class="f">Tekrarla</label><select class="inp" id="rv-tk"><option value="1">Tek seferlik</option><option value="h">Her hafta</option></select></div><div id="rv-hw" style="display:none"><label class="f">Kaç hafta?</label><input class="inp" type="number" id="rv-hf" min="2" max="16" value="8"></div></div><div class="hint" id="rv-hp"></div>':'')
    +'<label class="f">Not</label><input class="inp" id="rv-n" maxlength="200" value="'+(r?esc(r.not):'')+'" placeholder="Örn. Deneme analizi görüşmesi">'
    +'<div class="btns">'+(r?'<button class="btn red" data-action="delrv" data-id="'+esc(r.id)+'" style="flex:0 0 auto" aria-label="Randevuyu iptal et">'+ICON.trash+'</button>':'')+(r&&r.seriId&&v13?'<button class="btn ghost sm" data-action="delrvseri" data-id="'+esc(r.id)+'" style="flex:0 0 auto">Seriyi iptal et</button>':'')+'<button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="saverv" data-id="'+(r?esc(r.id):'')+'">Kaydet</button></div>');
@@ -4464,15 +4738,16 @@ function rvNotice(s){
   const veli=S.role==='veli'||S.parentPreview,ilk=esc(String(s.ad).split(' ')[0]);
   const talepBtn=(D.musaitVar&&(S.role==='ogr'||S.role==='veli')&&!S.parentPreview?'<button class="btn ghost sm" data-action="rvtalep">🗓 Müsait saatlerden randevu iste</button>':'')+(typeof bildirimBtn==='function'&&(S.role==='ogr'||S.role==='veli')&&typeof bildirimDestek==='function'&&bildirimDestek()?bildirimBtn('btn ghost sm'):'');
   if(!gelecek.length&&!notlu.length&&!talepBtn) return '';
-  const satir=r=>'<div class="rvline v13'+(r.durum==='talep'?' talep':'')+'"><span class="rvd">'+esc(gunAd(r.tarih))+'<b>'+esc(r.saat)+'</b></span><span class="rvt">'+(typeof rvTipEtiket==='function'?rvTipEtiket(r):'')+turBadge(r)+(r.sure?' <small>'+r.sure+' dk</small>':'')+' '+(r.durum==='talep'?'<span class="badge orange">⏳ Onay bekliyor</span>':(r.tip==='veli_gorusmesi'?'':(r.not?esc(r.not):'Koçunla ders')))+(typeof rvTalepDurum==='function'?' '+rvTalepDurum(r):'')+(typeof rvTalepBtn==='function'?rvTalepBtn(r):'')
+  const yerBilgi=r=>{if(r.dersTuru!=='yuz_yuze')return '';let h='';if(r.yer)h+='<span>📍 '+esc(r.yer)+'</span>';if(r.konumLink&&/^https?:\/\//i.test(r.konumLink))h+=' <a class="btn ghost xs" href="'+esc(r.konumLink)+'" target="_blank" rel="noopener noreferrer" style="display:inline-flex;vertical-align:middle">🗺 Konumu aç</a>';return h?'<div class="rvnotes">'+h+'</div>':''};
+  const satir=r=>'<div class="rvline v13'+(r.durum==='talep'?' talep':'')+'"><span class="rvd">'+esc(gunAd(r.tarih))+'<b>'+esc(r.saat)+'</b></span><span class="rvt">'+(typeof rvTipEtiket==='function'?rvTipEtiket(r):'')+turBadge(r)+(r.sure?' <small>'+r.sure+' dk</small>':'')+' '+(r.durum==='talep'?'<span class="badge orange">⏳ Onay bekliyor</span>':(r.tip==='veli_gorusmesi'?'':(r.not?esc(r.not):'Koçunla ders')))+(typeof rvTalepDurum==='function'?' '+rvTalepDurum(r):'')+(typeof rvTalepBtn==='function'?rvTalepBtn(r):'')+yerBilgi(r)
     +(r.dersNotu||r.odev?'<div class="rvnotes">'+(r.dersNotu?'<span>📝 '+esc(r.dersNotu)+'</span>':'')+(r.odev?'<span>📚 Ödev: '+esc(r.odev)+'</span>':'')+'</div>':'')+'</span>'+joinBtn(r)+'</div>';
   return '<div class="card rvcard"><div class="h2">📅 '+(veli?ilk+' için randevular':'Randevuların')+talepBtn+'</div>'
     +(gelecek.length?gelecek.map(satir).join(''):'<div class="empty" style="padding:8px 0">Yaklaşan randevu yok.</div>')
     +(notlu.length?'<div class="rvgh" style="margin-top:10px">Son derslerden not, ödev ve kayıtlar</div>'+notlu.map(r=>'<div class="rvline past'+(r.tamamlandi?' done':'')+'"><span class="rvd">'+trDate(r.tarih)+'<b>'+esc(r.saat)+'</b></span><span class="rvt">'+turBadge(r)+(r.tamamlandi?' <span class="badge green">✓ Yapıldı</span>':'')+'<div class="rvnotes">'+(r.dersNotu?'<span>📝 '+esc(r.dersNotu)+'</span>':'')+(r.odev?'<span>📚 Ödev: '+esc(r.odev)+'</span>':'')+'</div>'+(typeof dersLinkBtn15==='function'?dersLinkBtn15(r):'')+'</span></div>').join(''):'')
     +'</div>';
 }
-function rvCell(s,iso,h){ return rvList(s.id).filter(r=>r.tarih===iso&&Math.min(20,Math.max(8,hourOf(r.saat)||8))===h).map(r=>'<div class="rvchip" title="'+esc(r.not)+'" '+(S.role==='koc'?'data-action="editrv" data-id="'+esc(r.id)+'"':'')+'>'+(newApi13()?turIc(r.dersTuru):'📅')+' '+esc(r.saat)+' '+(newApi13()?(r.dersTuru==='yuz_yuze'?'Ders':'Online ders'):'Randevu')+(r.not?' · '+esc(r.not):'')+'</div>').join(''); }
-function rvDayRows(s,iso){ return rvList(s.id).filter(r=>r.tarih===iso).map(r=>'<div class="task rvtask" '+(S.role==='koc'?'data-action="editrv" data-id="'+esc(r.id)+'"':'')+'><div class="cb">'+(newApi13()?turIc(r.dersTuru):'📅')+'</div><span class="tm">'+esc(r.saat)+'</span><span class="tx"><b>'+(newApi13()?turAd(r.dersTuru):'Randevu')+'</b> '+(r.not?esc(r.not):'Koçunla görüşme')+(r.sure?' · '+r.sure+' dk':'')+(r.odev?'<br><small>📚 Ödev: '+esc(r.odev)+'</small>':'')+'</span>'+(S.role!=='koc'?joinBtn(r):'')+'</div>').join(''); }
+function rvCell(s,iso,h){ return rvList(s.id).filter(r=>r.tarih===iso&&Math.min(20,Math.max(8,hourOf(r.saat)||8))===h).map(r=>'<div class="rvchip" title="'+esc((r.yer?r.yer+' · ':'')+(r.not||''))+'" '+(S.role==='koc'?'data-action="editrv" data-id="'+esc(r.id)+'"':'')+'>'+(newApi13()?turIc(r.dersTuru):'📅')+' '+esc(r.saat)+' '+(newApi13()?(r.dersTuru==='yuz_yuze'?'Yüz Yüze':'Online'):'Randevu')+(r.not?' · '+esc(r.not):'')+'</div>').join(''); }
+function rvDayRows(s,iso){ return rvList(s.id).filter(r=>r.tarih===iso).map(r=>'<div class="task rvtask" '+(S.role==='koc'?'data-action="editrv" data-id="'+esc(r.id)+'"':'')+'><div class="cb">'+(newApi13()?turIc(r.dersTuru):'📅')+'</div><span class="tm">'+esc(r.saat)+'</span><span class="tx"><b>'+(newApi13()?turAd(r.dersTuru):'Randevu')+'</b> '+(r.not?esc(r.not):'Koçunla görüşme')+(r.sure?' · '+r.sure+' dk':'')+(r.dersTuru==='yuz_yuze'&&r.yer?'<br><small>📍 '+esc(r.yer)+(r.konumLink&&/^https?:\/\//i.test(r.konumLink)?' · <a href="'+esc(r.konumLink)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🗺 Konum</a>':'')+'</small>':'')+(r.odev?'<br><small>📚 Ödev: '+esc(r.odev)+'</small>':'')+'</span>'+(S.role!=='koc'?joinBtn(r):'')+'</div>').join(''); }
 function talepModal(){
   const M=S.musO;
   if(!M){ modal('<h3>Randevu iste</h3><div class="loadingbox">Boş saatler yükleniyor…</div>'); call('listMusaitlik').then(r=>{S.musO=r;if($('#layer .modal'))talepModal()}).catch(()=>{}); return; }
@@ -4523,6 +4798,14 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;if(!t)return;
   if(t.id==='rv-tk'||t.id==='rv-d') rvSeriOnizle();
+  if(t.id==='rv-s'&&D&&D.ogrFinans){
+    const fin=D.ogrFinans[t.value]||{};
+    const ut=fin.dersUcret>0?'ders_basi':'paket';
+    if($('#rv-utv')) $('#rv-utv').value=ut;
+    document.querySelectorAll('#rv-utip button').forEach(b=>b.classList.toggle('on',b.dataset.t===ut));
+    if($('#rv-uc')) $('#rv-uc').value=fin.dersUcret||'';
+    if($('#rv-ucw')) $('#rv-ucw').style.opacity=ut==='ders_basi'?'1':'.5';
+  }
   if(t.id==='ms-tip'){const on=t.value==='tarih';$('#ms-g').style.display=on?'none':'';$('#ms-d').style.display=on?'':'none';$('#ms-gl').textContent=on?'Tarih':'Gün'}
   if(t.id==='bk-file'&&t.files&&t.files[0]) bkDosya(t.files[0]);
   if(t.classList&&t.classList.contains('bk-map')){S.bk.map[t.dataset.f]=t.value===''?undefined:+t.value;bkHesapla();bkCiz()}
@@ -4620,17 +4903,19 @@ function v13Action(a,el,s,id,e){
    case 'qsac': qsOpen();return true;
    case 'qsopen': qsGo(id);return true;
    // randevu
-   case 'rvtur': {const t=el.dataset.t;$('#rv-tt').value=t;$('#rv-tur').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const w=$('#rv-mw');if(w)w.style.display=t==='yuz_yuze'?'none':'';return true;}
+   case 'rvtur': {const t=el.dataset.t;$('#rv-tt').value=t;$('#rv-tur').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const w=$('#rv-mw'),yy=$('#rv-yyw');if(w)w.style.display=t==='online'?'':'none';if(yy)yy.style.display=t==='yuz_yuze'?'':'none';return true;}
    case 'saverv': {
-     const tt=$('#rv-tt'),o={id:id||'',sid:$('#rv-s')?$('#rv-s').value:'',tarih:$('#rv-d').value,saat:$('#rv-t').value,sure:$('#rv-u').value,not:$('#rv-n').value};
+     const tt=$('#rv-tt'),o={id:id||'',sid:$('#rv-s')?$('#rv-s').value:'',tarih:$('#rv-d').value,saat:$('#rv-t').value,sure:$('#rv-u').value,not:$('#rv-n').value,ucretTipi:$('#rv-utv')?$('#rv-utv').value:'paket',ucret:$('#rv-uc')?$('#rv-uc').value:''};
      if(!o.tarih||!o.saat){toast('Tarih ve saat seç');return true}
      if(!o.id&&!o.sid){toast('Öğrenci seç');return true}
      let hafta=1;
-     if(tt){ o.dersTuru=tt.value; if(o.dersTuru==='online'){ const lk=linkKontrol($('#rv-m')?$('#rv-m').value:''); if(!lk.ok){toast('⚠ '+lk.err);return true} o.meetLink=lk.url; }
+     if(tt){ o.dersTuru=tt.value;
+       if(o.dersTuru==='online'){ const lk=linkKontrol($('#rv-m')?$('#rv-m').value:''); if(!lk.ok){toast('⚠ '+lk.err);return true} o.meetLink=lk.url; }
+       else { o.yer=$('#rv-yer')?$('#rv-yer').value.trim():''; o.konumLink=$('#rv-konum')?$('#rv-konum').value.trim():''; }
        const tk=$('#rv-tk'); if(tk&&tk.value==='h'){ hafta=+$('#rv-hf').value||0; if(!(hafta>=2&&hafta<=16)){toast('Hafta sayısı 2–16 arasında olmalı');return true} } }
      btnBusy(el,true);
-     if(!o.id&&hafta>1){ const so={sid:o.sid,tarih:o.tarih,saat:o.saat,sure:o.sure,not:o.not,dersTuru:o.dersTuru,meetLink:o.meetLink,hafta}; call('saveRandevuSeri',so).then(r=>{rvEkle(r.list);closeModal();render();toast('✅ '+r.list.length+' haftalık randevu oluşturuldu'+(r.cakisma&&r.cakisma.length?' · ⚠ '+r.cakisma.length+' gün başka randevuyla çakışıyor ('+r.cakisma.map(trDate).slice(0,3).join(', ')+(r.cakisma.length>3?'…':'')+')':''))}).catch(()=>btnBusy(el,false)); return true; }
-     call('saveRandevu',o).then(r=>{D.randevular=(D.randevular||[]).filter(x=>x.id!==r.id);if(r.tarih>=D.today.iso)D.randevular.push(r);if(Array.isArray(S.rvAll)){S.rvAll=S.rvAll.filter(x=>x.id!==r.id);S.rvAll.push(r)}closeModal();render();toast('✅ Randevu kaydedildi')}).catch(()=>btnBusy(el,false));
+     if(!o.id&&hafta>1){ const so={sid:o.sid,tarih:o.tarih,saat:o.saat,sure:o.sure,not:o.not,dersTuru:o.dersTuru,meetLink:o.meetLink,yer:o.yer,konumLink:o.konumLink,ucretTipi:o.ucretTipi,ucret:o.ucret,hafta}; call('saveRandevuSeri',so).then(r=>{rvEkle(r.list);closeModal();render();toast('✅ '+r.list.length+' haftalık randevu oluşturuldu'+(r.cakisma&&r.cakisma.length?' · ⚠ '+r.cakisma.length+' gün başka randevuyla çakışıyor ('+r.cakisma.map(trDate).slice(0,3).join(', ')+(r.cakisma.length>3?'…':'')+')':''))}).catch(()=>btnBusy(el,false)); return true; }
+     call('saveRandevu',o).then(r=>{D.randevular=(D.randevular||[]).filter(x=>x.id!==r.id);if(r.tarih>=D.today.iso)D.randevular.push(r);if(Array.isArray(S.rvAll)){S.rvAll=S.rvAll.filter(x=>x.id!==r.id);S.rvAll.push(r)}S.gelir=null;closeModal();render();toast('✅ Randevu kaydedildi')}).catch(()=>btnBusy(el,false));
      return true;}
    case 'delrv': if(!armDelete(el))return true; call('deleteRandevu',id).then(r=>{const rv=rvBul(id);rvSil((r&&r.iptal)||[id]);if(rv&&r&&r.paket!==undefined&&typeof paketGuncelle==='function')paketGuncelle(rv.sid,r.paket);closeModal();render();toast('Randevu iptal edildi')}).catch(()=>{});return true;
    case 'delrvseri': {
@@ -4967,32 +5252,44 @@ function degYanitla(el,id,onay,o){
     closeModal(); render(); toast(onay?(x.iptal?'✅ Randevu iptal edildi':'✅ Randevu yeni saate taşındı. Öğrenciye WhatsApp’tan haber verebilirsin.'):'Talep reddedildi'); }).catch(()=>btnBusy(el,false));
 }
 
-/* --- 11. gelir özeti (yalnız koç) --- */
+/* --- 11. gelir özeti + cari hesap + IBAN & WhatsApp şablonları (YALNIZ koç) --- */
+const V17_YONTEM={havale:'🏦 Havale/EFT',nakit:'💵 Nakit',kart:'💳 Kart',diger:'Diğer'};
+const V17_ODTIP={tahsilat:'Tahsilat',avans:'Avans',iade:'İade'};
 function gelirHTML(){
-  const head=versionBanner()+'<div class="pagehead"><div><h1>Gelir Özeti</h1><p>Yalnız sen görürsün · ders paketleri, tahsilat ve geciken ödemeler.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" type="month" id="gl-ay" value="'+e14(S.gelirAy||D.today.iso.slice(0,7))+'" aria-label="Ay seç" style="width:auto"><button class="btn" data-action="odemeac">+ Ödeme ekle</button></div></div>';
-  if(!newApi14()) return head+'<div class="card">Bu bölüm için sunucu kodunun v14’e güncellenmesi gerekiyor.</div>';
+  const head=versionBanner()+'<div class="pagehead"><div><h1>Gelir & Cari Hesap</h1><p>Yalnız koçlar görür · veliler ancak öğrenci bazında “Veli görsün” açılırsa kendi bakiyesini görür.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" type="month" id="gl-ay" value="'+e14(S.gelirAy||D.today.iso.slice(0,7))+'" aria-label="Ay seç" style="width:auto"><button class="btn ghost" data-action="iban17">🏦 IBAN & Şablonlar</button><button class="btn" data-action="odemeac">+ Ödeme ekle</button></div></div>';
+  if(!newApi14()) return head+'<div class="card">Bu bölüm için sunucu kodunun v14+ sürümüne güncellenmesi gerekiyor.</div>';
   const ay=S.gelirAy||D.today.iso.slice(0,7);
-  if(!S.gelir||S.gelir.ay!==ay){ if(S.gelirL!==ay){ S.gelirL=ay; call('getGelirOzeti',ay).then(r=>{S.gelir=r;S.gelirL=null;render()}).catch(()=>{S.gelirL=null}); } return head+'<div class="card loadingbox">Yükleniyor…</div>'; }
+  if(!S.gelir||S.gelir.ay!==ay){ if(S.gelirL!==ay){ S.gelirL=ay; call('getGelirOzeti',ay).then(r=>{S.gelir=r;S.gelirL=null;if(r.odemeAyar)D.odemeAyar=r.odemeAyar;render()}).catch(()=>{S.gelirL=null}); } return head+'<div class="card loadingbox">Yükleniyor…</div>'; }
   const G=S.gelir,o=G.ozet,p=ay.split('-').map(Number),ayAd=AYUZUN14[p[1]-1]+' '+p[0];
-  const gec=G.gecikenler.map(x=>'<div class="glrow late"><span><b>'+e14(x.ogrAd)+'</b><small>'+e14(x.ad)+' · başlangıç '+trD14(x.baslangic)+(x.otoGecikme?' · '+30+'+ gün':'')+'</small></span><b class="gltut">'+tl14(x.kalanTutar)+'</b><button class="btn xs" data-action="glodendi" data-id="'+e14(x.id)+'">✓ Ödendi İşaretle</button></div>').join('');
-  const bek=G.bekleyenler.map(x=>'<div class="glrow"><span><b>'+e14(x.ogrAd)+'</b><small>'+e14(x.ad)+' · '+e14(paketMetin(x))+'</small></span><b class="gltut">'+tl14(x.kalanTutar)+'</b><button class="btn ghost xs" data-action="glodendi" data-id="'+e14(x.id)+'">✓ Ödendi</button><button class="btn ghost xs" data-action="glgecikti" data-id="'+e14(x.id)+'">Gecikti</button></div>').join('');
+  const gec=G.gecikenler.map(x=>'<div class="glrow late"><span><b>'+e14(x.ogrAd)+'</b><small>'+e14(x.ad)+' · başlangıç '+trD14(x.baslangic)+(x.otoGecikme?' · 30+ gün':'')+'</small></span><b class="gltut">'+tl14(x.kalanTutar)+'</b><button class="btn wa xs" data-action="waodeme17" data-id="'+e14(x.sid)+'" data-t="'+x.kalanTutar+'">📲 WA</button><button class="btn xs" data-action="glodendi" data-id="'+e14(x.id)+'">✓ Ödendi</button></div>').join('');
+  const bek=G.bekleyenler.map(x=>'<div class="glrow"><span><b>'+e14(x.ogrAd)+'</b><small>'+e14(x.ad)+' · '+e14(paketMetin(x))+'</small></span><b class="gltut">'+tl14(x.kalanTutar)+'</b><button class="btn wa xs" data-action="waodeme17" data-id="'+e14(x.sid)+'" data-t="'+x.kalanTutar+'">📲 WA</button><button class="btn ghost xs" data-action="glodendi" data-id="'+e14(x.id)+'">✓ Ödendi</button><button class="btn ghost xs" data-action="glgecikti" data-id="'+e14(x.id)+'">Gecikti</button></div>').join('');
   const maxT=Math.max(1,...G.son6.map(m=>m.tahsil));
-  const son6='<table class="gltable"><thead><tr><th>Ay</th><th>Yapılan ders</th><th>Yeni paket</th><th>Paket tutarı</th><th>Tahsil edilen</th></tr></thead><tbody>'+G.son6.map(m=>{const q=m.ay.split('-').map(Number);return '<tr'+(m.ay===ay?' class="on"':'')+'><td>'+AYUZUN14[q[1]-1]+' '+q[0]+'</td><td>'+m.ders+'</td><td>'+m.yeniPaket+'</td><td>'+tl14(m.satis)+'</td><td><span class="glbar"><i style="width:'+Math.round(m.tahsil*100/maxT)+'%"></i></span>'+tl14(m.tahsil)+'</td></tr>'}).join('')+'</tbody></table>';
+  const son6='<table class="gltable"><thead><tr><th>Ay</th><th>Ders</th><th>Ders Başı</th><th>Paket</th><th>Alınan</th></tr></thead><tbody>'+G.son6.map(m=>{const q=m.ay.split('-').map(Number);return '<tr'+(m.ay===ay?' class="on"':'')+'><td>'+AYUZUN14[q[1]-1]+' '+q[0]+'</td><td>'+m.ders+'</td><td>'+tl14(m.dersBasiGelir||0)+'</td><td>'+tl14(m.satis)+'</td><td><span class="glbar"><i style="width:'+Math.round(m.tahsil*100/maxT)+'%"></i></span>'+tl14(m.tahsil)+'</td></tr>'}).join('')+'</tbody></table>';
   const pk=G.paketler.slice().sort((a,b)=>a.kalan-b.kalan).map(x=>'<tr><td><b>'+e14(x.ogrAd)+'</b><br><small>'+e14(x.ad)+'</small></td><td>'+e14(paketMetin(x))+(paketUyari(x)?' <span class="badge orange">'+e14(paketUyari(x))+'</span>':'')+'</td><td>'+tl14(x.ucret)+'</td><td><span class="pkpay '+x.odeme+'">'+ODEME_AD[x.odeme]+'</span></td><td><button class="btn ghost xs" data-action="paketac" data-id="'+e14(x.sid)+'">Düzenle</button></td></tr>').join('');
-  const od=G.odemeler.map(x=>'<div class="glrow"><span><b>'+e14(x.ad)+'</b><small>'+trD14(x.tarih)+(x.aciklama?' · '+e14(x.aciklama):'')+'</small></span><b class="gltut ok">+'+tl14(x.tutar)+'</b><button class="btn ghost xs" data-action="odemesil" data-id="'+e14(x.id)+'" aria-label="Ödemeyi sil">✕</button></div>').join('');
-  return head+'<div class="kpis glkpis"><div class="kpi"><small>'+e14(ayAd.toLocaleUpperCase('tr'))+' · YAPILAN DERS</small><b>'+o.ders+'</b></div><div class="kpi"><small>AKTİF PAKET</small><b>'+o.aktifPaket+'</b></div><div class="kpi ok"><small>TAHSİL EDİLEN (ÖDENDİ)</small><b>'+tl14(o.tahsil)+'</b></div><div class="kpi"><small>BEKLEYEN</small><b>'+tl14(o.bekleyen)+'</b></div><div class="kpi warn"><small>GECİKEN ÖDEMELER</small><b>'+tl14(o.geciken)+'</b></div></div>'
-    +'<div class="dgrid"><div><div class="card"><div class="h2">⚠️ Geciken ödemeler '+(G.gecikenler.length?'<span class="badge red">'+G.gecikenler.length+'</span>':'')+'</div>'+(gec||'<div class="empty">Geciken ödeme yok 👏</div>')+'</div>'
-    +'<div class="card"><div class="h2">⏳ Bekleyen ödemeler</div>'+(bek||'<div class="empty">Bekleyen ödeme yok.</div>')+'</div>'
+  const od=G.odemeler.map(x=>'<div class="glrow"><span><b>'+e14(x.ad)+'</b><small>'+trD14(x.tarih)+' · '+(V17_YONTEM[x.yontem]||'🏦 Havale/EFT')+(x.tip==='avans'?' · <span class="badge blue">Avans</span>':'')+(x.aciklama?' · '+e14(x.aciklama):'')+'</small></span><b class="gltut ok">+'+tl14(x.tutar)+'</b><button class="btn ghost xs" data-action="odemesil" data-id="'+e14(x.id)+'" title="Ödemeyi geri al / sil" aria-label="Ödemeyi sil">✕</button></div>').join('');
+  const odGun=(G.odemeGunuYakin||[]).map(c=>'<div class="glrow"><span><b>'+e14(c.ad)+'</b><small>Her ayın '+c.odemeGunu+'. günü · kalan borç '+tl14(c.kalanBorc)+'</small></span><button class="btn wa xs" data-action="waodeme17" data-id="'+e14(c.sid)+'" data-t="'+c.kalanBorc+'">📲 Ödeme hatırlat</button></div>').join('');
+  const cariRows=(G.cariler||[]).map(c=>'<tr><td><b>'+e14(c.ad)+'</b><br><small>'+(c.dersUcret?'Ders başı '+tl14(c.dersUcret):'Ders başı tanımsız')+(c.odemeGunu?' · Ayın '+c.odemeGunu+'. günü':'')+'</small></td>'
+    +'<td><small>Paket: '+tl14(c.paketBorc)+'<br>Ders başı ('+c.yapilanDersBasi+'): '+tl14(c.dersBorc)+'</small></td>'
+    +'<td><b style="color:var(--green)">'+tl14(c.odenen)+'</b></td>'
+    +'<td>'+(c.kalanBorc>0?'<b style="color:var(--red)">'+tl14(c.kalanBorc)+'</b>':c.avans>0?'<span class="badge blue">Avans +'+tl14(c.avans)+'</span>':'<span class="badge green">Borç yok</span>')+'</td>'
+    +'<td><button class="btn ghost xs" data-action="veligor17" data-id="'+e14(c.sid)+'" title="Veli kendi ekranında cari bakiyeyi görsün mü?">'+(c.veliOdemeGor?'👁 Veli görür':'🔒 Veli görmez')+'</button></td>'
+    +'<td style="white-space:nowrap"><button class="btn ghost xs" data-action="finayar17" data-id="'+e14(c.sid)+'" title="Ücret & ödeme günü">⚙</button> <button class="btn ghost xs" data-action="odemeacsid17" data-id="'+e14(c.sid)+'" title="Ödeme ekle">+₺</button> <button class="btn wa xs" data-action="waodeme17" data-id="'+e14(c.sid)+'" data-t="'+(c.kalanBorc||0)+'" title="WhatsApp ödeme mesajı">📲</button></td></tr>').join('');
+  return head+'<div class="kpis glkpis"><div class="kpi"><small>'+e14(ayAd.toLocaleUpperCase('tr'))+' · DERS</small><b>'+o.ders+'</b></div><div class="kpi ok"><small>ALINAN (TAHSİLAT)</small><b>'+tl14(o.tahsil)+'</b></div><div class="kpi warn"><small>ALINMAYAN (KALAN BORÇ)</small><b>'+tl14(o.alinmayan!=null?o.alinmayan:(o.bekleyen+o.geciken))+'</b></div><div class="kpi"><small>DERS BAŞI GELİR</small><b>'+tl14(o.dersBasiGelir||0)+'</b></div><div class="kpi"><small>AVANS BAKİYESİ</small><b>'+tl14(o.avans||0)+'</b></div></div>'
+    +(odGun?'<div class="card" style="margin-bottom:14px"><div class="h2">📅 Ödeme Günü Gelen / Yaklaşan Veliler <span class="badge orange">'+G.odemeGunuYakin.length+'</span></div>'+odGun+'</div>':'')
+    +(cariRows?'<div class="card" style="margin-bottom:14px"><div class="h2">📒 Veli Cari Hesapları <small style="color:var(--mute);font-weight:700">ders başı + paket ayrımı · kısmi ödeme / avans · veli gizlilik kilidi</small></div><div class="pscroll"><table class="gltable"><thead><tr><th>Öğrenci</th><th>Borç (Paket / Ders)</th><th>Alınan</th><th>Kalan / Avans</th><th>Veli Görünürlüğü</th><th>İşlem</th></tr></thead><tbody>'+cariRows+'</tbody></table></div></div>':'')
+    +'<div class="dgrid"><div><div class="card"><div class="h2">⚠️ Geciken paketler '+(G.gecikenler.length?'<span class="badge red">'+G.gecikenler.length+'</span>':'')+'</div>'+(gec||'<div class="empty">Geciken paket yok 👏</div>')+'</div>'
+    +'<div class="card"><div class="h2">⏳ Bekleyen paketler</div>'+(bek||'<div class="empty">Bekleyen paket yok.</div>')+'</div>'
     +'<div class="card"><div class="h2">💰 '+e14(ayAd)+' tahsilatları</div>'+(od||'<div class="empty">Bu ay ödeme kaydı yok. “+ Ödeme ekle” ile girebilirsin.</div>')+'</div></div>'
     +'<div><div class="card"><div class="h2">📊 Son 6 ay</div>'+son6+'</div><div class="card"><div class="h2">📦 Ders paketleri</div>'+(pk?'<div class="pscroll"><table class="gltable"><thead><tr><th>Öğrenci</th><th>Durum</th><th>Ücret</th><th>Ödeme</th><th></th></tr></thead><tbody>'+pk+'</tbody></table></div>':'<div class="empty">Henüz paket yok. Öğrenci kartında “📦 Ders paketi” ile ekleyebilirsin.</div>')+'</div></div></div>';
 }
-function odemeModal(){
-  const G=S.gelir||{},pool=STUDENTS.filter(x=>x.aktif);
-  const opts=pool.map(x=>'<option value="'+e14(x.id)+'">'+e14(x.ad)+'</option>').join('');
-  modal('<h3>💰 Ödeme ekle</h3><p class="sub">Tahsil ettiğin tutarı kaydet. Paketin tamamı ödenince paket kendiliğinden “Ödendi” olur.</p>'
-    +'<label class="f">Öğrenci</label><select class="inp" id="od-s">'+opts+'</select><label class="f">Paket</label><select class="inp" id="od-p"></select>'
+function odemeModal(preSid){
+  const pool=STUDENTS.filter(x=>x.aktif);
+  const opts=pool.map(x=>'<option value="'+e14(x.id)+'"'+(preSid===x.id?' selected':'')+'>'+e14(x.ad)+'</option>').join('');
+  modal('<h3>💰 Ödeme ekle</h3><p class="sub">Kısmi ödeme, avans veya tam tahsilat kaydedin. İstediğiniz zaman geri alabilirsiniz.</p>'
+    +'<label class="f">Öğrenci</label><select class="inp" id="od-s">'+opts+'</select><label class="f">Paket (isteğe bağlı)</label><select class="inp" id="od-p"></select>'
     +'<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Tutar (₺)</label><input class="inp" type="text" inputmode="decimal" autocomplete="off" id="od-t" placeholder="Örn. 1.500"></div><div><label class="f">Tarih</label><input class="inp" type="date" id="od-d" max="'+D.today.iso+'" value="'+D.today.iso+'"></div></div>'
-    +'<label class="f">Açıklama</label><input class="inp" id="od-a" maxlength="200" placeholder="Örn. Havale / nakit">'
+    +'<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Ödeme yöntemi</label><select class="inp" id="od-y"><option value="havale">🏦 Havale / EFT</option><option value="nakit">💵 Nakit</option><option value="kart">💳 Kredi / Banka Kartı</option><option value="diger">Diğer</option></select></div><div><label class="f">Kayıt türü</label><select class="inp" id="od-tip"><option value="tahsilat">Tahsilat / Kısmi ödeme</option><option value="avans">Avans (peşin bakiye)</option></select></div></div>'
+    +'<label class="f">Açıklama</label><input class="inp" id="od-a" maxlength="200" placeholder="Örn. Aralık dersleri kısmi ödeme">'
     +'<div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="odemekaydet">Kaydet</button></div>');
   odemePaketDoldur();
 }
@@ -5059,7 +5356,7 @@ function yoklamaKartHTML(s){
 function v14VeliExtra(s){
   if(!newApi14()) return '';
   const p=D.paket;
-  return (p?'<div class="card pkcard"><div class="h2">📦 Ders paketi</div>'+paketRozet(s)+'</div>':'')+veliGorusmeKart(s)+yoklamaKartHTML(s);
+  return (p?'<div class="card pkcard"><div class="h2">📦 Ders paketi</div>'+paketRozet(s)+'</div>':'')+(typeof v17VeliCariCard==='function'?v17VeliCariCard():'')+veliGorusmeKart(s)+yoklamaKartHTML(s);
 }
 function v14OgrExtra(s){
   if(!newApi14()||S.role!=='ogr'||!D.paket) return '';
@@ -5164,7 +5461,7 @@ function v14Action(a,el,s,id,e){
    case 'degredok': degYanitla(el,id,false,{not:$('#do-n').value}); return true;
    // gelir
    case 'odemeac': odemeModal(); return true;
-   case 'odemekaydet': { const o={sid:$('#od-s').value,paketId:$('#od-p').value,tutar:$('#od-t').value,tarih:$('#od-d').value,aciklama:$('#od-a').value};
+   case 'odemekaydet': { const o={sid:$('#od-s').value,paketId:$('#od-p').value,tutar:$('#od-t').value,tarih:$('#od-d').value,yontem:$('#od-y')?$('#od-y').value:'havale',tip:$('#od-tip')?$('#od-tip').value:'tahsilat',aciklama:$('#od-a').value};
      if(!(tlSayi14(o.tutar)>0)){toast('Tutarı yaz (örn. 1.500 ya da 1500,50)');return true}
      btnBusy(el,true); call('odemeEkle',o).then(()=>{S.gelir=null;closeModal();render();toast('✅ Ödeme kaydedildi')}).catch(()=>btnBusy(el,false)); return true; }
    case 'odemesil': if(!armDelete(el)) return true; call('odemeSil',id).then(()=>{S.gelir=null;render();toast('Ödeme silindi')}).catch(()=>{}); return true;
@@ -5228,12 +5525,17 @@ function temaUygula15(){
   const h=document.documentElement;
   if(ls15.get('kh_tema')==='dark') h.setAttribute('data-theme','dark'); else h.removeAttribute('data-theme');
   if(ls15.get('kh_yazi')==='large') h.setAttribute('data-font','large'); else h.removeAttribute('data-font');
+  const vm=ls15.get('kh_vmode')||'auto';
+  if(vm==='phone'||vm==='tablet'||vm==='pc') h.setAttribute('data-vmode',vm); else h.removeAttribute('data-vmode');
+  if(ls15.get('kh_odak')==='1') h.setAttribute('data-odak','1'); else h.removeAttribute('data-odak');
 }
 temaUygula15();
 function v15TopToggles(){
-  const dk=ls15.get('kh_tema')==='dark',lg=ls15.get('kh_yazi')==='large';
+  const dk=ls15.get('kh_tema')==='dark',lg=ls15.get('kh_yazi')==='large',vm=ls15.get('kh_vmode')||'auto',odak=ls15.get('kh_odak')==='1';
+  const vmBtns=[['auto','Oto','Otomatik görünüm'],['phone','📱','Telefon görünümü'],['tablet','📲','Tablet görünümü'],['pc','💻','PC görünümü']].map(x=>'<button class="'+(vm===x[0]?'on':'')+'" data-action="vmode17" data-v="'+x[0]+'" title="'+x[2]+'" aria-label="'+x[2]+'">'+x[1]+'</button>').join('');
+  const odakBtn=(typeof S!=='undefined'&&S.role==='ogr')?'<button class="icb t15'+(odak?' on':'')+'" data-action="odak17" aria-pressed="'+odak+'" title="Sade / Odak Modu" aria-label="Sade Odak Modu">🎯</button>':'';
   return '<span class="a11y15"><button class="icb t15'+(dk?' on':'')+'" data-action="tema15" aria-pressed="'+dk+'" title="Karanlık Mod" aria-label="Karanlık Mod">'+(dk?'☀️':'🌙')+'</button>'
-    +'<button class="icb t15'+(lg?' on':'')+'" data-action="yazi15" aria-pressed="'+lg+'" title="Büyük Yazı" aria-label="Büyük Yazı">A<sup>+</sup></button></span>';
+    +'<button class="icb t15'+(lg?' on':'')+'" data-action="yazi15" aria-pressed="'+lg+'" title="Büyük Yazı" aria-label="Büyük Yazı">A<sup>+</sup></button>'+odakBtn+'</span><span class="vmode17" role="group" aria-label="Cihaz görünümü">'+vmBtns+'</span>';
 }
 
 /* ---------- 19. güvenli bağlantı (sunucuyla aynı kural) ---------- */
@@ -5931,6 +6233,431 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='ku-q'){ S.ku16=Object.assign({},S.ku16||{},{q:t.value}); kurumTabloYenile16(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.id==='ig-q'){ e.preventDefault(); S.ig16={q:e.target.value,islem:(S.ig16||{}).islem||'',sayfa:1}; K16.islem=null; render(); } });
 
+/* =========================== v17 · Paket B (UI & UX) =========================== */
+function v17IsMobPlan(){
+  const vm=ls15.get('kh_vmode')||'auto';
+  if(vm==='phone') return true;
+  if(vm==='tablet'||vm==='pc') return false;
+  return window.innerWidth<900;
+}
+/* --- 8. Koç modül kapatma + Öğrenci Sade/Odak Modu --- */
+const V17_MODS_KOC=[['bildirim','Hatırlatma & Rapor'],['sira','Sırayla WhatsApp'],['mesajlar','Mesajlar'],['randevu','Randevular'],['gelir','Gelir Özeti'],['evde','Evde Kütüphane'],['katalog','Kitap Kataloğu'],['onkayit','Ön Kayıt & Vitrin'],['islem','İşlem Geçmişi']];
+const V17_MODS_STU=[['verimlilik','Verimlilik & Seviye'],['deneme','Denemeler'],['netanaliz','Net Analizi'],['gelisim','Net Durumu'],['soru','Soru Takibi'],['yanlis','Yanlış Defteri'],['konu','Konu Takibi'],['kaynak','Kaynak Takibi'],['analiz','Deneme Analizi'],['kitap','Kitap Okuma'],['hedef','Hedef & Rozetler'],['evde','Evde Kütüphane'],['katalog','Kitap Kataloğu'],['akilli','Akıllı Plan & Mesaj'],['ipucu','İpucu Asistanı']];
+function v17ModOff(){ try{const a=JSON.parse(ls15.get('kh_mod_off')||'[]');return Array.isArray(a)?a:[]}catch(e){return []} }
+function v17FilterNav(nav,s,coach,parent){
+  if(S.role==='ogr'&&ls15.get('kh_odak')==='1'){
+    const keep=['hafta','hedef','mesaj'];
+    for(let i=nav.length-1;i>=0;i--) if(!keep.includes(nav[i][0])) nav.splice(i,1);
+    if(!keep.includes(S.view)) S.view='hafta';
+    return;
+  }
+  if(coach){
+    const off=v17ModOff();
+    if(off.length){
+      for(let i=nav.length-1;i>=0;i--){
+        const k=nav[i][0];
+        if(off.includes(k)&&k!=='panel'&&k!=='hafta'&&k!=='koclar'&&k!=='kurum') nav.splice(i,1);
+      }
+      if(off.includes(S.view)&&S.view!=='panel'&&S.view!=='hafta') S.view=s?'hafta':'panel';
+    }
+  }
+}
+function v17ModModal(){
+  const off=v17ModOff();
+  const mk=list=>'<div class="mod17grid">'+list.map(m=>'<label class="mod17item"><span>'+esc(m[1])+'</span><input type="checkbox" class="mod17c" value="'+m[0]+'" '+(off.includes(m[0])?'':'checked')+'></label>').join('')+'</div>';
+  modal('<h3>⚙️ Modül Görünürlüğü</h3><p class="sub">Kullanmadığın modülleri kapatarak menüyü sadeleştirebilirsin. Veriler silinmez, istediğin zaman geri açabilirsin.</p>'
+    +'<div class="h2" style="margin-top:10px">Koç Paneli Modülleri</div>'+mk(V17_MODS_KOC)
+    +'<div class="h2" style="margin-top:14px">Öğrenci Detay Sekmeleri</div>'+mk(V17_MODS_STU)
+    +'<div class="btns" style="margin-top:14px"><button class="btn ghost" data-action="modreset17">Tümünü aç</button><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="modsave17">Kaydet</button></div>');
+}
+function v17OdakBanner(){
+  if(S.role!=='ogr') return '';
+  const on=ls15.get('kh_odak')==='1';
+  if(on) return '<div class="odak17bar"><div><b>🎯 Sade / Odak Modu aktif</b><small>Dikkat dağıtıcı sekmeler ve ekstra kartlar gizlendi. Sadece planına ve zamanlayıcıya odaklan.</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-action="nav" data-v="hedef">⏱ Pomodoro</button><button class="btn sm" data-action="odak17">Normal görünüme dön</button></div></div>';
+  return '<div class="odak17pill"><button class="btn ghost sm" data-action="odak17">🎯 Sade / Odak Modu</button></div>';
+}
+/* --- 7. Haftalık plan kopyala-yapıştır panosu --- */
+function v17ClipGet(){ try{const r=sessionStorage.getItem('kh_clip17');return r?JSON.parse(r):null}catch(e){return null} }
+function v17ClipSet(v){ try{if(v)sessionStorage.setItem('kh_clip17',JSON.stringify(v));else sessionStorage.removeItem('kh_clip17')}catch(e){} }
+function v17PickTask(t){ return {saat:t.time||'16:00',ders:t.ders||'',bolum:t.bolum||'',konu:t.konu||'',soru:+t.soru||0,sure:+t.sure||0,kaynak:t.kaynak||'',kaynakSayfa:t.kaynakSayfa||'',text:t.text||''}; }
+function v17ClipBar(s){
+  if(!canAddTask()) return '';
+  const c=v17ClipGet(); if(!c||!c.items||!c.items.length) return '';
+  if(c.type==='week'){
+    return '<div class="clip17"><div class="clt">📋 Panoda: <b>'+esc(c.label)+'</b> ('+c.items.length+' görev)</div><button class="btn sm" data-action="ps17week">📥 Bu haftaya yapıştır</button><button class="btn ghost sm" data-action="cl17clear">✕ Temizle</button></div>';
+  }
+  const dayBtns=DAYS.map((n,i)=>'<button type="button" data-action="ps17day" data-d="'+i+'" title="'+DAYFULL[i]+' gününe yapıştır">'+n+'</button>').join('');
+  return '<div class="clip17"><div class="clt">📋 Panoda: <b>'+esc(c.label)+'</b> → Yapıştır:</div><div class="cldays">'+dayBtns+'</div><button class="btn ghost sm" data-action="cl17clear">✕</button></div>';
+}
+async function v17PasteItems(s,items,targetDay){
+  const W=wkOf(s); if(!W||!items.length) return;
+  toast('📥 Yapıştırılıyor ('+items.length+' görev)…');
+  let ok=0;
+  for(const it of items){
+    const g=targetDay!=null?targetDay:(+it.gun||0);
+    const payload={hafta:S.week,gun:g,saat:it.saat||'16:00',ders:it.ders||'',bolum:it.bolum||'',konu:it.konu||'',soru:+it.soru||0,sure:+it.sure||0,kaynak:it.kaynak||'',kaynakSayfa:it.kaynakSayfa||'',text:it.text||''};
+    try{
+      const r=await call('saveTask',s.id,payload);
+      (W.tasks[g]=W.tasks[g]||[]).push(r); ok++;
+    }catch(err){}
+  }
+  if(S.week===D.today.monday) s.tasks=W.tasks;
+  render();
+  toast(ok?'✅ '+ok+' görev yapıştırıldı':'⚠ Görevler yapıştırılamadı');
+}
+function v17Action(a,el,s,id,e){
+  switch(a){
+   case 'vmode17': { const v=el.dataset.v||'auto'; ls15.set('kh_vmode',v); temaUygula15(); render(); toast({auto:'Otomatik görünüm',phone:'📱 Telefon görünümü',tablet:'📲 Tablet görünümü',pc:'💻 PC görünümü'}[v]||v); return true; }
+   case 'pwvis17': { const i=$('#lg-p'); if(i){i.type=i.type==='password'?'text':'password'; el.textContent=i.type==='password'?'👁':'🙈';} return true; }
+   case 'odak17': { const on=ls15.get('kh_odak')==='1'; ls15.set('kh_odak',on?'0':'1'); temaUygula15(); if(!on) S.view='hafta'; render(); toast(on?'Normal görünüme dönüldü':'🎯 Sade / Odak Modu açıldı'); return true; }
+   case 'moduller17': v17ModModal(); return true;
+   case 'modsave17': { const off=[]; document.querySelectorAll('.mod17c').forEach(c=>{if(!c.checked) off.push(c.value)}); ls15.set('kh_mod_off',JSON.stringify(off)); closeModal(); render(); toast('✅ Modül ayarları kaydedildi'); return true; }
+   case 'modreset17': ls15.set('kh_mod_off','[]'); closeModal(); render(); toast('✅ Tüm modüller açıldı'); return true;
+   case 'cp17task': {
+     if(e){e.stopPropagation();e.preventDefault()}
+     const st=s||stu(),W=st&&wkOf(st),d=+el.dataset.d,t=W&&(W.tasks[d]||[]).find(x=>x.id===id);
+     if(!t) return true;
+     v17ClipSet({type:'task',label:taskTextPlain(t).slice(0,48)||'Görev',items:[v17PickTask(t)]});
+     render(); toast('📋 Görev panoya kopyalandı — yapıştırmak için gün seç'); return true;
+   }
+   case 'cp17day': {
+     if(e){e.stopPropagation();e.preventDefault()}
+     const st=s||stu(),W=st&&wkOf(st),d=+el.dataset.d,list=W?(W.tasks[d]||[]):[];
+     if(!list.length){toast('Bu günde kopyalanacak görev yok');return true}
+     v17ClipSet({type:'day',label:DAYFULL[d]+' ('+list.length+' görev)',items:list.map(v17PickTask)});
+     render(); toast('📋 '+DAYFULL[d]+' panoya kopyalandı ('+list.length+' görev)'); return true;
+   }
+   case 'cp17week': {
+     const st=s||stu(),W=st&&wkOf(st); if(!W) return true;
+     const items=[];
+     for(let i=0;i<7;i++) (W.tasks[i]||[]).forEach(t=>items.push(Object.assign(v17PickTask(t),{gun:i})));
+     if(!items.length){toast('Bu haftada kopyalanacak görev yok');return true}
+     v17ClipSet({type:'week',label:weekRange(S.week)+' haftası',items});
+     render(); toast('📋 Tüm hafta panoya kopyalandı ('+items.length+' görev)'); return true;
+   }
+   case 'ps17day': {
+     if(e){e.stopPropagation();e.preventDefault()}
+     const st=s||stu(),c=v17ClipGet(); if(!st||!c||!c.items.length) return true;
+     v17PasteItems(st,c.items,+el.dataset.d); return true;
+   }
+   case 'ps17week': {
+     const st=s||stu(),c=v17ClipGet(); if(!st||!c||!c.items.length) return true;
+     v17PasteItems(st,c.items,null); return true;
+   }
+   case 'cl17clear': v17ClipSet(null); render(); toast('Pano temizlendi'); return true;
+   /* --- Paket C: Ödeme gizliliği, IBAN & WhatsApp şablonları, Cari hesap --- */
+   case 'iban17': v17IbanModal(); return true;
+   case 'ibansave17': {
+     const sabs=[];
+     for(let i=0;i<3;i++){
+       const ad=($('#ib-sa-'+i)&&$('#ib-sa-'+i).value.trim())||'',metin=($('#ib-sm-'+i)&&$('#ib-sm-'+i).value.trim())||'';
+       if(metin) sabs.push({ad:ad||('Şablon '+(i+1)),metin});
+     }
+     const p={iban:$('#ib-iban').value.trim(),hesapSahibi:$('#ib-ad').value.trim(),banka:$('#ib-banka').value.trim(),varsayilanYer:$('#ib-yer').value.trim(),sablonlar:sabs};
+     btnBusy(el,true);
+     call('kocOdemeAyarKaydet',p).then(r=>{D.odemeAyar=r;if(S.gelir)S.gelir.odemeAyar=r;closeModal();render();toast('✅ IBAN ve ödeme şablonları kaydedildi')}).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'finayar17': v17FinAyarModal(id); return true;
+   case 'finsave17': {
+     const uc=String($('#fa-uc').value||'').trim(),gun=String($('#fa-gun').value||'').trim(),gor=!!($('#fa-gor')&&$('#fa-gor').checked);
+     btnBusy(el,true);
+     call('setOgrenciFinans',id,{dersUcret:uc===''?0:uc,odemeGunu:gun===''?0:+gun,veliOdemeGor:gor}).then(r=>{
+       D.ogrFinans=D.ogrFinans||{}; D.ogrFinans[id]=r; S.gelir=null; closeModal(); render(); toast('✅ Öğrenci finans ayarları kaydedildi');
+     }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'veligor17': {
+     const cur=!!((D.ogrFinans&&D.ogrFinans[id]&&D.ogrFinans[id].veliOdemeGor)||((S.gelir&&S.gelir.cariler||[]).find(x=>x.sid===id)||{}).veliOdemeGor);
+     const next=!cur;
+     btnBusy(el,true);
+     call('setOgrenciFinans',id,{veliOdemeGor:next}).then(r=>{
+       D.ogrFinans=D.ogrFinans||{}; D.ogrFinans[id]=r;
+       if(S.gelir&&S.gelir.cariler){const c=S.gelir.cariler.find(x=>x.sid===id);if(c)c.veliOdemeGor=r.veliOdemeGor;}
+       render(); toast(r.veliOdemeGor?'👁 Veli artık kendi cari bakiyesini görebilir':'🔒 Ödeme bilgileri veliden gizlendi');
+     }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'odemeacsid17': odemeModal(id); return true;
+   case 'waodeme17': v17WaOdemeModal(id,+(el.dataset.t||0)); return true;
+   case 'wasab17': {
+     const idx=+(el.dataset.i||0),sid2=el.dataset.sid||'',tut=+(el.dataset.t||0);
+     document.querySelectorAll('#wa17-sabs button').forEach(b=>b.classList.toggle('on',+(b.dataset.i||0)===idx));
+     const ta=$('#wa17-tx'); if(ta) ta.value=v17WaFill(sid2,tut,idx);
+     return true;
+   }
+   case 'wacp17': {
+     const ta=$('#wa17-tx'); if(!ta) return true;
+     (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>toast('📋 Mesaj kopyalandı')).catch(()=>{ta.select();try{document.execCommand('copy');toast('📋 Mesaj kopyalandı')}catch(err){}});
+     return true;
+   }
+   case 'wasend17': {
+     const ta=$('#wa17-tx'),tel=String(el.dataset.tel||'').replace(/\D+/g,'');
+     if(!ta||!ta.value.trim()){toast('Mesaj boş olamaz');return true}
+     const num=tel?(tel.startsWith('90')?tel:(tel.startsWith('0')?'9'+tel:(tel.length===10?'90'+tel:tel))):'';
+     const url='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(ta.value);
+     window.open(url,'_blank','noopener');
+     return true;
+   }
+   case 'rvutip17': {
+     const v=el.dataset.t||'paket';
+     if($('#rv-utv')) $('#rv-utv').value=v;
+     document.querySelectorAll('#rv-utip button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));
+     if($('#rv-ucw')) $('#rv-ucw').style.opacity=v==='ders_basi'?'1':'.5';
+     return true;
+   }
+   case 'ibancp17': {
+     const ib=(D&&D.veliCari&&D.veliCari.iban)||''; if(!ib) return true;
+     (navigator.clipboard?navigator.clipboard.writeText(ib):Promise.reject()).then(()=>toast('📋 IBAN kopyalandı')).catch(()=>toast('IBAN: '+ib));
+     return true;
+   }
+   /* --- Paket D: YouTube videoları, 7/11/Maarif müfredat, Seviye yolu, 3sn Yorgunluk & Verimlilik --- */
+   case 'ytadd17': v17YtAddModal(el.dataset.d||S.konuDers||'',el.dataset.k||''); return true;
+   case 'ytsave17': {
+     const p={ders:$('#yt-d').value.trim(),konu:$('#yt-k').value.trim(),baslik:$('#yt-b').value.trim(),url:$('#yt-u').value.trim(),not:$('#yt-n').value.trim()};
+     if(!p.ders||!p.url){toast('Ders ve YouTube linki gerekli');return true}
+     btnBusy(el,true);
+     call('saveKonuVideo',p).then(v=>{D.konuVideolari=D.konuVideolari||[];D.konuVideolari.push(v);closeModal();render();toast('▶ YouTube konu videosu eklendi')}).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'ytplay17': v17YtPlayModal(id); return true;
+   case 'ytdel17': {
+     if(!confirm('Bu konu videosu silinsin mi?')) return true;
+     btnBusy(el,true);
+     call('deleteKonuVideo',id).then(()=>{D.konuVideolari=(D.konuVideolari||[]).filter(x=>x.id!==id);closeModal();render();toast('Video silindi')}).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'muf17': v17MufModal(id||(stu()&&stu().id)); return true;
+   case 'mufsave17': {
+     const tip=$('#mf-tip').value,temizle=!!($('#mf-clr')&&$('#mf-clr').checked),st=STUDENTS.find(x=>x.id===id)||stu();
+     if(!tip||!st) return true;
+     btnBusy(el,true);
+     call('mufredatYukle',st.id,tip,temizle).then(r=>{st.konu=r.konu;st.full=true;S.konuDers=Object.keys(r.konu)[0]||null;if(D.ogrFinans&&D.ogrFinans[st.id])D.ogrFinans[st.id].mufredatTipi=r.mufredatTipi;closeModal();render();toast('✅ Müfredat yüklendi (+'+r.eklenen+' konu)')}).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'sevyol17': {
+     const next=D.seviyeYoluAcik===false;
+     btnBusy(el,true);
+     call('setSeviyeYolu',next).then(r=>{D.seviyeYoluAcik=r.seviyeYoluAcik;render();toast(r.seviyeYoluAcik?'🏆 Aşamalı seviye yolu açıldı':'Seviye yolu kapatıldı')}).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'ygpick17': {
+     const f=el.dataset.f,v=el.dataset.v;
+     S.ygDraft=Object.assign({yorgunluk:2,odak:4,uyku:7.5},S.ygDraft||{},{[f]:+v});
+     render(); return true;
+   }
+   case 'ygedit17': { S.ygEdit=true; const b=D&&D.bugunYorgunluk; S.ygDraft=b?{yorgunluk:b.yorgunluk,odak:b.odak,uyku:b.uyku}:{yorgunluk:2,odak:4,uyku:7.5}; render(); return true; }
+   case 'ygsave17': {
+     const st=stu(); if(!st) return true;
+     const dr=Object.assign({yorgunluk:2,odak:4,uyku:7.5},S.ygDraft||{});
+     btnBusy(el,true);
+     call('yorgunlukKaydet',st.id,dr).then(r=>{
+       D.bugunYorgunluk=r; S.ygEdit=false;
+       if(S.ver17) delete S.ver17[st.id];
+       render(); toast('✅ Günlük 3 sn kontrol kaydedildi');
+     }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'vergitkonu17': {
+     S.konuDers=el.dataset.d||null; S.view='konu'; render(); window.scrollTo(0,0); return true;
+   }
+  }
+  return false;
+}
+
+/* =========================== v17 · Paket D UI Yardımcıları =========================== */
+function v17YtList(ders,konu){
+  const l=(D&&D.konuVideolari)||[];
+  return l.filter(v=>v.ders===ders&&(konu?v.konu===konu:!v.konu));
+}
+function v17YtAddModal(ders,konu){
+  const st=stu(),dl=st&&st.konu?Object.keys(st.konu):['Türkçe','Matematik','Geometri','Fizik','Kimya','Biyoloji','Fen Bilimleri','Tarih','Coğrafya','İnkılap Tarihi','Sosyal Bilgiler','Din Kültürü','İngilizce','Felsefe'];
+  if(ders&&!dl.includes(ders)) dl.unshift(ders);
+  modal('<h3>▶ YouTube Konu Anlatım Videosu Ekle</h3><p class="sub">Seçtiğiniz YouTube videosu ilgili ders veya konunun yanında tüm öğrencilerinize görünür.</p>'
+    +'<label class="f">Ders</label><select class="inp" id="yt-d">'+dl.map(x=>'<option value="'+esc(x)+'"'+(x===ders?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
+    +'<label class="f">Konu (boş bırakırsanız tüm derse eklenir)</label><input class="inp" id="yt-k" maxlength="140" value="'+esc(konu||'')+'" placeholder="Örn. Üslü İfadeler">'
+    +'<label class="f">Video Başlığı</label><input class="inp" id="yt-b" maxlength="120" value="'+esc(konu?konu+' Konu Anlatımı':'')+'" placeholder="Örn. Üslü İfadeler Tek Video Özet">'
+    +'<label class="f">YouTube Bağlantısı</label><input class="inp" id="yt-u" maxlength="400" placeholder="YouTube video veya oynatma listesi linkini yapıştırın" autocomplete="off">'
+    +'<label class="f">Koç Notu (isteğe bağlı)</label><input class="inp" id="yt-n" maxlength="200" placeholder="Örn. İlk 15 dakikayı not alarak izle">'
+    +'<div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="ytsave17">Kaydet</button></div>');
+}
+function v17YtPlayModal(id){
+  const v=((D&&D.konuVideolari)||[]).find(x=>x.id===id); if(!v) return;
+  const box='<a class="yt17-box" href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer"><span class="yic">▶</span><div><b style="font-size:16px">'+esc(v.baslik)+'</b><div style="font-size:13px;opacity:.9;margin-top:2px">YouTube’da konu anlatımını açmak için tıklayın</div></div></a>';
+  modal('<h3>▶ '+esc(v.baslik)+'</h3><p class="sub">'+esc(v.ders)+(v.konu?' · '+esc(v.konu):' · Ders geneli')+'</p>'
+    +box+(v.not?'<div class="note">📝 '+esc(v.not)+'</div>':'')
+    +'<div class="btns">'+(S.role==='koc'?'<button class="btn red" data-action="ytdel17" data-id="'+esc(v.id)+'" style="flex:0 0 auto">Sil</button>':'')+'<button class="btn ghost" data-action="ovclose">Kapat</button><a class="btn" href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">▶ YouTube’da İzle</a></div>');
+}
+function v17MufModal(sid){
+  const st=STUDENTS.find(x=>x.id===sid)||stu(); if(!st) return;
+  modal('<h3>📚 Müfredat Yükle — '+esc(st.ad)+'</h3><p class="sub">7. sınıf, 11. sınıf veya resmi MEB Türkiye Yüzyılı Maarif Modeli konu listesini tek tıkla öğrenciye ekleyin.</p>'
+    +'<label class="f">Müfredat Paketi</label><select class="inp" id="mf-tip">'
+    +'<option value="7_SINIF">7. Sınıf MEB Müfredatı (Türkçe, Mat, Fen, Sosyal, Din, İng)</option>'
+    +'<option value="11_SINIF">11. Sınıf MEB Müfredatı (Mat, Fizik, Kimya, Biyo, Edb, Tarih, Coğ, Felsefe)</option>'
+    +'<option value="MAARIF_ORTAOKUL">MEB Türkiye Yüzyılı Maarif Modeli — Ortaokul (5–6. Sınıf)</option>'
+    +'<option value="MAARIF_LISE">MEB Türkiye Yüzyılı Maarif Modeli — Lise (9–10. Sınıf)</option></select>'
+    +'<label class="chk" style="margin-top:12px;display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="mf-clr"><span><b>İşaretlenmemiş eski konuları temizle</b><br><small style="color:var(--mute)">Üzerinde tik veya not bulunan konularınız hiçbir zaman silinmez.</small></span></label>'
+    +'<div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="mufsave17" data-id="'+esc(st.id)+'">Müfredatı Yükle</button></div>');
+}
+function v17XpCalc(s){
+  let xp=0,doneT=0,soru=0,konuDone=0,konuStg=0;
+  const W=wkOf(s); if(W&&W.tasks) W.tasks.flat().forEach(t=>{if(t.done)doneT++});
+  (s.soru||[]).forEach(x=>{soru+=+x.soru||0});
+  if(s.konu) Object.values(s.konu).flat().forEach(t=>{const n=tpc(t); konuStg+=n; if(n===4) konuDone++;});
+  xp=doneT*15+Math.floor(soru/5)+konuStg*25+konuDone*50+(D&&D.bugunYorgunluk?15:0);
+  const lvl=Math.floor(xp/250)+1,inLvl=xp%250,pct=Math.round(inLvl*100/250);
+  const unvan=lvl>=20?'Efsane':lvl>=12?'Usta':lvl>=7?'Odaklı':lvl>=4?'Düzenli':lvl>=2?'Çırak':'Başlangıç';
+  return {xp,lvl,inLvl,pct,unvan,doneT,soru,konuDone};
+}
+function v17SeviyeBar(s){
+  if(!s||!D||D.seviyeYoluAcik===false) return '';
+  const x=v17XpCalc(s);
+  return '<div class="duo17-bar" data-action="nav" data-v="verimlilik" title="Seviye yolu ve verimlilik ayrıntıları"><div class="dlv"><div class="dbadge">'+x.lvl+'</div><div><b style="font-size:15px">Seviye '+x.lvl+' · '+x.unvan+'</b><div style="font-size:12.5px;opacity:.88">⭐ '+x.xp.toLocaleString('tr-TR')+' XP · '+x.konuDone+' tam konu · '+x.doneT+' görev</div></div></div><div class="dprog"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>Sonraki seviye</span><span>'+x.inLvl+' / 250 XP</span></div><div class="dtrack"><i style="width:'+x.pct+'%"></i></div></div></div>';
+}
+function v17DuolingoPath(ders,list){
+  if(!D||D.seviyeYoluAcik===false||!list||!list.length) return '';
+  let activeFound=false;
+  const nodes=list.slice(0,12).map((t,i)=>{
+    const n=tpc(t),done=n===4;
+    let cls='lock',ic='🔒';
+    if(done){cls='done';ic='✓'}
+    else if(!activeFound){activeFound=true;cls='now';ic='⭐'}
+    return '<div class="duo17-node '+cls+'"><span class="dn-ic">'+ic+'</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(i+1)+'. '+esc(t.name)+' <small style="display:block;opacity:.78;font-weight:700">'+(done?'Tamamlandı (+150 XP)':n+'/4 aşama')+'</small></span></div>';
+  }).join('');
+  return '<div style="margin:8px 0 12px"><div style="font-size:12.5px;font-weight:900;color:var(--mute);margin-bottom:4px">🗺 '+esc(ders)+' AŞAMALI SEVİYE YOLU</div><div class="duo17-path">'+nodes+'</div></div>';
+}
+function v17YorgunlukCard(s){
+  if(!s||S.role!=='ogr') return '';
+  const b=D&&D.bugunYorgunluk;
+  if(b&&!S.ygEdit){
+    const yLab=['','Çok dinç','İyi','Orta','Yorgun','Bitkin'][b.yorgunluk]||b.yorgunluk;
+    const oLab=['','Dağınık','Düşük','Orta','İyi','Tam odak'][b.odak]||b.odak;
+    return '<div class="yg17" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>⚡ Bugünkü 3 sn kontrol tamamlandı:</b> <span class="badge blue">Yorgunluk: '+yLab+' ('+b.yorgunluk+'/5)</span> <span class="badge green">Odak: '+oLab+' ('+b.odak+'/5)</span> <span class="badge">Uyku: '+b.uyku+' sa</span></div><div style="display:flex;gap:6px"><button class="btn ghost sm" data-action="ygedit17">Düzenle</button><button class="btn ghost sm" data-action="nav" data-v="verimlilik">📊 Analiz</button></div></div>';
+  }
+  const dr=Object.assign({yorgunluk:2,odak:4,uyku:7.5},S.ygDraft||{});
+  const mk=(f,arr)=>arr.map(x=>'<button type="button" class="yg17-pill'+(+dr[f]===+x[0]?' on':'')+'" data-action="ygpick17" data-f="'+f+'" data-v="'+x[0]+'">'+x[1]+'</button>').join('');
+  return '<div class="yg17"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>⚡ Günlük 3 Saniyelik Yorgunluk & Odak Kontrolü</b><small style="color:var(--mute)">Verimlilik analizinle otomatik eşleştirilir</small></div>'
+    +'<div class="yg17-row"><span class="yg17-lbl">🔋 Yorgunluk</span><div class="yg17-pills">'+mk('yorgunluk',[[1,'1 Dinç'],[2,'2 İyi'],[3,'3 Orta'],[4,'4 Yorgun'],[5,'5 Bitkin']])+'</div></div>'
+    +'<div class="yg17-row"><span class="yg17-lbl">🎯 Odak</span><div class="yg17-pills">'+mk('odak',[[1,'1 Dağınık'],[2,'2 Düşük'],[3,'3 Orta'],[4,'4 İyi'],[5,'5 Tam']])+'</div></div>'
+    +'<div class="yg17-row"><span class="yg17-lbl">😴 Uyku</span><div class="yg17-pills">'+mk('uyku',[[5,'<6 sa'],[6.5,'6-7 sa'],[7.5,'7-8 sa'],[8.5,'8+ sa']])+'</div></div>'
+    +'<div class="btns" style="margin-top:10px;justify-content:flex-end"><button class="btn sm" data-action="ygsave17">✓ 3 sn Kontrolü Kaydet</button></div></div>';
+}
+function v17CurveSVG(egri){
+  if(!egri||egri.length<2) return '<div class="empty">Gelişim eğrisi için en az 2 deneme kaydı gerekir.</div>';
+  const W=520,H=160,P=28,vals=egri.map(x=>x.net),minV=Math.min(...vals)-2,maxV=Math.max(...vals)+2,span=Math.max(1,maxV-minV);
+  const pts=egri.map((x,i)=>{const cx=P+i*(W-2*P)/(egri.length-1),cy=H-P-(x.net-minV)*(H-2*P)/span;return {cx,cy,x};});
+  const d=pts.map((p,i)=>(i?'L':'M')+p.cx.toFixed(1)+','+p.cy.toFixed(1)).join(' ');
+  const baseY=pts[0].cy.toFixed(1);
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;max-height:190px;display:block">'
+    +'<line x1="'+P+'" y1="'+baseY+'" x2="'+(W-P)+'" y2="'+baseY+'" stroke="#94A3B8" stroke-dasharray="5 4" stroke-width="1.2"/>'
+    +'<path d="'+d+'" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+    +pts.map(p=>'<circle cx="'+p.cx.toFixed(1)+'" cy="'+p.cy.toFixed(1)+'" r="4.5" fill="'+(p.x.fark>=0?'#2E7D32':'#C62828')+'" stroke="#fff" stroke-width="1.5"/><text x="'+p.cx.toFixed(1)+'" y="'+(p.cy-9).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor">'+p.x.net+'</text><text x="'+p.cx.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" fill="#6B7A90">'+esc(p.x.tarih.slice(5))+'</text>').join('')
+    +'</svg>';
+}
+function v17VerimlilikHTML(s){
+  if(!s) return '<div class="loadingbox">Öğrenci bulunamadı.</div>';
+  S.ver17=S.ver17||{}; S.ver17L=S.ver17L||{};
+  if(!S.ver17[s.id]){
+    if(!S.ver17L[s.id]){ S.ver17L[s.id]=true; call('getVerimlilikAnaliz',s.id).then(r=>{S.ver17[s.id]=r;S.ver17L[s.id]=false;if(r.bugun&&S.role==='ogr')D.bugunYorgunluk=r.bugun;render()}).catch(()=>{S.ver17L[s.id]=false}); }
+    return '<div class="card loadingbox">Verimlilik ve yorgunluk analizi hesaplanıyor…</div>';
+  }
+  const V=S.ver17[s.id],dr=V.derece||{kod:'kritik',ad:'Veri bekleniyor',renk:'orange'},coach=S.role==='koc';
+  const gel=V.gelisim||{};
+  const capText=(V.capraz&&V.capraz.ortSoruOdak!=null&&V.capraz.ortSoruYorg!=null)?'Yüksek odaklı günlerde ortalama <b>'+V.capraz.ortSoruOdak+' soru</b>, yorgun günlerde ortalama <b>'+V.capraz.ortSoruYorg+' soru</b> çözülmüş.':'Çapraz analiz için birkaç günlük 3 sn yorgunluk/odak kontrolü ve soru kaydı birikmesi yeterlidir.';
+  const cozHtml=(V.cozmesiGerekenler||[]).length?'<div class="ver17-list">'+V.cozmesiGerekenler.map((c,i)=>'<div class="ver17-item"><div><b>'+(i+1)+'. '+esc(c.ders)+' — '+esc(c.konu)+'</b><div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap">'+c.sebepler.map(x=>'<span class="badge orange">'+esc(x)+'</span>').join('')+'</div></div>'+(S.role!=='veli'?'<button class="btn ghost sm" data-action="vergitkonu17" data-d="'+esc(c.ders)+'">Konuya git →</button>':'')+'</div>').join('')+'</div>':'<div class="empty">Öncelikli eksik konu görünmüyor 👏</div>';
+  return (S.role==='ogr'?v17YorgunlukCard(s):'')
+    +'<div class="ver17-tier '+esc(dr.renk)+'"><div><div style="font-size:12px;font-weight:900;letter-spacing:.04em;opacity:.85">VERİMLİLİK VE SEVİYE DERECELENDİRMESİ</div><div style="font-size:22px;font-weight:900;margin-top:2px">'+esc(dr.ad)+'</div><div style="font-size:13px;margin-top:4px;opacity:.9">%50 altı: Kritik · %50–69: Geliştirilmeli · %70–79: İyi · %80+: Çok İyi</div></div><div class="ver17-score">%'+V.verimSkor+'</div></div>'
+    +'<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:14px">'
+    +'<div class="kpi"><small>GÖREV TAMAMLAMA</small><b>'+(V.gorevPct!=null?'%'+V.gorevPct:'—')+'</b></div>'
+    +'<div class="kpi"><small>SORU İSABETİ (30G)</small><b>'+(V.isabet!=null?'%'+V.isabet:'—')+'</b><small>'+V.soru30+' soru</small></div>'
+    +'<div class="kpi"><small>KONU İLERLEMESİ</small><b>'+(V.konuPct!=null?'%'+V.konuPct:'—')+'</b></div>'
+    +'<div class="kpi"><small>ORT. YORGUNLUK / ODAK</small><b>'+(V.ortYorgunluk!=null?V.ortYorgunluk:'—')+' / '+(V.ortOdak!=null?V.ortOdak:'—')+'</b><small>Uyku: '+(V.ortUyku!=null?V.ortUyku+' sa':'—')+'</small></div></div>'
+    +'<div class="card" style="margin-bottom:14px"><div class="h2">🧠 Yorgunluk × Soru × Konu Çapraz Analizi</div><p style="margin:6px 0 0;line-height:1.5">'+capText+'</p></div>'
+    +'<div class="dgrid">'
+    +'<div class="card"><div class="h2">📈 Başlangıç Seviyesine Göre Gelişim Eğrisi'+(gel.fark!=null?' <span class="badge '+(gel.fark>=0?'green':'red')+'">'+(gel.fark>=0?'+':'')+gel.fark+' net ('+esc(gel.tur)+')</span>':'')+'</div>'
+    +(gel.baslangic!=null?'<p class="sub" style="margin:4px 0 8px">Başlangıç: <b>'+gel.baslangic+' net</b> → Güncel: <b>'+gel.guncel+' net</b></p>':'')
+    +v17CurveSVG(gel.egrisi)+'</div>'
+    +'<div class="card"><div class="h2">🎯 Çözmesi Gereken Konular <span class="badge orange">'+(V.cozmesiGerekenler||[]).length+'</span></div>'+cozHtml+'</div></div>'
+    +(D&&D.seviyeYoluAcik!==false?'<div class="card" style="margin-top:14px"><div class="h2">🏆 Duolingo Tarzı Aşamalı Seviye Yolu'+(coach?' <button class="btn ghost sm" data-action="sevyol17">Kapat</button>':'')+'</div>'+v17SeviyeBar(s)+(s.konu&&Object.keys(s.konu).length?v17DuolingoPath(S.konuDers||Object.keys(s.konu)[0],s.konu[S.konuDers||Object.keys(s.konu)[0]]):'')+'</div>':(coach?'<div class="card" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center"><span>🏆 Aşamalı Seviye Yolu şu an kapalı.</span><button class="btn sm" data-action="sevyol17">Seviye Yolunu Aç</button></div>':''));
+}
+
+/* --- Paket C: Veli Cari Kartı, IBAN/Şablon Modalı, Öğrenci Finans Ayarları, WhatsApp Ödeme Modalı --- */
+function v17VeliCariCard(){
+  if(!D||!D.veliCari||S.role!=='veli') return '';
+  const c=D.veliCari,tl=typeof tl14==='function'?tl14:(n=>Number(n||0).toLocaleString('tr-TR')+' ₺');
+  const odRows=(c.sonOdemeler||[]).map(x=>'<div class="glrow"><span><b>'+esc(x.tarih)+'</b><small>'+(V17_YONTEM[x.yontem]||'🏦 Havale/EFT')+(x.aciklama?' · '+esc(x.aciklama):'')+'</small></span><b class="gltut ok">+'+tl(x.tutar)+'</b></div>').join('');
+  const ibanBox=c.iban?'<div class="note" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>🏦 Ödeme Hesabı</b><br><span style="font-family:monospace;font-size:13px">'+esc(c.iban)+'</span>'+(c.hesapSahibi||c.banka?'<br><small>'+esc([c.hesapSahibi,c.banka].filter(Boolean).join(' · '))+'</small>':'')+'</div><button class="btn ghost sm" data-action="ibancp17">📋 IBAN Kopyala</button></div>':'';
+  return '<div class="card" style="margin-bottom:14px"><div class="h2">📒 Cari Hesap & Ödeme Durumu'+(c.odemeGunu?' <span class="badge blue">Ödeme günü: Ayın '+c.odemeGunu+'. günü</span>':'')+'</div>'
+    +'<div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">'
+    +'<div class="kpi"><small>TOPLAM TUTAR</small><b>'+tl(c.toplamBorc)+'</b></div>'
+    +'<div class="kpi ok"><small>ÖDENEN</small><b>'+tl(c.odenen)+'</b></div>'
+    +'<div class="kpi '+(c.kalanBorc>0?'warn':'ok')+'"><small>'+(c.avans>0?'AVANS BAKİYE':'KALAN BAKİYE')+'</small><b>'+(c.avans>0?'+'+tl(c.avans):tl(c.kalanBorc))+'</b></div></div>'
+    +ibanBox
+    +(odRows?'<div style="margin-top:10px"><div class="rvgh">Son Ödemeler</div>'+odRows+'</div>':'')
+    +'</div>';
+}
+function v17DefSablonlar(){
+  return [
+    {ad:'Kibar Hatırlatma',metin:'Merhaba {VELI}, {OGRENCI} için güncel ders bakiyesi {TUTAR} olarak görünmektedir. Müsait olduğunuzda aşağıdaki hesaba iletebilirsiniz:\n\nBanka: {BANKA}\nAlıcı: {ALICI}\nIBAN: {IBAN}\n\nTeşekkürler, iyi günler dilerim.'},
+    {ad:'Ödeme Günü Bildirimi',metin:'Merhaba {VELI}, bugün {OGRENCI} için planlanan ödeme günüdür. Güncel tutar: {TUTAR}.\n\nIBAN: {IBAN}\nAlıcı: {ALICI} ({BANKA})\n\nÖdeme sonrası bilgi verirseniz sevinirim.'},
+    {ad:'Bakiye / Kısmi Ödeme Özeti',metin:'Merhaba {VELI}, {OGRENCI} güncel cari özeti ({TARIH}):\nKalan bakiye: {TUTAR}\n\nIBAN: {IBAN}\nAlıcı: {ALICI}\n\nİyi çalışmalar dilerim.'}
+  ];
+}
+function v17IbanModal(){
+  const ay=(D&&D.odemeAyar)||{};
+  const sabs=(ay.sablonlar&&ay.sablonlar.length)?ay.sablonlar:v17DefSablonlar();
+  const sabHtml=[0,1,2].map(i=>{
+    const it=sabs[i]||{ad:'Şablon '+(i+1),metin:''};
+    return '<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px"><label class="f" style="margin-top:0">Şablon '+(i+1)+' Adı</label><input class="inp" id="ib-sa-'+i+'" maxlength="50" value="'+esc(it.ad||'')+'"><label class="f">Mesaj Metni</label><textarea class="inp" id="ib-sm-'+i+'" rows="3" maxlength="1000">'+esc(it.metin||'')+'</textarea></div>';
+  }).join('');
+  modal('<h3>🏦 IBAN, Varsayılan Adres & WhatsApp Şablonları</h3><p class="sub">IBAN ve hazır mesaj şablonları koç hesabınıza kaydedilir. Şablonlarda <code>{VELI}</code>, <code>{OGRENCI}</code>, <code>{TUTAR}</code>, <code>{IBAN}</code>, <code>{ALICI}</code>, <code>{BANKA}</code>, <code>{TARIH}</code> kullanabilirsiniz.</p>'
+    +'<label class="f">IBAN</label><input class="inp" id="ib-iban" maxlength="40" value="'+esc(ay.iban||'')+'" placeholder="TR00 0000 0000 0000 0000 0000 00" autocomplete="off">'
+    +'<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Hesap Sahibi</label><input class="inp" id="ib-ad" maxlength="80" value="'+esc(ay.hesapSahibi||'')+'" placeholder="Ad Soyad"></div><div><label class="f">Banka</label><input class="inp" id="ib-banka" maxlength="60" value="'+esc(ay.banka||'')+'" placeholder="Örn. Ziraat / Garanti"></div></div>'
+    +'<label class="f">📍 Varsayılan Yüz Yüze Randevu Yeri (isteğe bağlı)</label><input class="inp" id="ib-yer" maxlength="200" value="'+esc(ay.varsayilanYer||'')+'" placeholder="Örn. Kızılay Ofis, 3. Kat">'
+    +'<div style="margin-top:10px"><b>💬 Hazır WhatsApp Ödeme Şablonları</b>'+sabHtml+'</div>'
+    +'<div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="ibansave17">Kaydet</button></div>');
+  const m=document.querySelector('#layer .modal'); if(m) m.classList.add('wide');
+}
+function v17FinAyarModal(sid){
+  const st=STUDENTS.find(x=>x.id===sid)||{ad:'Öğrenci'};
+  const cari=(S.gelir&&S.gelir.cariler||[]).find(x=>x.sid===sid)||{};
+  const fin=(D&&D.ogrFinans&&D.ogrFinans[sid])||cari||{};
+  modal('<h3>⚙ Finans Ayarları — '+esc(st.ad)+'</h3><p class="sub">Ders başı ücret, takvimli ödeme günü ve veli görünürlüğünü bu öğrenci için ayarlayın.</p>'
+    +'<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Ders Başı Ücret (₺)</label><input class="inp" id="fa-uc" type="text" inputmode="decimal" value="'+esc(fin.dersUcret||'')+'" placeholder="Örn. 750"></div>'
+    +'<div><label class="f">Ödeme Günü (Ayın 1–31)</label><input class="inp" id="fa-gun" type="number" min="0" max="31" value="'+(fin.odemeGunu||'')+'" placeholder="Örn. 5"></div></div>'
+    +'<div class="hint">🛡 Eski fiyat koruması: Ders başı ücreti değiştirdiğinizde geçmişte tamamlanan derslerin kayıtlı tutarı değişmez; yalnızca yeni randevular bu ücreti kullanır.</div>'
+    +'<label class="chk" style="margin-top:12px;display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="fa-gor"'+(fin.veliOdemeGor?' checked':'')+'><span><b>👁 Veli kendi ekranında ödeme ve cari bakiyeyi görsün</b><br><small style="color:var(--mute)">Kapalıysa veli hiçbir ücret, ödeme veya bakiye bilgisi görmez (varsayılan: kapalı).</small></span></label>'
+    +'<div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="finsave17" data-id="'+esc(sid)+'">Kaydet</button></div>');
+}
+function v17WaFill(sid,tutar,idx){
+  const st=STUDENTS.find(x=>x.id===sid)||{ad:'Öğrenci'};
+  const ay=(D&&D.odemeAyar)||{};
+  const sabs=(ay.sablonlar&&ay.sablonlar.length)?ay.sablonlar:v17DefSablonlar();
+  const sab=sabs[idx]||sabs[0]||{metin:''};
+  const tl=typeof tl14==='function'?tl14:(n=>Number(n||0).toLocaleString('tr-TR')+' ₺');
+  const tarih=(D&&D.today&&D.today.iso)?D.today.iso.split('-').reverse().join('.'):'';
+  return String(sab.metin||'')
+    .replace(/\{VELI\}/g,'Değerli Velimiz')
+    .replace(/\{OGRENCI\}/g,st.ad||'öğrencimiz')
+    .replace(/\{TUTAR\}/g,tutar>0?tl(tutar):'0 ₺')
+    .replace(/\{IBAN\}/g,ay.iban||'(IBAN tanımlı değil)')
+    .replace(/\{ALICI\}/g,ay.hesapSahibi||D.coachName||'')
+    .replace(/\{BANKA\}/g,ay.banka||'-')
+    .replace(/\{TARIH\}/g,tarih);
+}
+function v17WaOdemeModal(sid,tutar){
+  const st=STUDENTS.find(x=>x.id===sid)||{ad:'Öğrenci',veliTel:''};
+  const ay=(D&&D.odemeAyar)||{};
+  const sabs=(ay.sablonlar&&ay.sablonlar.length)?ay.sablonlar:v17DefSablonlar();
+  const chips=sabs.map((x,i)=>'<button type="button" class="chip'+(i===0?' on':'')+'" data-action="wasab17" data-i="'+i+'" data-sid="'+esc(sid)+'" data-t="'+(tutar||0)+'">'+esc(x.ad||('Şablon '+(i+1)))+'</button>').join('');
+  const text=v17WaFill(sid,tutar,0);
+  modal('<h3>📲 Veliye WhatsApp Ödeme Mesajı</h3><p class="sub"><b>'+esc(st.ad)+'</b> velisine hazır şablonla tek tıkla gönderin.'+(st.veliTel?' Tel: <b>'+esc(st.veliTel)+'</b>':' <span class="badge orange">Veli telefonu kayıtlı değil</span>')+'</p>'
+    +(!ay.iban?'<div class="note" style="margin-bottom:8px">⚠ Henüz IBAN kaydetmediniz. Önce <b>🏦 IBAN & Şablonlar</b> butonundan IBAN ekleyebilirsiniz.</div>':'')
+    +'<div class="qchips" id="wa17-sabs" style="margin-bottom:8px">'+chips+'</div>'
+    +'<textarea class="inp" id="wa17-tx" rows="7">'+esc(text)+'</textarea>'
+    +'<div class="btns"><button class="btn ghost" data-action="ovclose">Kapat</button><button class="btn ghost" data-action="wacp17">📋 Kopyala</button><button class="btn wa" data-action="wasend17" data-tel="'+esc(st.veliTel||'')+'">📲 WhatsApp ile Gönder</button></div>');
+}
+
 
 /* ---------- olaylar ---------- */
 function armDelete(el){ if(el.dataset.arm==='1') return true; el.dataset.arm='1';el.classList.add('arm');el.textContent='Sil?';setTimeout(()=>{if(el.isConnected){el.dataset.arm='';el.classList.remove('arm');el.textContent='✕'}},3000);return false; }
@@ -5965,7 +6692,7 @@ document.addEventListener('click',e=>{
      const ad=$('#ns-ad').value.trim();if(!ad){toast('Lütfen ad soyad yaz');break}
      const once=new Set(STUDENTS.map(x=>x.id));
      S.stuSaving=true;btnBusy(el,true);if(typeof stuBusy==='function')stuBusy(true);
-     call('addStudent',{ad,kocId:$('#ns-k')?$('#ns-k').value:'',sinav:nsTur,alan:nsAlan,sinif:$('#ns-s').value,hedef:$('#ns-h').value,tel:$('#ns-t').value,veliTel:$('#ns-v').value}).then(r=>{
+     call('addStudent',{ad,kocId:$('#ns-k')?$('#ns-k').value:'',sinav:nsTur,alan:nsAlan,sinif:$('#ns-s').value,hedef:$('#ns-h').value,tel:$('#ns-t').value,veliTel:$('#ns-v').value,mufredatTipi:$('#ns-muf')?$('#ns-muf').value:''}).then(r=>{
        S.stuSaving=false;if(typeof stuBusy==='function')stuBusy(false);
        if(typeof stuEkle==='function')stuEkle(r);else STUDENTS.push(r.student);refreshCoaches();if(typeof dcSave==='function')dcSave();render();credModal(r.student,[{which:'ogr',kod:r.kod,sifre:r.ogrSifre},{which:'veli',kod:r.veliKod,sifre:r.veliSifre}]);
      }).catch(e=>{S.stuSaving=false;if(typeof stuBusy==='function')stuBusy(false);btnBusy(el,false);if(isNetErr(e)&&typeof stuDogrula==='function')stuDogrula(ad,once)});break;}
