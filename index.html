@@ -2886,8 +2886,15 @@ html[data-theme="dark"] .v20-hmeta{color:#F3F4F6}
 html[data-theme="dark"] .v19-shell.v20-hedef-full{
   background:#0E1117!important;
 }
-.v20-hedef-full .v19-topbar{background:rgba(255,253,248,.94)!important;border-bottom:1px solid color-mix(in srgb,var(--hedef-r1,#6B1D2A) 18%,transparent)!important;position:relative;z-index:20}
-html[data-theme="dark"] .v20-hedef-full .v19-topbar{background:rgba(15,18,24,.90)!important;border-bottom-color:rgba(255,255,255,.10)!important}
+.v20-hedef-full .v19-topbar{background:transparent!important;backdrop-filter:none!important;border-bottom:none!important;position:relative;z-index:20}
+html[data-theme="dark"] .v20-hedef-full .v19-topbar{background:transparent!important;border-bottom:none!important}
+.v20-hedef-full .v19-brand{color:#1E1B18;text-shadow:0 1px 10px rgba(255,253,248,.88)}
+html[data-theme="dark"] .v20-hedef-full .v19-brand{color:#F9FAFB;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.v20-hedef-full .v19-cd{background:rgba(255,253,248,.82);backdrop-filter:blur(8px);border-color:color-mix(in srgb,var(--hedef-r1,#6B1D2A) 22%,transparent);color:var(--hedef-r1,#6B1D2A)}
+html[data-theme="dark"] .v20-hedef-full .v19-cd{background:rgba(15,18,24,.74);border-color:rgba(255,255,255,.16);color:#F3F4F6}
+.v20-hedef-full .v19-dkbtn{background:rgba(255,253,248,.82)!important;border:1px solid rgba(15,23,42,.12)!important;backdrop-filter:blur(8px);color:#1E1B18!important}
+html[data-theme="dark"] .v20-hedef-full .v19-dkbtn{background:rgba(15,18,24,.74)!important;border-color:rgba(255,255,255,.16)!important;color:#F3F4F6!important}
+.v20-hedef-full .v20-hf-ribbon{display:none!important}
 .v20-hf-ribbon{
   display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
   padding:6px 16px;font-size:12.5px;font-weight:700;color:#fff;
@@ -3490,10 +3497,10 @@ function loginHTML(){
   const pre=BOOTD.k&&(!BOOTD.r||BOOTD.r===t)?esc(BOOTD.k):'';
   const card=v19LoginCardHTML(t,info,pre,pwaOk,lang);
   const topbar=`<header class="v19-topbar">
-    <div class="v19-brand">${logo(lang==='radar'||lang==='hikaye'||dk?'white':'dark','',34)}<span>KUKUL HOCA KOÇLUK</span></div>
+    <div class="v19-brand">${logo(lang==='radar'||lang==='hikaye'||dk?'white':'dark','',34)}<span>${lang==='hedef'?'KUKUL HOCA':'KUKUL HOCA KOÇLUK'}</span></div>
     <div class="v19-cd">⏱ LGS'ye ${lgsG} Gün • YKS'ye ${yksG} Gün</div>
     <div class="v19-tools">
-      <button type="button" class="v19-dkbtn" data-action="v19langmodal" title="Tasarım dili ve şehir seç">🎨</button><button type="button" class="v19-dkbtn" data-action="tema15" title="Açık / Koyu Mod">${dk?'☀️':'🌙'}</button>
+      ${lang==='hedef'?'<button type="button" class="v19-dkbtn" data-action="v20hedefmodal" title="Şehir / Okul Değiştir">🎯</button>':''}<button type="button" class="v19-dkbtn" data-action="v19langmodal" title="Tasarım dili ve şehir seç">🎨</button><button type="button" class="v19-dkbtn" data-action="tema15" title="Açık / Koyu Mod">${dk?'☀️':'🌙'}</button>
     </div>
   </header>`;
   const feats=`<div class="v19-feats">
@@ -3559,10 +3566,9 @@ function loginHTML(){
   if(lang==='hedef'){
     const h=typeof v20GetHedef==='function'?v20GetHedef():{kat:'sehir',ad:'Trabzon',rozet:'TARİHİN VE AZMİN IŞIĞINDA',r1:'#6B1D2A',r2:'#B4823A',img:'img/hedef/trabzon.webp?v=2'};
     return `<div class="v19-shell v20-hedef-full" data-v19="hedef" style="--hedef-r1:${h.r1};--hedef-r2:${h.r2}">
-      <div class="v20-hf-ribbon"><span>🏛 <b>${esc(h.ad)}</b> Özel Sürümü · ${esc(h.rozet)}</span><button type="button" data-action="v20hedefmodal">🎯 Şehir / Okul Değiştir</button></div>
+      <div class="v20-hf-bg" aria-hidden="true"><img class="v20-hf-img" src="${esc(h.img)}" alt="" loading="eager"></div>
       ${topbar}
       <div class="v20-hf-body">
-        <div class="v20-hf-bg" aria-hidden="true"><img class="v20-hf-img" src="${esc(h.img)}" alt="" loading="eager"></div>
         <main class="v19-stage v20-hf-stage">
           <section class="v20-hf-copy">
             <span class="v20-hf-pill">🏛 ${esc(h.rozet)} — ${esc(h.ad.toUpperCase())}</span>
