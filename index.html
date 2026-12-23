@@ -2258,7 +2258,6 @@ html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-fmore summary{back
 .v19-card .lg-pwa18{margin-top:7px;padding:7px 10px;min-height:34px;font-size:12px}
 .v19-card .note{margin-top:8px;padding:7px 10px;font-size:11.5px;line-height:1.35}
 .v19-shell[data-v19="radar"] .v19-act-trial{background:rgba(212,163,89,.2);color:#F3EDE0;border:1px solid rgba(212,163,89,.45)}
-.v19-shell[data-v19="radar"] .lg-pwa18{background:rgba(212,163,89,.12)!important;color:#E8C382!important;border:1px solid rgba(212,163,89,.32)!important}
 
 @media(min-width:960px){
   .v19-shell{height:100dvh;min-height:0;overflow:hidden}
@@ -2277,8 +2276,9 @@ html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-fmore summary{back
   .v19-story-in{font-size:20px}
   .v19-peek{padding:14px}
 }
+/* ========== v19.2 Paket 2: Girişle Bütünleşik 4 Renk Dili & Göz Yormayan Okunabilirlik ========== */
 
-/* ========== v19.2 Paket 2 + v19.3 Premium Koyu Mod ========== */
+/* 1. Öğrenci kartı (scard) 2x2 düzenli buton ızgarası & temiz tipografi (tüm dillerde) */
 .v19-app .scard{border-radius:18px;border:1px solid rgba(15,23,42,.08);transition:transform .14s,box-shadow .14s,border-color .14s}
 .v19-app .scard .nm{font-size:16.5px;letter-spacing:-.01em}
 .v19-app .scard .stat{border:1px solid rgba(15,23,42,.06)}
@@ -2286,77 +2286,561 @@ html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-fmore summary{back
 .v19-app .scard .acts{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .v19-app .scard .acts .btn{width:100%;min-width:0;padding:7px 8px;font-size:12.5px;min-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center}
 
-/* Açık Mod — 4 Dil Girişle Uyumlu */
+/* 2. Koyu modda göz alan kalın beyaz %0 halka izini yumuşat */
+html[data-theme="dark"] .v19-app .ringwrap svg circle:first-child,
+.v19-app[data-v19="radar"] .ringwrap svg circle:first-child{stroke:rgba(148,163,184,.22)!important}
+
+/* 3. Dil 1 — Kasaba: Sıcak Gökyüzü & Porselen (Giriş + İç Panel Bütünlüğü) */
 .v19-shell[data-v19="kasaba"],.v19-app[data-v19="kasaba"]{--v19-bg:#F2F7FB;--v19-side:#FFFFFF;--v19-card:#FFFFFF;--v19-tile:#F5F8FC;--v19-border:#DCE6F2;--v19-ink:#1E293B;--v19-mute:#5A6B82}
 .v19-app[data-v19="kasaba"]{background:var(--v19-bg)!important;color:var(--v19-ink)}
 .v19-app[data-v19="kasaba"] .card,.v19-app[data-v19="kasaba"] .scard,.v19-app[data-v19="kasaba"] .kpi{background:var(--v19-card);border-color:var(--v19-border)}
 .v19-app[data-v19="kasaba"] .scard .stat{background:var(--v19-tile);border-color:var(--v19-border)}
 body[data-role="koc"] .v19-app[data-v19="kasaba"],body[data-role="koc"] .v19-shell[data-v19="kasaba"]{--role-accent:#4F46E5;--role-accent2:#4338CA;--role-soft:#EEF2FF;--role-ring:rgba(79,70,229,.2)}
 
+/* 4. Dil 2 — Yolculuk: Sıcak Kum Taşı & Derin Lacivert/Amber (Giriş + İç Panel Bütünlüğü) */
 .v19-shell[data-v19="yolculuk"],.v19-app[data-v19="yolculuk"]{--v19-bg:#FAF7F2;--v19-side:#FFFDF9;--v19-card:#FFFFFF;--v19-tile:#F6F1E8;--v19-border:#E7DFD1;--v19-ink:#1F242D;--v19-mute:#645D53;--role-accent:#B45309;--role-accent2:#92400E;--role-soft:#FEF3C7;--role-ring:rgba(180,83,9,.22)}
-.v19-shell[data-v19="yolculuk"],.v19-app[data-v19="yolculuk"]{background:var(--v19-bg)!important;color:var(--v19-ink)}
+.v19-shell[data-v19="yolculuk"]{background:var(--v19-bg)!important}
+.v19-app[data-v19="yolculuk"]{background:var(--v19-bg)!important;color:var(--v19-ink)}
 .v19-app[data-v19="yolculuk"] .side{background:var(--v19-side)!important;border-right-color:var(--v19-border)!important}
 .v19-app[data-v19="yolculuk"] .card,.v19-app[data-v19="yolculuk"] .scard,.v19-app[data-v19="yolculuk"] .kpi{background:var(--v19-card);border-color:var(--v19-border)}
 .v19-app[data-v19="yolculuk"] .scard{border-left:4px solid var(--role-accent)}
 .v19-app[data-v19="yolculuk"] .scard .stat{background:var(--v19-tile);border-color:var(--v19-border)}
+.v19-app[data-v19="yolculuk"] .v19-khero{background:linear-gradient(135deg,#1E3A5F,#B45309)!important}
 
+/* 5. Dil 3 — Hikaye: Yumuşak İnci & Sakin İndigo (Giriş + İç Panel Bütünlüğü) */
 .v19-shell[data-v19="hikaye"],.v19-app[data-v19="hikaye"]{--v19-bg:#F6F5FA;--v19-side:#FFFFFF;--v19-card:#FFFFFF;--v19-tile:#F2F1F8;--v19-border:#E3E1F0;--v19-ink:#1D1B38;--v19-mute:#615E7E;--role-accent:#5B5BD6;--role-accent2:#4949B8;--role-soft:#EEF0FF;--role-ring:rgba(91,91,214,.22)}
 .v19-app[data-v19="hikaye"]{background:var(--v19-bg)!important;color:var(--v19-ink)}
 .v19-app[data-v19="hikaye"] .card,.v19-app[data-v19="hikaye"] .scard,.v19-app[data-v19="hikaye"] .kpi{background:var(--v19-card);border-color:var(--v19-border);border-radius:22px}
 .v19-app[data-v19="hikaye"] .scard .stat{background:var(--v19-tile);border-color:var(--v19-border)}
+.v19-app[data-v19="hikaye"] .v19-khero{background:linear-gradient(135deg,#4338CA,#6366F1)!important}
 
-/* Koyu Mod — Nötr Kömür / Antrasit Yüzeyler (4 Dil) */
-html[data-theme="dark"] .v19-shell[data-v19="kasaba"],html[data-theme="dark"] .v19-app[data-v19="kasaba"]{--v19-bg:#0B0D11;--v19-side:#0F1218;--v19-card:#141820;--v19-tile:#1A1F29;--v19-border:rgba(255,255,255,.085);--v19-border-hi:rgba(255,255,255,.16);--v19-ink:#F3F4F6;--v19-mute:#8B949E;--role-accent:#60A5FA;--role-accent2:#93C5FD;--role-soft:rgba(96,165,250,.13);--role-ring:rgba(96,165,250,.28)}
-html[data-theme="dark"] .v19-shell[data-v19="yolculuk"],html[data-theme="dark"] .v19-app[data-v19="yolculuk"]{--v19-bg:#0D0C0B;--v19-side:#12110F;--v19-card:#181614;--v19-tile:#201D1A;--v19-border:rgba(255,245,230,.085);--v19-border-hi:rgba(245,158,11,.28);--v19-ink:#F4F1EC;--v19-mute:#9E968A;--role-accent:#F59E0B;--role-accent2:#FCD34D;--role-soft:rgba(245,158,11,.13);--role-ring:rgba(245,158,11,.30)}
-html[data-theme="dark"] .v19-shell[data-v19="hikaye"],html[data-theme="dark"] .v19-app[data-v19="hikaye"]{--v19-bg:#0C0C10;--v19-side:#111117;--v19-card:#171720;--v19-tile:#1F1F2B;--v19-border:rgba(255,255,255,.085);--v19-border-hi:rgba(129,140,248,.30);--v19-ink:#F3F4F8;--v19-mute:#9496A8;--role-accent:#818CF8;--role-accent2:#A5B4FC;--role-soft:rgba(129,140,248,.14);--role-ring:rgba(129,140,248,.30)}
-.v19-app[data-v19="radar"]{--v19-bg:#0B110E;--v19-side:#101814;--v19-card:#141F1A;--v19-tile:#1A2721;--v19-border:rgba(212,163,89,.18);--v19-border-hi:rgba(212,163,89,.36);--v19-ink:#F2ECE0;--v19-mute:#98A79A;--role-accent:#D4A359;--role-accent2:#E8C382;--role-soft:rgba(212,163,89,.14);--role-ring:rgba(212,163,89,.30);background:var(--v19-bg)!important;color:var(--v19-ink)!important}
+/* 6. Koyu Mod — Kasaba, Yolculuk ve Hikaye için ayrı, sıcak ve göz yormayan paletler */
+html[data-theme="dark"] .v19-shell[data-v19="kasaba"],
+html[data-theme="dark"] .v19-app[data-v19="kasaba"]{--v19-bg:#0E1525;--v19-side:#121B2E;--v19-card:#182236;--v19-tile:#121B2D;--v19-border:#283650;--v19-ink:#EDF2FA;--v19-mute:#A3B5CE;--role-accent:#3B82F6;--role-accent2:#93C5FD;--role-soft:rgba(59,130,246,.18);--role-ring:rgba(59,130,246,.35)}
+html[data-theme="dark"] .v19-shell[data-v19="yolculuk"],
+html[data-theme="dark"] .v19-app[data-v19="yolculuk"]{--v19-bg:#141311;--v19-side:#1B1916;--v19-card:#221F1B;--v19-tile:#191714;--v19-border:#363129;--v19-ink:#F4F0E8;--v19-mute:#B8AE9E;--role-accent:#D97706;--role-accent2:#FCD34D;--role-soft:rgba(217,119,6,.18);--role-ring:rgba(217,119,6,.36)}
+html[data-theme="dark"] .v19-shell[data-v19="hikaye"],
+html[data-theme="dark"] .v19-app[data-v19="hikaye"]{--v19-bg:#10111C;--v19-side:#151626;--v19-card:#1C1E31;--v19-tile:#151726;--v19-border:#2F3250;--v19-ink:#EEEFF8;--v19-mute:#A8ABC7;--role-accent:#6366F1;--role-accent2:#A5B4FC;--role-soft:rgba(99,102,241,.2);--role-ring:rgba(99,102,241,.38)}
 
-html[data-theme="dark"] .v19-app{background:var(--v19-bg)!important;color:var(--v19-ink)!important}
-html[data-theme="dark"] .v19-app .card,html[data-theme="dark"] .v19-app .scard,html[data-theme="dark"] .v19-app .kpi,html[data-theme="dark"] .v19-app .weeknav,html[data-theme="dark"] .v19-app .daycard,html[data-theme="dark"] .v19-app .pwabanner,html[data-theme="dark"] .v19-app .v19-kcmd,.v19-app[data-v19="radar"] .card,.v19-app[data-v19="radar"] .scard,.v19-app[data-v19="radar"] .kpi,.v19-app[data-v19="radar"] .weeknav,.v19-app[data-v19="radar"] .daycard,.v19-app[data-v19="radar"] .pwabanner{background:var(--v19-card)!important;color:var(--v19-ink)!important;border:1px solid var(--v19-border)!important;box-shadow:0 1px 2px rgba(0,0,0,.35)!important}
-html[data-theme="dark"] .v19-app .scard:hover,.v19-app[data-v19="radar"] .scard:hover{border-color:var(--v19-border-hi)!important;box-shadow:0 6px 20px rgba(0,0,0,.38)!important}
-html[data-theme="dark"] .v19-app .scard .stat,html[data-theme="dark"] .v19-app .stats3 div,.v19-app[data-v19="radar"] .scard .stat,.v19-app[data-v19="radar"] .stats3 div,.v19-app[data-v19="radar"] .vtask,.v19-app[data-v19="radar"] .evplan{background:var(--v19-tile)!important;border:1px solid var(--v19-border)!important;color:var(--v19-ink)!important}
-html[data-theme="dark"] .v19-app .scard .nm,html[data-theme="dark"] .v19-app .shead .nm,html[data-theme="dark"] .v19-app .pagehead h1,html[data-theme="dark"] .v19-app .h2,html[data-theme="dark"] .v19-app .kpi b,html[data-theme="dark"] .v19-app .scard .stat b,html[data-theme="dark"] .v19-app .ringwrap b,.v19-app[data-v19="radar"] .scard .nm,.v19-app[data-v19="radar"] .shead .nm,.v19-app[data-v19="radar"] .pagehead h1,.v19-app[data-v19="radar"] .h2,.v19-app[data-v19="radar"] .kpi b,.v19-app[data-v19="radar"] .scard .stat b,.v19-app[data-v19="radar"] .ringwrap b,.v19-app[data-v19="radar"] .back{color:#F9FAFB!important;font-weight:700}
-html[data-theme="dark"] .v19-app .scard .stat small,html[data-theme="dark"] .v19-app .kpi small,html[data-theme="dark"] .v19-app .sub,html[data-theme="dark"] .v19-app .hint,.v19-app[data-v19="radar"] .scard .stat small,.v19-app[data-v19="radar"] .kpi small,.v19-app[data-v19="radar"] .sub,.v19-app[data-v19="radar"] .hint{color:var(--v19-mute)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]){background:var(--v19-bg)!important;color:var(--v19-ink)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side{background:var(--v19-side)!important;color:var(--v19-ink)!important;border-right:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .card,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .scard,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .kpi,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .weeknav,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .daycard,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .v19-kcmd{background:var(--v19-card)!important;border:1px solid var(--v19-border)!important;color:var(--v19-ink)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .scard .stat,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .stats3 div{background:var(--v19-tile)!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .scard .nm,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .shead .nm,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .h2,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .pagehead h1,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .kpi b,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .scard .stat b,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .ringwrap b{color:var(--v19-ink)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .scard .stat small,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .kpi small,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .sub,
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .hint{color:var(--v19-mute)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .btn.ghost{background:var(--v19-tile)!important;color:var(--v19-ink)!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .btn.ghost:hover{border-color:var(--role-accent)!important;color:var(--role-accent2)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .btn:not(.ghost):not(.wa):not(.red){background:var(--role-accent)!important;color:#fff!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .chip{background:var(--v19-tile)!important;color:var(--v19-mute)!important;border:1px solid var(--v19-border)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .chip.on{background:var(--role-accent)!important;color:#fff!important;border-color:var(--role-accent)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side .foot{background:var(--v19-tile)!important;border-color:var(--v19-border)!important}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .side .qsside{background:var(--v19-tile)!important;color:var(--v19-ink)!important;border:1px solid var(--v19-border)!important}
 
-/* Yumuşatılmış avatar & %0 halkası */
-html[data-theme="dark"] .v19-app .avatar,.v19-app[data-v19="radar"] .avatar{background:rgba(255,255,255,.07)!important;color:#E5E7EB!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
-html[data-theme="dark"] .v19-app .ringwrap svg circle:first-child,.v19-app[data-v19="radar"] .ringwrap svg circle:first-child{stroke:rgba(255,255,255,.11)!important}
-html[data-theme="dark"] .v19-app .ringwrap svg circle:nth-child(2),.v19-app[data-v19="radar"] .ringwrap svg circle:nth-child(2){stroke:var(--role-accent)!important}
-html[data-theme="dark"] .v19-app .v19-sbar,.v19-app[data-v19="radar"] .v19-sbar{background:rgba(255,255,255,.07)!important}
-html[data-theme="dark"] .v19-app .v19-sbar i,.v19-app[data-v19="radar"] .v19-sbar i{background:var(--role-accent)!important}
+/* 7. Dil 4 — Radar: Her Zaman Koyu Topografik Orman & Mat Altın (Açık/Koyu mod sızıntısı SIFIR) */
+.v19-app[data-v19="radar"]{--role-accent:#D4A359;--role-accent2:#E8C382;--role-soft:rgba(212,163,89,.16);--role-ring:rgba(212,163,89,.35);--bg:#0E1512;--card:#14201A;--ink:#F2ECE0;--mute:#A9B6AA;--line:#293D32;background:#0E1512!important;color:#F2ECE0!important}
+.v19-app[data-v19="radar"] .side{background:#101915!important;color:#F2ECE0!important;border-right:1px solid rgba(212,163,89,.24)!important}
+.v19-app[data-v19="radar"] .side .logo{color:#E8C382!important}
+.v19-app[data-v19="radar"] .side .side-tog18{background:rgba(212,163,89,.16)!important;color:#E8C382!important;border-color:rgba(212,163,89,.32)!important}
+.v19-app[data-v19="radar"] .side .qsside{background:#17241D!important;color:#E8C382!important;border:1px solid rgba(212,163,89,.3)!important}
+.v19-app[data-v19="radar"] .side .qsside svg{stroke:#E8C382!important}
+.v19-app[data-v19="radar"] .side .qsside kbd{border-color:rgba(212,163,89,.38)!important;color:#D4A359!important}
+.v19-app[data-v19="radar"] .side nav button{color:#B8C4B8!important}
+.v19-app[data-v19="radar"] .side nav button:hover{background:rgba(212,163,89,.12)!important;color:#F2ECE0!important}
+.v19-app[data-v19="radar"] .side nav button.on{background:#D4A359!important;color:#0E1512!important}
+.v19-app[data-v19="radar"] .side .foot{background:#15221B!important;color:#F2ECE0!important;border:1px solid rgba(212,163,89,.28)!important}
+.v19-app[data-v19="radar"] .side .foot .v19-fsub{color:#A3B1A4!important}
+.v19-app[data-v19="radar"] .side .foot button{background:#0E1512!important;color:#E8C382!important;border:1px solid rgba(212,163,89,.3)!important}
+.v19-app[data-v19="radar"] .card,
+.v19-app[data-v19="radar"] .scard,
+.v19-app[data-v19="radar"] .kpi,
+.v19-app[data-v19="radar"] .weeknav,
+.v19-app[data-v19="radar"] .daycard,
+.v19-app[data-v19="radar"] .pwabanner{background:#14201A!important;color:#F2ECE0!important;border:1px solid #293D32!important;box-shadow:0 8px 24px rgba(0,0,0,.32)!important}
+.v19-app[data-v19="radar"] .scard .stat,
+.v19-app[data-v19="radar"] .stats3 div,
+.v19-app[data-v19="radar"] .vtask,
+.v19-app[data-v19="radar"] .evplan{background:#192720!important;border:1px solid #2A3F34!important;color:#F2ECE0!important}
+.v19-app[data-v19="radar"] .scard .nm,
+.v19-app[data-v19="radar"] .shead .nm,
+.v19-app[data-v19="radar"] .pagehead h1,
+.v19-app[data-v19="radar"] .h2,
+.v19-app[data-v19="radar"] .kpi b,
+.v19-app[data-v19="radar"] .scard .stat b,
+.v19-app[data-v19="radar"] .ringwrap b,
+.v19-app[data-v19="radar"] .kprog b,
+.v19-app[data-v19="radar"] .kprog.on span,
+.v19-app[data-v19="radar"] .back{color:#F2ECE0!important}
+.v19-app[data-v19="radar"] .scard .stat small,
+.v19-app[data-v19="radar"] .kpi small,
+.v19-app[data-v19="radar"] .sub,
+.v19-app[data-v19="radar"] .hint,
+.v19-app[data-v19="radar"] .kprog span small{color:#A8B6A9!important}
+.v19-app[data-v19="radar"] .btn:not(.ghost):not(.wa):not(.red){background:#D4A359!important;color:#0E1512!important;border:1px solid #D4A359!important}
+.v19-app[data-v19="radar"] .btn:not(.ghost):not(.wa):not(.red):hover{background:#E2B670!important}
+.v19-app[data-v19="radar"] .btn.ghost{background:#1B2B22!important;color:#E8C382!important;border:1px solid rgba(212,163,89,.32)!important}
+.v19-app[data-v19="radar"] .btn.ghost:hover{background:#23372C!important;color:#F5DFB0!important}
+.v19-app[data-v19="radar"] .btn.wa{background:#163826!important;color:#86EFAC!important;border:1px solid rgba(74,222,128,.28)!important}
+.v19-app[data-v19="radar"] .chip{background:#18261F!important;color:#C8D3C8!important;border:1px solid #2A3F33!important}
+.v19-app[data-v19="radar"] .chip.on{background:#D4A359!important;color:#0E1512!important;border-color:#D4A359!important}
+.v19-app[data-v19="radar"] .tag{background:#1F3127!important;color:#E8C382!important}
+.v19-app[data-v19="radar"] .tag.lgs{background:#342A17!important;color:#FDE68A!important}
+.v19-app[data-v19="radar"] .tag.koc{background:#183324!important;color:#86EFAC!important}
+.v19-app[data-v19="radar"] .badge.orange{background:#342A17!important;color:#FCD34D!important}
+.v19-app[data-v19="radar"] .badge.green{background:#173525!important;color:#86EFAC!important}
+.v19-app[data-v19="radar"] .badge.red{background:#3B1D20!important;color:#FCA5A5!important}
+.v19-app[data-v19="radar"] .ksec,
+.v19-app[data-v19="radar"] .ksec.ky{background:#1B2C23!important;color:#F2ECE0!important;border:1px solid rgba(212,163,89,.3)!important}
+.v19-app[data-v19="radar"] .xt th,
+.v19-app[data-v19="radar"] .kytable thead .st0,
+.v19-app[data-v19="radar"] .kytable thead .st1,
+.v19-app[data-v19="radar"] .kytable th.ky{background:#192820!important;color:#E8C382!important;border-color:#293D32!important}
+.v19-app[data-v19="radar"] .xt td,
+.v19-app[data-v19="radar"] .kytable .st0,
+.v19-app[data-v19="radar"] .kytable .st1{background:#14201A!important;color:#F2ECE0!important;border-color:#26392F!important}
+.v19-app[data-v19="radar"] .xt tr.alt td,
+.v19-app[data-v19="radar"] .kytable tr.alt .st0,
+.v19-app[data-v19="radar"] .kytable tr.alt .st1,
+.v19-app[data-v19="radar"] .kytable td.na{background:#18261F!important}
+.v19-app[data-v19="radar"] .kytable .cb,
+.v19-app[data-v19="radar"] .ktable .cb{background:#101915!important;border-color:#354E40!important}
+.v19-app[data-v19="radar"] .bar{background:#1E3026!important}
+.v19-app[data-v19="radar"] .inp,
+.v19-app[data-v19="radar"] input,
+.v19-app[data-v19="radar"] select,
+.v19-app[data-v19="radar"] textarea{background:#0E1612!important;color:#F2ECE0!important;border-color:#2B4035!important}
+.v19-app[data-v19="radar"] .kpi:before{opacity:.12!important}
 
-/* Sakin rozetler & butonlar */
-html[data-theme="dark"] .v19-app .tag,.v19-app[data-v19="radar"] .tag{background:rgba(255,255,255,.06)!important;color:#D1D5DB!important;border:1px solid rgba(255,255,255,.10)!important}
-html[data-theme="dark"] .v19-app .tag.lgs,.v19-app[data-v19="radar"] .tag.lgs{background:rgba(245,158,11,.11)!important;color:#FBBF24!important;border:1px solid rgba(245,158,11,.22)!important}
-html[data-theme="dark"] .v19-app .tag.koc,.v19-app[data-v19="radar"] .tag.koc{background:rgba(255,255,255,.05)!important;color:#CBD5E1!important;border:1px solid rgba(255,255,255,.09)!important}
-html[data-theme="dark"] .v19-app .badge.green,.v19-app[data-v19="radar"] .badge.green{background:rgba(34,197,94,.11)!important;color:#4ADE80!important;border:1px solid rgba(34,197,94,.22)!important}
-html[data-theme="dark"] .v19-app .badge.orange,html[data-theme="dark"] .v19-app .badge.kv16,.v19-app[data-v19="radar"] .badge.orange,.v19-app[data-v19="radar"] .badge.kv16{background:rgba(245,158,11,.10)!important;color:#FCD34D!important;border:1px solid rgba(245,158,11,.20)!important}
-html[data-theme="dark"] .v19-app .badge.red,.v19-app[data-v19="radar"] .badge.red{background:rgba(239,68,68,.12)!important;color:#FCA5A5!important;border:1px solid rgba(239,68,68,.24)!important}
-html[data-theme="dark"] .v19-app .btn.ghost,.v19-app[data-v19="radar"] .btn.ghost{background:rgba(255,255,255,.04)!important;color:#E5E7EB!important;border:1px solid var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .btn.ghost:hover,.v19-app[data-v19="radar"] .btn.ghost:hover{background:rgba(255,255,255,.08)!important;border-color:var(--v19-border-hi)!important;color:#FFFFFF!important}
-html[data-theme="dark"] .v19-app .btn.wa,.v19-app[data-v19="radar"] .btn.wa{background:rgba(34,197,94,.12)!important;color:#4ADE80!important;border:1px solid rgba(34,197,94,.25)!important}
-html[data-theme="dark"] .v19-app .btn.wa:hover,.v19-app[data-v19="radar"] .btn.wa:hover{background:rgba(34,197,94,.20)!important;color:#86EFAC!important}
-html[data-theme="dark"] .v19-app .btn:not(.ghost):not(.wa):not(.red),.v19-app[data-v19="radar"] .btn:not(.ghost):not(.wa):not(.red){background:var(--role-accent)!important;color:#0B0D11!important;font-weight:700;border:1px solid transparent!important}
 
-/* Sade sol menü & tablolar */
-html[data-theme="dark"] .v19-app .side,.v19-app[data-v19="radar"] .side{background:var(--v19-side)!important;color:var(--v19-ink)!important;border-right:1px solid var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .side .logo,.v19-app[data-v19="radar"] .side .logo{color:#F9FAFB!important}
-html[data-theme="dark"] .v19-app .side .qsside,.v19-app[data-v19="radar"] .side .qsside{background:rgba(255,255,255,.04)!important;color:#D1D5DB!important;border:1px solid var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .side .side-tog18,.v19-app[data-v19="radar"] .side .side-tog18{background:rgba(255,255,255,.06)!important;color:var(--v19-ink)!important;border-color:var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .side nav button,.v19-app[data-v19="radar"] .side nav button{color:#9CA3AF!important;box-shadow:none!important}
-html[data-theme="dark"] .v19-app .side nav button:hover,.v19-app[data-v19="radar"] .side nav button:hover{background:rgba(255,255,255,.05)!important;color:#F3F4F6!important}
-html[data-theme="dark"] .v19-app .side nav button.on,.v19-app[data-v19="radar"] .side nav button.on{background:var(--role-soft)!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 var(--role-accent)!important;border:1px solid var(--role-ring)!important}
-html[data-theme="dark"] .v19-app .side .foot,.v19-app[data-v19="radar"] .side .foot{background:rgba(255,255,255,.03)!important;border:1px solid var(--v19-border)!important;color:var(--v19-ink)!important}
-html[data-theme="dark"] .v19-app .side .foot button,.v19-app[data-v19="radar"] .side .foot button{background:rgba(255,255,255,.04)!important;color:#E5E7EB!important;border:1px solid var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .side .foot .v19-swb.on,.v19-app[data-v19="radar"] .side .foot .v19-swb.on{background:var(--role-soft)!important;color:#FFFFFF!important;border-color:var(--role-accent)!important}
-html[data-theme="dark"] .v19-app .ksec,html[data-theme="dark"] .v19-app .ksec.ky,.v19-app[data-v19="radar"] .ksec,.v19-app[data-v19="radar"] .ksec.ky{background:var(--v19-tile)!important;color:var(--v19-ink)!important;border:1px solid var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .xt th,html[data-theme="dark"] .v19-app .kytable thead .st0,html[data-theme="dark"] .v19-app .kytable thead .st1,html[data-theme="dark"] .v19-app .kytable th.ky,.v19-app[data-v19="radar"] .xt th,.v19-app[data-v19="radar"] .kytable thead .st0,.v19-app[data-v19="radar"] .kytable thead .st1,.v19-app[data-v19="radar"] .kytable th.ky{background:var(--v19-tile)!important;color:#E5E7EB!important;border-color:var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .xt td,html[data-theme="dark"] .v19-app .kytable .st0,html[data-theme="dark"] .v19-app .kytable .st1,.v19-app[data-v19="radar"] .xt td,.v19-app[data-v19="radar"] .kytable .st0,.v19-app[data-v19="radar"] .kytable .st1{background:var(--v19-card)!important;color:var(--v19-ink)!important;border-color:var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .xt tr.alt td,html[data-theme="dark"] .v19-app .kytable tr.alt .st0,html[data-theme="dark"] .v19-app .kytable tr.alt .st1,html[data-theme="dark"] .v19-app .kytable td.na,.v19-app[data-v19="radar"] .xt tr.alt td,.v19-app[data-v19="radar"] .kytable tr.alt .st0,.v19-app[data-v19="radar"] .kytable tr.alt .st1,.v19-app[data-v19="radar"] .kytable td.na{background:rgba(255,255,255,.025)!important}
-html[data-theme="dark"] .v19-app .chip,.v19-app[data-v19="radar"] .chip{background:rgba(255,255,255,.04)!important;color:#9CA3AF!important;border:1px solid var(--v19-border)!important}
-html[data-theme="dark"] .v19-app .chip.on,.v19-app[data-v19="radar"] .chip.on{background:var(--role-soft)!important;color:#FFFFFF!important;border-color:var(--role-accent)!important}
-html[data-theme="dark"] .v19-app input,html[data-theme="dark"] .v19-app select,html[data-theme="dark"] .v19-app textarea,html[data-theme="dark"] .v19-app .inp,.v19-app[data-v19="radar"] input,.v19-app[data-v19="radar"] select,.v19-app[data-v19="radar"] textarea,.v19-app[data-v19="radar"] .inp{background:var(--v19-bg)!important;color:var(--v19-ink)!important;border:1px solid var(--v19-border)!important}
-html[data-theme="dark"] .modal-box,html[data-theme="dark"] .modal .box{background:#141820!important;color:#F3F4F6!important;border:1px solid rgba(255,255,255,.10)!important}
+/* ========== v19.3 Premium Koyu Mod (Nötr Antrasit Yüzeyler, Sakin Rozetler & Yüksek Hiyerarşi) ========== */
+
+/* 1. Tasarım diline göre nötr kömür/antrasit koyu paletler (puslu lacivert yerine) */
+html[data-theme="dark"] .v19-shell[data-v19="kasaba"],
+html[data-theme="dark"] .v19-app[data-v19="kasaba"]{
+  --v19-bg:#0B0D11;--v19-side:#0F1218;--v19-card:#141820;--v19-tile:#1A1F29;
+  --v19-border:rgba(255,255,255,.085);--v19-border-hi:rgba(255,255,255,.16);
+  --v19-ink:#F3F4F6;--v19-mute:#8B949E;
+  --role-accent:#60A5FA;--role-accent2:#93C5FD;--role-soft:rgba(96,165,250,.13);--role-ring:rgba(96,165,250,.28);
+}
+html[data-theme="dark"] .v19-shell[data-v19="yolculuk"],
+html[data-theme="dark"] .v19-app[data-v19="yolculuk"]{
+  --v19-bg:#0D0C0B;--v19-side:#12110F;--v19-card:#181614;--v19-tile:#201D1A;
+  --v19-border:rgba(255,245,230,.085);--v19-border-hi:rgba(245,158,11,.28);
+  --v19-ink:#F4F1EC;--v19-mute:#9E968A;
+  --role-accent:#F59E0B;--role-accent2:#FCD34D;--role-soft:rgba(245,158,11,.13);--role-ring:rgba(245,158,11,.30);
+}
+html[data-theme="dark"] .v19-shell[data-v19="hikaye"],
+html[data-theme="dark"] .v19-app[data-v19="hikaye"]{
+  --v19-bg:#0C0C10;--v19-side:#111117;--v19-card:#171720;--v19-tile:#1F1F2B;
+  --v19-border:rgba(255,255,255,.085);--v19-border-hi:rgba(129,140,248,.30);
+  --v19-ink:#F3F4F8;--v19-mute:#9496A8;
+  --role-accent:#818CF8;--role-accent2:#A5B4FC;--role-soft:rgba(129,140,248,.14);--role-ring:rgba(129,140,248,.30);
+}
+.v19-app[data-v19="radar"]{
+  --v19-bg:#0B110E;--v19-side:#101814;--v19-card:#141F1A;--v19-tile:#1A2721;
+  --v19-border:rgba(212,163,89,.18);--v19-border-hi:rgba(212,163,89,.36);
+  --v19-ink:#F2ECE0;--v19-mute:#98A79A;
+  --role-accent:#D4A359;--role-accent2:#E8C382;--role-soft:rgba(212,163,89,.14);--role-ring:rgba(212,163,89,.30);
+  background:var(--v19-bg)!important;color:var(--v19-ink)!important;
+}
+
+/* 2. Ağır gölge yerine ince 1px kenarlıklı net yüzeyler */
+html[data-theme="dark"] .v19-app .card,
+html[data-theme="dark"] .v19-app .scard,
+html[data-theme="dark"] .v19-app .kpi,
+html[data-theme="dark"] .v19-app .weeknav,
+html[data-theme="dark"] .v19-app .daycard,
+html[data-theme="dark"] .v19-app .pwabanner,
+html[data-theme="dark"] .v19-app .v19-kcmd,
+.v19-app[data-v19="radar"] .card,
+.v19-app[data-v19="radar"] .scard,
+.v19-app[data-v19="radar"] .kpi,
+.v19-app[data-v19="radar"] .pwabanner{
+  background:var(--v19-card)!important;
+  border:1px solid var(--v19-border)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.35)!important;
+}
+html[data-theme="dark"] .v19-app .scard:hover,
+.v19-app[data-v19="radar"] .scard:hover{
+  border-color:var(--v19-border-hi)!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.38)!important;
+}
+html[data-theme="dark"] .v19-app .scard .stat,
+html[data-theme="dark"] .v19-app .stats3 div,
+.v19-app[data-v19="radar"] .scard .stat,
+.v19-app[data-v19="radar"] .stats3 div{
+  background:var(--v19-tile)!important;
+  border:1px solid var(--v19-border)!important;
+}
+
+/* 3. Öğrenci adı, başlık ve rakam hiyerarşisi (mavi yerine net kırık beyaz) */
+html[data-theme="dark"] .v19-app .scard .nm,
+html[data-theme="dark"] .v19-app .shead .nm,
+html[data-theme="dark"] .v19-app .pagehead h1,
+html[data-theme="dark"] .v19-app .h2,
+html[data-theme="dark"] .v19-app .kpi b,
+html[data-theme="dark"] .v19-app .scard .stat b,
+html[data-theme="dark"] .v19-app .ringwrap b,
+.v19-app[data-v19="radar"] .scard .nm,
+.v19-app[data-v19="radar"] .shead .nm{
+  color:#F9FAFB!important;
+  font-weight:700;
+}
+html[data-theme="dark"] .v19-app .scard .stat small,
+html[data-theme="dark"] .v19-app .kpi small,
+html[data-theme="dark"] .v19-app .sub,
+html[data-theme="dark"] .v19-app .hint{
+  color:var(--v19-mute)!important;
+}
+
+/* 4. Parlayan bembeyaz avatar kutularını ve %0 halkasını yumuşat */
+html[data-theme="dark"] .v19-app .avatar,
+.v19-app[data-v19="radar"] .avatar{
+  background:rgba(255,255,255,.07)!important;
+  color:#E5E7EB!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] .v19-app .ringwrap svg circle:first-child,
+.v19-app[data-v19="radar"] .ringwrap svg circle:first-child{
+  stroke:rgba(255,255,255,.11)!important;
+}
+html[data-theme="dark"] .v19-app .ringwrap svg circle:nth-child(2),
+.v19-app[data-v19="radar"] .ringwrap svg circle:nth-child(2){
+  stroke:var(--role-accent)!important;
+}
+html[data-theme="dark"] .v19-app .v19-sbar,
+.v19-app[data-v19="radar"] .v19-sbar{
+  background:rgba(255,255,255,.07)!important;
+}
+html[data-theme="dark"] .v19-app .v19-sbar i,
+.v19-app[data-v19="radar"] .v19-sbar i{
+  background:var(--role-accent)!important;
+}
+
+/* 5. Kart içi renk kalabalığını bitir: sakin, şeffaf zeminli rozet & etiketler */
+html[data-theme="dark"] .v19-app .tag,
+.v19-app[data-v19="radar"] .tag{
+  background:rgba(255,255,255,.06)!important;
+  color:#D1D5DB!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+}
+html[data-theme="dark"] .v19-app .tag.lgs,
+.v19-app[data-v19="radar"] .tag.lgs{
+  background:rgba(245,158,11,.11)!important;
+  color:#FBBF24!important;
+  border:1px solid rgba(245,158,11,.22)!important;
+}
+html[data-theme="dark"] .v19-app .tag.koc,
+.v19-app[data-v19="radar"] .tag.koc{
+  background:rgba(255,255,255,.05)!important;
+  color:#CBD5E1!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+}
+html[data-theme="dark"] .v19-app .badge.green,
+.v19-app[data-v19="radar"] .badge.green{
+  background:rgba(34,197,94,.11)!important;
+  color:#4ADE80!important;
+  border:1px solid rgba(34,197,94,.22)!important;
+}
+html[data-theme="dark"] .v19-app .badge.orange,
+html[data-theme="dark"] .v19-app .badge.kv16,
+.v19-app[data-v19="radar"] .badge.orange,
+.v19-app[data-v19="radar"] .badge.kv16{
+  background:rgba(245,158,11,.10)!important;
+  color:#FCD34D!important;
+  border:1px solid rgba(245,158,11,.20)!important;
+}
+html[data-theme="dark"] .v19-app .badge.red,
+.v19-app[data-v19="radar"] .badge.red{
+  background:rgba(239,68,68,.12)!important;
+  color:#FCA5A5!important;
+  border:1px solid rgba(239,68,68,.24)!important;
+}
+
+/* 6. Sakin WhatsApp & ghost butonları (göz alan parlak yeşil/mavi yok) */
+html[data-theme="dark"] .v19-app .btn.ghost,
+.v19-app[data-v19="radar"] .btn.ghost{
+  background:rgba(255,255,255,.04)!important;
+  color:#E5E7EB!important;
+  border:1px solid var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .btn.ghost:hover,
+.v19-app[data-v19="radar"] .btn.ghost:hover{
+  background:rgba(255,255,255,.08)!important;
+  border-color:var(--v19-border-hi)!important;
+  color:#FFFFFF!important;
+}
+html[data-theme="dark"] .v19-app .btn.wa,
+.v19-app[data-v19="radar"] .btn.wa{
+  background:rgba(34,197,94,.12)!important;
+  color:#4ADE80!important;
+  border:1px solid rgba(34,197,94,.25)!important;
+}
+html[data-theme="dark"] .v19-app .btn.wa:hover,
+.v19-app[data-v19="radar"] .btn.wa:hover{
+  background:rgba(34,197,94,.20)!important;
+  color:#86EFAC!important;
+}
+html[data-theme="dark"] .v19-app:not([data-v19="radar"]) .btn:not(.ghost):not(.wa):not(.red){
+  background:var(--role-accent)!important;
+  color:#0B0D11!important;
+  font-weight:700;
+  border:1px solid transparent!important;
+}
+
+/* 7. Sol menüde neon mor parıltıyı kaldır: ince sol şeritli sakin aktif sekme */
+html[data-theme="dark"] .v19-app .side,
+.v19-app[data-v19="radar"] .side{
+  background:var(--v19-side)!important;
+  border-right:1px solid var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .side .logo{color:#F9FAFB!important}
+html[data-theme="dark"] .v19-app .side .qsside{
+  background:rgba(255,255,255,.04)!important;
+  color:#D1D5DB!important;
+  border:1px solid var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .side nav button{
+  color:#9CA3AF!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] .v19-app .side nav button:hover{
+  background:rgba(255,255,255,.05)!important;
+  color:#F3F4F6!important;
+}
+html[data-theme="dark"] .v19-app .side nav button.on,
+.v19-app[data-v19="radar"] .side nav button.on{
+  background:var(--role-soft)!important;
+  color:#FFFFFF!important;
+  box-shadow:inset 3px 0 0 var(--role-accent)!important;
+  border:1px solid var(--role-ring)!important;
+}
+html[data-theme="dark"] .v19-app .side .foot{
+  background:rgba(255,255,255,.03)!important;
+  border:1px solid var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .side .foot button{
+  background:rgba(255,255,255,.04)!important;
+  color:#E5E7EB!important;
+  border:1px solid var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .side .foot .v19-swb.on{
+  background:var(--role-soft)!important;
+  color:#FFFFFF!important;
+  border-color:var(--role-accent)!important;
+}
+
+/* 8. Tablo, Kaynak Takibi, Modal & Form alanları koyu mod uyumu */
+html[data-theme="dark"] .v19-app .ksec,
+html[data-theme="dark"] .v19-app .ksec.ky{
+  background:var(--v19-tile)!important;
+  color:var(--v19-ink)!important;
+  border:1px solid var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .xt th,
+html[data-theme="dark"] .v19-app .kytable thead .st0,
+html[data-theme="dark"] .v19-app .kytable thead .st1,
+html[data-theme="dark"] .v19-app .kytable th.ky{
+  background:var(--v19-tile)!important;
+  color:#E5E7EB!important;
+  border-color:var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .xt td,
+html[data-theme="dark"] .v19-app .kytable .st0,
+html[data-theme="dark"] .v19-app .kytable .st1{
+  background:var(--v19-card)!important;
+  color:var(--v19-ink)!important;
+  border-color:var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .xt tr.alt td,
+html[data-theme="dark"] .v19-app .kytable tr.alt .st0,
+html[data-theme="dark"] .v19-app .kytable tr.alt .st1,
+html[data-theme="dark"] .v19-app .kytable td.na{
+  background:rgba(255,255,255,.025)!important;
+}
+html[data-theme="dark"] .v19-app .chip{
+  background:rgba(255,255,255,.04)!important;
+  color:#9CA3AF!important;
+  border:1px solid var(--v19-border)!important;
+}
+html[data-theme="dark"] .v19-app .chip.on{
+  background:var(--role-soft)!important;
+  color:#FFFFFF!important;
+  border-color:var(--role-accent)!important;
+}
+html[data-theme="dark"] .v19-app input,
+html[data-theme="dark"] .v19-app select,
+html[data-theme="dark"] .v19-app textarea,
+html[data-theme="dark"] .v19-app .inp{
+  background:var(--v19-bg)!important;
+  color:var(--v19-ink)!important;
+  border:1px solid var(--v19-border)!important;
+}
+html[data-theme="dark"] .modal-box,
+html[data-theme="dark"] .modal .box{
+  background:#141820!important;
+  color:#F3F4F6!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+}
+
+
+/* ========== v20 Paket 1 & Paket 2: Sade Giriş, Mobil Düzeltmeler & Sürükle-Bırak Menü ========== */
+
+/* Genel yatay taşma kilidi */
+html,body{max-width:100%;overflow-x:hidden}
+
+/* Paket 1: Sade giriş alt link satırı */
+.v20-lglinks{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px;font-size:12.5px;color:#64748B}
+.v20-lglinks button,.v20-lglinks a{background:none!important;border:none!important;padding:2px 4px!important;margin:0!important;font:inherit;font-weight:700;color:var(--role-accent,#4F46E5);text-decoration:none;cursor:pointer;min-height:auto!important;width:auto!important;box-shadow:none!important}
+.v20-lglinks button:hover,.v20-lglinks a:hover{text-decoration:underline}
+.v19-shell[data-v19="radar"] .v20-lglinks{color:#98A79A}
+.v19-shell[data-v19="radar"] .v20-lglinks button,.v19-shell[data-v19="radar"] .v20-lglinks a{color:#E8C382}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v20-lglinks{color:#9CA3AF}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v20-lglinks button,
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]) .v20-lglinks a{color:#93C5FD}
+
+/* Paket 1: Mobilde doğrudan giriş kutusu (sol illüstrasyon gizli) */
+@media (max-width:760px){
+  .v19-stage{grid-template-columns:1fr!important;padding:16px 14px 24px!important;align-items:center!important}
+  .v19-stage > section:first-child{display:none!important}
+  .v19-topbar{padding:10px 14px!important;gap:8px!important}
+  .v19-brand span{font-size:14.5px!important}
+  .v19-cd{font-size:11.5px!important;padding:5px 10px!important}
+}
+
+/* Paket 2: KPI daire çakışmasını düzelt */
+.kpi{overflow:hidden}
+.kpi > *{position:relative;z-index:1}
+.kpi:before{z-index:0!important;pointer-events:none!important;width:46px!important;height:46px!important;right:-14px!important;top:-14px!important;opacity:.32!important}
+
+/* Paket 2: PWA banner buton kontrastı */
+.pwabanner .btn{background:#4F46E5!important;color:#FFFFFF!important;border:1px solid transparent!important;font-weight:800!important}
+.v19-app[data-v19="radar"] .pwabanner .btn{background:#D4A359!important;color:#0B110E!important}
+
+/* Paket 2: Mobil "Tüm Bölümler" modalı ve üst bar taşma düzeltmesi */
+@media (max-width:640px){
+  .ov .modal,.modal{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;max-height:86dvh!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;padding:18px 14px!important}
+  .v19-mgrid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+  .v19-mitem{min-width:0!important;padding:10px 8px!important;font-size:13px!important;white-space:normal!important;word-break:break-word!important}
+  .modal .v19-sidelang{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+  .modal .v19-sidelang button{width:100%!important;min-width:0!important;justify-content:center!important}
+  header.top{overflow:hidden!important;gap:6px!important;padding:10px 10px!important}
+  header.top .logo{white-space:nowrap!important;font-size:15px!important;gap:6px!important;flex-shrink:0!important}
+  header.top .logo img{width:26px!important;height:26px!important}
+  header.top .userchip{gap:4px!important;min-width:0!important;overflow:hidden!important}
+  header.top .icb,header.top button{min-height:34px!important;padding:0 8px!important}
+  header.top .icb{width:34px!important;height:34px!important;padding:0!important}
+  header.top [data-action="vmode17"],header.top .vm17,header.top .vmode17,header.top .nmx{display:none!important}
+}
+
+/* Paket 2: Sol menü sürükle-bırak görsel geri bildirimi */
+.side nav button[data-action="nav"]{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:transform .12s ease,opacity .12s ease}
+.side nav button[data-action="nav"]:active{cursor:grabbing}
+body.v20-nav-dragging,body.v20-nav-dragging *{cursor:grabbing!important;user-select:none!important}
+.side nav button.v20-dragging{opacity:.5;transform:scale(.98);box-shadow:0 6px 18px rgba(0,0,0,.22)!important}
+.side nav button.v20-drop-before{box-shadow:inset 0 2.5px 0 var(--role-accent,#4F46E5)!important}
+.side nav button.v20-drop-after{box-shadow:inset 0 -2.5px 0 var(--role-accent,#4F46E5)!important}
+
+
+/* ========== v20 Paket 3: İsteğe Bağlı Oyunlaştırma Görünümleri ========== */
+.v20-gbar{background:var(--card,#fff);border:1px solid rgba(15,23,42,.08);border-radius:18px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.v20-gmain{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.v20-glvl{display:flex;flex-direction:column;min-width:96px}
+.v20-glvl b{font-size:18px;font-weight:900;color:var(--role-accent,#4F46E5);line-height:1.1}
+.v20-glvl span{font-size:12px;font-weight:700;color:var(--mute,#64748B)}
+.v20-gprog{flex:1;min-width:170px}
+.v20-gptop{display:flex;justify-content:space-between;font-size:12px;color:var(--mute,#64748B);margin-bottom:5px;font-weight:700}
+.v20-gptop b{color:var(--ink,#0F172A)}
+.v20-gtrack{height:10px;border-radius:99px;background:rgba(15,23,42,.08);overflow:hidden}
+.v20-gtrack i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--role-accent,#4F46E5),var(--role-accent2,#6366F1));transition:width .35s ease}
+.v20-gstreak{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25)}
+.v20-gstreak b{font-size:16px;font-weight:900;color:#B45309;line-height:1.1}
+.v20-gstreak small{font-size:10.5px;font-weight:700;color:#92400E}
+.v20-gbadges{display:flex;flex-wrap:wrap;gap:6px}
+.v20-gbadge{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;border:1px solid rgba(15,23,42,.09);color:var(--mute,#64748B);opacity:.55;filter:grayscale(1)}
+.v20-gbadge.on{opacity:1;filter:none;background:var(--role-soft,#EEF2FF);color:var(--role-accent,#4F46E5);border-color:var(--role-ring,rgba(79,70,229,.25))}
+.v20-gleaders{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.v20-glead{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:10px;background:rgba(15,23,42,.04);border:1px solid rgba(15,23,42,.08);color:var(--ink,#0F172A)}
+.v20-gcardbadge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--role-soft,#EEF2FF);color:var(--role-accent,#4F46E5);border:1px solid var(--role-ring,rgba(79,70,229,.2))}
+.v20-gcardbadge span{opacity:.8;font-weight:700}
+
+/* Koyu mod & Radar uyumu */
+html[data-theme="dark"] .v20-gbar,.v19-app[data-v19="radar"] .v20-gbar{background:var(--v19-card,#141820)!important;border-color:var(--v19-border,rgba(255,255,255,.09))!important;color:var(--v19-ink,#F3F4F6)!important}
+html[data-theme="dark"] .v20-gptop b,.v19-app[data-v19="radar"] .v20-gptop b{color:#F9FAFB}
+html[data-theme="dark"] .v20-gtrack,.v19-app[data-v19="radar"] .v20-gtrack{background:rgba(255,255,255,.09)}
+html[data-theme="dark"] .v20-gstreak,.v19-app[data-v19="radar"] .v20-gstreak{background:rgba(245,158,11,.13);border-color:rgba(245,158,11,.28)}
+html[data-theme="dark"] .v20-gstreak b,.v19-app[data-v19="radar"] .v20-gstreak b{color:#FCD34D}
+html[data-theme="dark"] .v20-gstreak small,.v19-app[data-v19="radar"] .v20-gstreak small{color:#FBBF24}
+html[data-theme="dark"] .v20-gbadge,.v19-app[data-v19="radar"] .v20-gbadge{border-color:rgba(255,255,255,.1);color:#9CA3AF}
+html[data-theme="dark"] .v20-glead,.v19-app[data-v19="radar"] .v20-glead{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:#F3F4F6}
+
+/* +15 XP uçuş & hafif konfeti */
+@keyframes v20XpUp{0%{opacity:1;transform:translate(-50%,-10px) scale(.9)}100%{opacity:0;transform:translate(-50%,-56px) scale(1.12)}}
+.v20-xppop{position:fixed;z-index:9999;pointer-events:none;font-size:15px;font-weight:900;color:#10B981;text-shadow:0 2px 10px rgba(0,0,0,.28);animation:v20XpUp .92s ease-out forwards}
+@keyframes v20ConfFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(82vh) rotate(540deg);opacity:0}}
+.v20-conf{position:fixed;top:0;width:8px;height:14px;border-radius:2px;z-index:9998;pointer-events:none;animation:v20ConfFall 1.55s ease-in forwards}
+
+
+/* ========== v20 Paket 4: 4 Tasarım Diline Özel Yaşayan Sahneler ========== */
+.v20-scene{margin-bottom:4px}
+
+/* Kasaba: 3 bina kartı */
+.v20-sc-kasaba{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v20-bcard{background:var(--role-soft,#EEF2FF);border:1px solid var(--role-ring,rgba(79,70,229,.2));border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.v20-bcard b{font-size:13px;font-weight:900;color:var(--ink,#0F172A)}
+.v20-bcard small{font-size:11.5px;font-weight:700;color:var(--mute,#64748B)}
+.v20-bcard i{display:block;height:6px;margin-top:4px;border-radius:99px;background:rgba(15,23,42,.1);position:relative;overflow:hidden}
+.v20-bcard i:after{content:"";position:absolute;inset:0;width:var(--p,20%);background:var(--role-accent,#4F46E5);border-radius:99px}
+@media (max-width:640px){.v20-sc-kasaba{grid-template-columns:1fr}}
+
+/* Yolculuk: yatay kesikli yol & hareketli konum pini */
+.v20-sc-yol{padding:24px 10px 22px}
+.v20-road{position:relative;height:8px;border-radius:99px;background:#CBD5E1}
+.v20-rdash{position:absolute;inset:3px 6px 3px 6px;background:repeating-linear-gradient(90deg,#fff 0 8px,transparent 8px 16px);opacity:.85}
+.v20-rstop{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#B45309;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.v20-rstop.end{background:#EF4444}
+.v20-rstop em{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;font-weight:800;white-space:nowrap;color:var(--mute,#64748B)}
+.v20-rpin{position:absolute;bottom:14px;transform:translateX(-50%);font-size:11.5px;font-weight:900;white-space:nowrap;padding:3px 8px;border-radius:99px;background:#B45309;color:#fff;box-shadow:0 3px 10px rgba(180,83,9,.35)}
+
+/* Hikaye: yatay kaydırılabilir gradyan halkalar */
+.v20-sc-hikaye{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+.v20-hring{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;background:none!important;border:none!important;padding:0!important;cursor:pointer;min-width:54px}
+.v20-hring span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--ink,#0F172A);background:var(--card,#fff);border:3px solid #CBD5E1}
+.v20-hring.ok span{border-color:transparent;background:linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,linear-gradient(135deg,#6366F1,#10B981) border-box}
+.v20-hring.warn span{border-color:transparent;background:linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,linear-gradient(135deg,#F59E0B,#EF4444) border-box}
+.v20-hring small{font-size:11px;font-weight:700;color:var(--mute,#64748B);max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Radar: dönen mini radar & monospace telemetri */
+.v20-sc-radar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;background:#0B110E;border:1px solid rgba(212,163,89,.26)}
+@keyframes v20RadarSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.v20-rsweep{flex-shrink:0;animation:v20RadarSpin 4.5s linear infinite}
+.v20-rmono{display:flex;flex-wrap:wrap;gap:8px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#A9B6AA;letter-spacing:.05em}
+.v20-rmono b{color:#E8C382}
+
+/* Koyu mod uyumu */
+html[data-theme="dark"] .v20-bcard{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] .v20-bcard b{color:#F9FAFB}
+html[data-theme="dark"] .v20-bcard i{background:rgba(255,255,255,.1)}
+html[data-theme="dark"] .v20-road{background:#2D333B}
+html[data-theme="dark"] .v20-hring span{color:#F9FAFB;background:var(--v19-card,#171720)}
+html[data-theme="dark"] .v20-hring.ok span{background:linear-gradient(var(--v19-card,#171720),var(--v19-card,#171720)) padding-box,linear-gradient(135deg,#818CF8,#34D399) border-box}
+html[data-theme="dark"] .v20-hring.warn span{background:linear-gradient(var(--v19-card,#171720),var(--v19-card,#171720)) padding-box,linear-gradient(135deg,#F59E0B,#EF4444) border-box}
+
 </style>
 </head>
 <body>
@@ -2646,6 +3130,7 @@ function v19Lang(){
   return (window.innerWidth&&window.innerWidth<760)?'hikaye':'kasaba';
 }
 function v19SyncTheme(){
+  try{document.documentElement.dataset.gamify=v20GamifyOn()?'1':'0';}catch(e){}
   const role=S.role||S.loginTab||'ogr';
   document.body.dataset.role=role;
   document.body.dataset.v19=v19Lang();
@@ -2726,11 +3211,12 @@ function render(){
   }
   if(typeof v16Nav==='function') v16Nav(nav,s,coach,parent);   /* v16 */
   if(typeof v17FilterNav==='function') v17FilterNav(nav,s,coach,parent);   /* v17 */
+  const _v20Ctx=v20NavCtx(s,coach,parent); v20ApplyNavOrder(nav,_v20Ctx);
   const showNav=nav.length>1;
   const who=coach?D.coachName:S.role==='veli'?(String(s.ad).split(' ')[0]+' · Veli'):s.ad;
   const mkNavBtn=n=>`<button class="${S.view===n[0]?'on':''}" data-action="nav" data-v="${n[0]}"><span class="ic">${n[2]}</span>${n[1]}${navBadge(n[0])}</button>`;
   let navHtml='';
-  if(coach&&!s){
+  if(coach&&!s&&!v20HasNavOrder(_v20Ctx)){
     const gMap={panel:'TAKİP',bildirim:'TAKİP',sira:'TAKİP',mesajlar:'TAKİP',randevu:'TAKİP',evde:'İÇERİK',katalog:'İÇERİK',gelir:'YÖNETİM',koclar:'YÖNETİM',kurum:'YÖNETİM'};
     const groups={TAKİP:[],İÇERİK:[],YÖNETİM:[]};
     nav.forEach(n=>{(groups[gMap[n[0]]||'YÖNETİM']).push(n)});
@@ -2745,11 +3231,11 @@ function render(){
   root.innerHTML=`<div class="app v19-app ${showNav?'hasnav':''}" data-v19="${lang}">
     <aside class="side"><div class="logo">${sideLogo}<span>Kukul Hoca</span><button type="button" class="side-tog18" data-action="side18" title="Sol menüyü gizle" aria-label="Sol menüyü gizle">◀</button></div>
       ${coach&&typeof qsButton==='function'&&STUDENTS.length?'<button class="qsside" data-action="qsac">'+ICON.search+'<span>Öğrenci ara</span><kbd>Ctrl K</kbd></button>':''}<nav>${navHtml}</nav>
-      <div class="foot"><div class="v19-fhead"><div><b>${esc(who)}</b><span class="v19-fsub">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span></div><div class="v19-fquick"><button type="button" data-action="v19langopen" title="Tasarım dili">🎨</button><button type="button" data-action="tema15" title="${dk?'Açık moda geç':'Koyu moda geç'}">${dk?'☀️':'🌙'}</button></div></div><details class="v19-fmore"><summary>⚙️ Görünüm &amp; Araçlar</summary><div class="v19-fmore-body">${v19SideLangHTML()}${typeof v14SideExtra==='function'?v14SideExtra():''}${typeof v15TopToggles==='function'?'<div class="side15">'+v15TopToggles()+'</div>':''}${modBtn}</div></details><div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
+      <div class="foot"><div class="v19-fhead"><div><b>${esc(who)}</b><span class="v19-fsub">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span></div><div class="v19-fquick"><button type="button" data-action="v19langopen" title="Tasarım dili">🎨</button><button type="button" data-action="tema15" title="${dk?'Açık moda geç':'Koyu moda geç'}">${dk?'☀️':'🌙'}</button></div></div><details class="v19-fmore"><summary>⚙️ Görünüm &amp; Araçlar</summary><div class="v19-fmore-body">${v19SideLangHTML()}${typeof v14SideExtra==='function'?v14SideExtra():''}${typeof v15TopToggles==='function'?'<div class="side15">'+v15TopToggles()+'</div>':''}${modBtn}<button type="button" data-action="v20gamifytog" title="İsteğe bağlı oyunlaştırma modunu aç/kapat">${v20GamifyOn()?"🎮 Oyunlaştırma: Açık":"🎮 Oyunlaştırma: Kapalı"}</button><button type="button" data-action="v20navreset" title="Sol menü sırasını varsayılana döndür">↺ Menü Sırasını Sıfırla</button></div></details><div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
     <div class="content">
       <button type="button" class="side-open18" data-action="side18" title="Sol menüyü aç" aria-label="Sol menüyü aç">☰ Menü</button>
       <header class="top"><div class="logo">${logo('white','',32)}Kukul Hoca</div><div class="userchip">${coach&&typeof qsButton==='function'?qsButton():''}<button class="icb" data-action="v19langmodal" title="Tasarım dili seç" aria-label="Tasarım dili">🎨</button>${coach?'<button class="icb" data-action="moduller17" title="Modüller" aria-label="Modüller">⚙️</button>':''}${typeof v15TopToggles==='function'?v15TopToggles():''}<span class="nmx">${esc(who)}</span><button class="icb" data-action="pw" aria-label="Şifre değiştir">${ICON.key}</button><button data-action="logout">Çıkış</button></div></header>
-      <main class="main" id="main">${v19ShellTopStrip(nav)}${typeof v17OdakBanner==='function'?v17OdakBanner():''}${typeof v14Banner==='function'?v14Banner():''}${viewHTML()}</main>
+      <main class="main" id="main">${v19ShellTopStrip(nav)}${typeof v17OdakBanner==='function'?v17OdakBanner():''}${typeof v14Banner==='function'?v14Banner():''}${v20GamifyTopHTML(s,coach,parent)}${viewHTML()}</main>
     </div>
     ${showNav?`<nav class="bottom">${bottomHtml}</nav>`:''}
   </div>`;
@@ -2865,11 +3351,12 @@ function v19LoginCardHTML(t,info,pre,pwaOk,lang){
     <label class="f" for="lg-k">Kullanıcı kodu</label><input class="inp" id="lg-k" value="${pre}" placeholder="${info[1]}" autocomplete="username" autocapitalize="characters" spellcheck="false">
     <label class="f" for="lg-p">Şifre</label><div class="lgpw17"><input class="inp" id="lg-p" type="password" placeholder="••••••••" autocomplete="current-password"><button type="button" data-action="pwvis17" aria-label="Şifreyi göster">👁</button></div>
     <button type="submit" class="v19-btn" data-action="login" id="lg-btn">Giriş Yap →</button>
-    <div class="v19-card-acts">
-      <button type="button" class="v19-act-trial" data-action="onkayit16">🎓 Ücretsiz Deneme</button>
-      <a class="v19-guide" href="${esc(guideUrl(t))}" target="_blank" rel="noopener">📘 ${t==='koc'?'Koç':t==='veli'?'Veli':'Öğrenci'} Kılavuzu</a>
+    <div class="v20-lglinks">
+      <button type="button" data-action="onkayit16">Ücretsiz Deneme</button>
+      <span aria-hidden="true">·</span>
+      <a href="${esc(guideUrl(t))}" target="_blank" rel="noopener">${t==='koc'?'Koç':t==='veli'?'Veli':'Öğrenci'} Kılavuzu</a>
+      ${pwaOk?'<span aria-hidden="true">·</span><button type="button" data-action="pwakur">Uygulamayı Kur</button>':''}
     </div>
-    ${pwaOk?'<button type="button" class="lg-pwa18" data-action="pwakur">📲 Uygulama Olarak Kur</button>':''}
     <div class="note">Kullanıcı kodu ve şifreni koçun Kukul Hoca verir.</div>
   </form>`;
 }
@@ -2889,7 +3376,6 @@ function loginHTML(){
     <div class="v19-brand">${logo(lang==='radar'||lang==='hikaye'||dk?'white':'dark','',34)}<span>KUKUL HOCA KOÇLUK</span></div>
     <div class="v19-cd">⏱ LGS'ye ${lgsG} Gün • YKS'ye ${yksG} Gün</div>
     <div class="v19-tools">
-      <div class="v19-langsw" role="group" aria-label="Tasarım dili">${[['kasaba','🏘 Kasaba'],['yolculuk','🛣 Yolculuk'],['hikaye','📱 Hikaye'],['radar','📡 Radar']].map(x=>`<button type="button" class="${lang===x[0]?'on':''}" data-action="v19lang" data-l="${x[0]}">${x[1]}</button>`).join('')}</div>
       <button type="button" class="v19-dkbtn" data-action="tema15" title="Açık / Koyu Mod">${dk?'☀️':'🌙'}</button>
     </div>
   </header>`;
@@ -2965,7 +3451,7 @@ function loginHTML(){
           <circle cx="295" cy="185" r="9" fill="#2563EB"/><text x="312" y="190" font-size="12" font-weight="800" fill="#1E293B">📋 Haftalık Görevler</text>
           <circle cx="255" cy="125" r="9" fill="#059669"/><text x="98" y="130" font-size="12" font-weight="800" fill="#1E293B">📈 Deneme &amp; Net Analizi</text>
           <circle class="v19-yol-dot" cx="310" cy="65" r="10" fill="var(--role-accent)"/><text x="152" y="70" font-size="12" font-weight="900" fill="var(--role-accent)">📍 Şu An (%${yolPct})</text>
-          <circle cx="455" cy="45" r="12" fill="#EF4444"/><text x="392" y="24" font-size="12.5" font-weight="900" fill="#B91C1C">🏁 Sınav Günü (${lgsG}g / ${yksG}g)</text>
+          <circle cx="455" cy="45" r="12" fill="#EF4444"/><text x="468" y="24" text-anchor="end" font-size="12.5" font-weight="900" fill="#B91C1C">🏁 Sınav Günü (${lgsG}g / ${yksG}g)</text>
         </svg>
         ${feats}
       </section>
@@ -3035,7 +3521,7 @@ function panelHTML(){
       <div class="stats">
         <div class="stat"><small>${s.tur==='LGS'?'SON LGS NETİ':'SON TYT NETİ'}</small><b>${n?fmt(n.v):'—'}</b>${n&&n.delta?`<em class="${n.delta<0?'dn':''}">${n.delta>=0?'▲':'▼'} ${fmt(Math.abs(n.delta))}</em>`:''}</div>
         <div class="stat"><small>GECİKEN GÖREV</small>${w.late?`<span class="badge red">⚠ ${w.late} görev</span>`:`<span class="badge green">✓ Yok</span>`}</div>
-      </div>${typeof v18KopmaBadge==='function'?v18KopmaBadge(s,w):''}${typeof v18NabizRozet==='function'?v18NabizRozet(s):''}${typeof v18KuralRozet==='function'?v18KuralRozet(s):''}${typeof paketRozet==='function'?paketRozet(s):''}${typeof kvkkRozet16==='function'&&newApi16()?'<div class="kv16row">'+kvkkRozet16(s)+'</div>':''}
+      </div>${typeof v18KopmaBadge==='function'?v18KopmaBadge(s,w):''}${typeof v18NabizRozet==='function'?v18NabizRozet(s):''}${typeof v18KuralRozet==='function'?v18KuralRozet(s):''}${typeof paketRozet==='function'?paketRozet(s):''}${typeof kvkkRozet16==='function'&&newApi16()?'<div class="kv16row">'+kvkkRozet16(s)+'</div>':''}${v20GamifyCardBadge(s)}
       <div class="acts"><button class="btn ghost sm" data-action="editstu" data-id="${esc(s.id)}">Düzenle</button><button class="btn wa sm" data-action="wa" data-id="${esc(s.id)}">WhatsApp</button><button class="btn ghost sm" data-action="rapor" data-id="${esc(s.id)}">Veliye rapor</button><button class="btn ghost sm" data-action="karne18" data-id="${esc(s.id)}">📄 PDF Karne</button></div>
     </div>`}).join('');
   const td=dateOf(TODAY_IDX), lang=v19Lang();
@@ -7660,6 +8146,8 @@ document.addEventListener('click',e=>{
    case 'v19spot': S.loginTab=el.dataset.t||'ogr';render();setTimeout(()=>{const k=$('#lg-k');if(k)k.focus()},40);if(el.dataset.msg)toast(el.dataset.msg);break;
    case 'v19langmodal': v19LangModal();break;
    case 'v19more': v19MoreModal();break;
+   case 'v20navreset': v20ResetNavOrder();break;
+   case 'v20gamifytog': v20ToggleGamify();break;
    case 'v19morenav': closeModal();S.parentPreview=false;S.view=el.dataset.v;if(S.view==='panel'||S.view==='koclar'||(S.role==='koc'&&typeof V11_KOC_VIEWS!=='undefined'&&V11_KOC_VIEWS.includes(S.view)&&S.view!=='evde'&&S.view!=='katalog'))S.sid=null;if(typeof v13NavRefresh==='function')v13NavRefresh(S.view);render();window.scrollTo(0,0);break;
    case 'login': e.preventDefault();doLogin();break;
    case 'logout': doLogout();break;
@@ -8764,6 +9252,329 @@ function v18SesNotKaydet(s,mon,btn){
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__khBip = e; });
   window.addEventListener('appinstalled', function(){ window.__khBip = null; });
 })();
+
+/* ========== v20 Paket 2: Sol Menü Doğrudan Sürükle-Bırak Sıralama ========== */
+function v20NavCtx(s,coach,parent){
+  if(coach&&!s) return 'koc_main';
+  if(coach&&s) return 'koc_stu';
+  if(parent) return 'veli';
+  return 'ogr';
+}
+function v20NavKey(ctx){ return 'kh_navorder_'+(ctx||'koc_main'); }
+function v20GetNavOrder(ctx){
+  try{ const r=localStorage.getItem(v20NavKey(ctx)); const a=r?JSON.parse(r):null; return Array.isArray(a)?a:null; }catch(e){ return null; }
+}
+function v20HasNavOrder(ctx){ const a=v20GetNavOrder(ctx); return !!(a&&a.length); }
+function v20ApplyNavOrder(nav,ctx){
+  const ord=v20GetNavOrder(ctx);
+  if(!ord||!ord.length||!Array.isArray(nav)) return nav;
+  const idx=id=>{ const i=ord.indexOf(id); return i===-1?9999:i; };
+  nav.sort((a,b)=>idx(a[0])-idx(b[0]));
+  return nav;
+}
+function v20CurCtx(){
+  try{
+    const s=typeof stu==='function'?stu():null;
+    const coach=typeof S!=='undefined'&&S.role==='koc';
+    const parent=typeof S!=='undefined'&&(S.role==='veli'||S.parentPreview);
+    return v20NavCtx(s,coach,parent);
+  }catch(e){ return 'koc_main'; }
+}
+function v20ResetNavOrder(){
+  try{ localStorage.removeItem(v20NavKey(v20CurCtx())); }catch(e){}
+  if(typeof toast==='function') toast('Menü sırası sıfırlandı.');
+  if(typeof render==='function') render();
+}
+(function(){
+  let drag=null, suppressClick=false;
+  document.addEventListener('pointerdown',function(ev){
+    if(ev.button!==0 && ev.pointerType==='mouse') return;
+    const btn=ev.target.closest&&ev.target.closest('.side nav button[data-action="nav"][data-v]');
+    if(!btn) return;
+    const navEl=btn.closest('nav');
+    if(!navEl) return;
+    drag={btn,navEl,startY:ev.clientY,pointerId:ev.pointerId,active:false,target:null,before:true};
+  },true);
+
+  document.addEventListener('pointermove',function(ev){
+    if(!drag||ev.pointerId!==drag.pointerId) return;
+    const dy=ev.clientY-drag.startY;
+    if(!drag.active){
+      if(Math.abs(dy)<6) return;
+      drag.active=true;
+      drag.btn.classList.add('v20-dragging');
+      document.body.classList.add('v20-nav-dragging');
+      try{ drag.btn.setPointerCapture(ev.pointerId); }catch(e){}
+    }
+    ev.preventDefault();
+    const items=[...drag.navEl.querySelectorAll('button[data-action="nav"][data-v]')];
+    items.forEach(b=>b.classList.remove('v20-drop-before','v20-drop-after'));
+    let chosen=null, before=true;
+    for(const b of items){
+      if(b===drag.btn) continue;
+      const r=b.getBoundingClientRect();
+      if(ev.clientY < r.top + r.height/2){ chosen=b; before=true; break; }
+      chosen=b; before=false;
+    }
+    drag.target=chosen;
+    drag.before=before;
+    if(chosen) chosen.classList.add(before?'v20-drop-before':'v20-drop-after');
+  },{passive:false,capture:true});
+
+  function endDrag(ev){
+    if(!drag||ev.pointerId!==drag.pointerId) return;
+    const d=drag; drag=null;
+    const navEl=d.navEl;
+    d.btn.classList.remove('v20-dragging');
+    document.body.classList.remove('v20-nav-dragging');
+    navEl.querySelectorAll('.v20-drop-before,.v20-drop-after').forEach(b=>b.classList.remove('v20-drop-before','v20-drop-after'));
+    if(!d.active) return;
+    suppressClick=true;
+    setTimeout(()=>{ suppressClick=false; },80);
+    if(d.target && d.target!==d.btn){
+      // Move inside DOM immediately, then save full order
+      navEl.insertBefore(d.btn, d.before?d.target:d.target.nextSibling);
+      const ids=[...navEl.querySelectorAll('button[data-action="nav"][data-v]')].map(b=>b.dataset.v);
+      try{ localStorage.setItem(v20NavKey(v20CurCtx()), JSON.stringify(ids)); }catch(e){}
+      if(typeof toast==='function') toast('Menü sırası kaydedildi.');
+      if(typeof render==='function') render();
+    }
+  }
+  document.addEventListener('pointerup',endDrag,true);
+  document.addEventListener('pointercancel',endDrag,true);
+  document.addEventListener('click',function(ev){
+    if(suppressClick){
+      ev.preventDefault();
+      ev.stopPropagation();
+      suppressClick=false;
+    }
+  },true);
+})();
+
+
+/* ========== v20 Paket 3: İsteğe Bağlı Oyunlaştırma Anahtarı & Puan Motoru (v20Paket3Gamify) ========== */
+function v20GamifyOn(){
+  try{ return localStorage.getItem('kh_gamify')==='1'; }catch(e){ return false; }
+}
+function v20ToggleGamify(){
+  const next=v20GamifyOn()?'0':'1';
+  try{ localStorage.setItem('kh_gamify',next); document.documentElement.dataset.gamify=next; }catch(e){}
+  if(typeof toast==='function') toast(next==='1'?'🎮 Oyunlaştırma açıldı.':'Oyunlaştırma kapatıldı (sade düzen).');
+  if(typeof render==='function') render();
+}
+function v20CountDoneTasks(s){
+  let done=0, total=0, activeDays=0;
+  try{
+    if(s&&Array.isArray(s.weeks)){
+      s.weeks.forEach(w=>{
+        const ts=w&&w.tasks;
+        if(Array.isArray(ts)){
+          ts.forEach(dayArr=>{
+            if(Array.isArray(dayArr)){
+              let dayDone=false;
+              dayArr.forEach(t=>{ if(!t) return; total++; if(t.done){ done++; dayDone=true; } });
+              if(dayDone) activeDays++;
+            }
+          });
+        }
+      });
+    }else if(s&&Array.isArray(s.tasks)){
+      s.tasks.forEach(t=>{ if(!t) return; total++; if(t.done) done++; });
+      if(done>0) activeDays=Math.min(7,Math.ceil(done/2));
+    }
+    if(!done && typeof wkOf==='function'){
+      const W=wkOf(s);
+      if(W&&Array.isArray(W.tasks)){
+        W.tasks.forEach(dayArr=>{
+          if(Array.isArray(dayArr)){
+            let dHit=false;
+            dayArr.forEach(t=>{ if(!t) return; total++; if(t.done){ done++; dHit=true; } });
+            if(dHit) activeDays++;
+          }
+        });
+      }
+    }
+  }catch(e){}
+  return {done,total,activeDays};
+}
+function calcGamify(s){
+  if(!s) return {xp:0,lvl:1,title:'Çırak',into:0,next:150,pct:0,streak:0,badges:[],done:0,soru:0,deneme:0,kitap:0};
+  const {done,total,activeDays}=v20CountDoneTasks(s);
+  let soru=0;
+  try{
+    if(Array.isArray(s.soru)){
+      s.soru.forEach(x=>{
+        const n=+(x&&(x.adet??x.sayi??x.dogru??x.toplam??0))||0;
+        soru+=Math.max(0,n);
+      });
+    }
+  }catch(e){}
+  const deneme=Array.isArray(s.denemeler)?s.denemeler.length:0;
+  let kitap=0;
+  try{
+    if(Array.isArray(s.kitaplar)){
+      kitap=s.kitaplar.filter(b=>b&&(b.bitti||b.durum==='bitti'||b.tamam||b.bitis)).length;
+    }
+  }catch(e){}
+  const xp=(done*15)+(Math.floor(soru/10)*5)+(deneme*40)+(kitap*60);
+  const lvl=Math.floor(xp/150)+1;
+  const into=xp%150, next=150, pct=Math.round((into/next)*100);
+  const title=lvl>=13?'Sınav Şampiyonu':lvl>=8?'Odak Ustası':lvl>=4?'Kaşif':'Çırak';
+  const streak=Math.max(0,activeDays);
+  const badges=[
+    {id:'ilk',ic:'🌱',ad:'İlk Adım',ok:done>=1},
+    {id:'seri',ic:'🔥',ad:'7 Gün Seri',ok:streak>=7},
+    {id:'soru',ic:'✏️',ad:'500 Soru',ok:soru>=500},
+    {id:'deneme',ic:'📈',ad:'Deneme Avcısı',ok:deneme>=3},
+    {id:'kitap',ic:'📚',ad:'Kitap Kurdu',ok:kitap>=1}
+  ];
+  return {xp,lvl,title,into,next,pct,streak,badges,done,total,soru,deneme,kitap};
+}
+function v20GamifyCardBadge(s){
+  if(!v20GamifyOn()||!s) return '';
+  const g=calcGamify(s);
+  return `<div class="v20-gcardbadge" title="${g.title} · ${g.xp} XP">⚡ Sv.${g.lvl} · 🔥 ${g.streak}g · <span>${g.xp} XP</span></div>`;
+}
+function v20SceneHTML(s,coach,g,lang){
+  /* v20Paket4Scenes: 4 tasarım diline özel yaşayan sahne */
+  if(lang==='kasaba' && s){
+    const libLvl=Math.floor((g.soru/120)+(g.kitap*1.5))+1;
+    const libPct=Math.min(100,Math.round(((g.soru%120)/120)*100));
+    const obsLvl=Math.floor(g.deneme/2)+1;
+    const obsPct=Math.min(100,Math.round(((g.deneme%2)/2)*100));
+    const homeLvl=Math.floor(g.done/5)+1;
+    const homePct=Math.min(100,Math.round(((g.done%5)/5)*100));
+    return `<div class="v20-scene v20-sc-kasaba">
+      <div class="v20-bcard"><b>🏛 Kütüphane</b><small>Sv.${libLvl} · ${g.soru} soru</small><i style="--p:${libPct}%"></i></div>
+      <div class="v20-bcard"><b>🔭 Gözlemevi</b><small>Sv.${obsLvl} · ${g.deneme} deneme</small><i style="--p:${obsPct}%"></i></div>
+      <div class="v20-bcard"><b>🏠 Koçluk Köşkü</b><small>Sv.${homeLvl} · ${g.done} görev</small><i style="--p:${homePct}%"></i></div>
+    </div>`;
+  }
+  if(lang==='yolculuk'){
+    const pct=s?Math.min(96,Math.max(4,g.pct)):39;
+    return `<div class="v20-scene v20-sc-yol">
+      <div class="v20-road"><span class="v20-rdash"></span>
+        <span class="v20-rstop" style="left:6%"><em>Başlangıç</em></span>
+        <span class="v20-rstop" style="left:36%"><em>Plan</em></span>
+        <span class="v20-rstop" style="left:68%"><em>Deneme</em></span>
+        <span class="v20-rstop end" style="left:94%"><em>Zirve</em></span>
+        <span class="v20-rpin" style="left:${pct}%">📍 ${pct}%</span>
+      </div>
+    </div>`;
+  }
+  if(lang==='hikaye'){
+    if(coach&&!s&&Array.isArray(STUDENTS)&&STUDENTS.length){
+      const rings=STUDENTS.slice(0,18).map(st=>{
+        let late=0;
+        try{ if(typeof wkStats==='function'){ const ws=wkStats(st); late=ws&&ws.late?ws.late:0; } }catch(e){}
+        const init=typeof initials==='function'?initials(st.ad):String(st.ad||'?').slice(0,2).toUpperCase();
+        return `<button type="button" class="v20-hring ${late?'warn':'ok'}" data-action="open" data-id="${esc(st.id)}" title="${esc(st.ad)}${late?' · '+late+' geciken':''}"><span>${esc(init)}</span><small>${esc(String(st.ad||'').split(' ')[0])}</small></button>`;
+      }).join('');
+      return `<div class="v20-scene v20-sc-hikaye">${rings}</div>`;
+    }
+    if(s){
+      const items=[
+        ['Görev',g.done>0?'✓':g.done,g.done>0],
+        ['Seri',g.streak+'g',g.streak>0],
+        ['Soru',g.soru,g.soru>=50],
+        ['Deneme',g.deneme,g.deneme>0],
+        ['Kitap',g.kitap,g.kitap>0]
+      ];
+      return `<div class="v20-scene v20-sc-hikaye">${items.map(x=>`<div class="v20-hring ${x[2]?'ok':''}"><span>${x[1]}</span><small>${x[0]}</small></div>`).join('')}</div>`;
+    }
+  }
+  if(lang==='radar'){
+    const rank=g.lvl>=13?'KOMUTAN':g.lvl>=8?'KAPTAN':g.lvl>=4?'GÖZCÜ':'ADAY';
+    const sweep=`<svg class="v20-rsweep" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="rgba(212,163,89,.35)" stroke-width="1.2"/><circle cx="24" cy="24" r="12" fill="none" stroke="rgba(212,163,89,.25)" stroke-width="1"/><path d="M24 24 L24 4 A20 20 0 0 1 41.3 14 Z" fill="rgba(212,163,89,.28)"/><circle cx="24" cy="24" r="2.2" fill="#E8C382"/></svg>`;
+    return `<div class="v20-scene v20-sc-radar">${sweep}<div class="v20-rmono"><span>RÜTBE: <b>${rank}</b></span><span>SERİ: <b>${g.streak}G</b></span><span>XP: <b>${g.xp}</b></span><span>GÖREV: <b>${g.done}</b></span></div></div>`;
+  }
+  return '';
+}
+function v20GamifyTopHTML(s,coach,parent){
+  if(!v20GamifyOn()) return '';
+  const lang=typeof v19Lang==='function'?v19Lang():'kasaba';
+  if(s){
+    const g=calcGamify(s);
+    const scene=v20SceneHTML(s,coach,g,lang);
+    const bHtml=g.badges.map(b=>`<span class="v20-gbadge ${b.ok?'on':''}" title="${b.ad}${b.ok?' (Kazanıldı)':' (Kilitli)'}">${b.ic} ${b.ad}</span>`).join('');
+    return `<section class="v20-gbar v20-lang-${lang}" aria-label="Oyunlaştırma özeti">
+      ${scene}
+      <div class="v20-gmain">
+        <div class="v20-glvl"><b>Sv.${g.lvl}</b><span>${g.title}</span></div>
+        <div class="v20-gprog">
+          <div class="v20-gptop"><span><b>${g.xp} XP</b> toplam</span><span>Sonraki seviyeye ${g.next-g.into} XP</span></div>
+          <div class="v20-gtrack"><i style="width:${g.pct}%"></i></div>
+        </div>
+        <div class="v20-gstreak"><b>🔥 ${g.streak}</b><small>günlük seri</small></div>
+      </div>
+      ${parent?'':`<div class="v20-gbadges">${bHtml}</div>`}
+    </section>`;
+  }
+  if(coach&&Array.isArray(STUDENTS)&&STUDENTS.length){
+    const stats=STUDENTS.map(st=>({ad:st.ad,g:calcGamify(st)})).sort((a,b)=>b.g.xp-a.g.xp);
+    const top=stats.slice(0,3);
+    const avgXp=Math.round(stats.reduce((a,x)=>a+x.g.xp,0)/stats.length);
+    const avgLvl=Math.max(1,Math.floor(avgXp/150)+1);
+    const scene=v20SceneHTML(null,true,{lvl:avgLvl,xp:avgXp,streak:Math.max(...stats.map(x=>x.g.streak),0),done:stats.reduce((a,x)=>a+x.g.done,0),pct:Math.round((avgXp%150)/1.5)},lang);
+    return `<section class="v20-gbar v20-gcoachtop v20-lang-${lang}" aria-label="Haftalık oyunlaştırma özeti">
+      ${scene}
+      <div class="v20-gmain">
+        <div class="v20-glvl"><b>🎮 Liderlik</b><span>Ort. ${avgXp} XP</span></div>
+        <div class="v20-gleaders">${top.map((x,i)=>`<span class="v20-glead">${['🥇','🥈','🥉'][i]} ${esc(x.ad)} · Sv.${x.g.lvl} (${x.g.xp})</span>`).join('')}</div>
+      </div>
+    </section>`;
+  }
+  return '';
+}
+function v20FloatXP(ev,text){
+  if(!v20GamifyOn()) return;
+  const el=document.createElement('div');
+  el.className='v20-xppop';
+  el.textContent=text||'+15 XP';
+  const x=(ev&&ev.clientX)||window.innerWidth/2;
+  const y=(ev&&ev.clientY)||window.innerHeight/2;
+  el.style.left=x+'px';
+  el.style.top=y+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),950);
+}
+function v20Confetti(){
+  if(!v20GamifyOn()) return;
+  const cols=['#4F46E5','#F59E0B','#10B981','#EC4899','#38BDF8'];
+  for(let i=0;i<18;i++){
+    const c=document.createElement('i');
+    c.className='v20-conf';
+    c.style.left=(20+Math.random()*60)+'vw';
+    c.style.background=cols[i%cols.length];
+    c.style.animationDelay=(Math.random()*0.25)+'s';
+    c.style.transform=`rotate(${Math.floor(Math.random()*360)}deg)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),1700);
+  }
+}
+(function(){
+  document.addEventListener('click',function(ev){
+    if(!v20GamifyOn()) return;
+    const btn=ev.target.closest&&ev.target.closest('[data-action="tick"]');
+    if(!btn) return;
+    const wasDone=btn.classList.contains('done');
+    if(!wasDone){
+      v20FloatXP(ev,'+15 XP');
+      setTimeout(()=>{
+        try{
+          const s=typeof stu==='function'?stu():null;
+          if(!s||typeof wkOf!=='function') return;
+          const W=wkOf(s);
+          if(!W||!Array.isArray(W.tasks)) return;
+          let tot=0,dn=0;
+          W.tasks.forEach(arr=>{ if(Array.isArray(arr)) arr.forEach(t=>{ if(!t) return; tot++; if(t.done) dn++; }); });
+          if(tot>0&&dn===tot) v20Confetti();
+        }catch(e){}
+      },120);
+    }
+  },true);
+})();
+
 </script>
 </body>
 </html>
