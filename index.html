@@ -2841,6 +2841,42 @@ html[data-theme="dark"] .v20-hring span{color:#F9FAFB;background:var(--v19-card,
 html[data-theme="dark"] .v20-hring.ok span{background:linear-gradient(var(--v19-card,#171720),var(--v19-card,#171720)) padding-box,linear-gradient(135deg,#818CF8,#34D399) border-box}
 html[data-theme="dark"] .v20-hring.warn span{background:linear-gradient(var(--v19-card,#171720),var(--v19-card,#171720)) padding-box,linear-gradient(135deg,#F59E0B,#EF4444) border-box}
 
+
+/* ========== v20 Paket 5 (Adım 1): Toast Koyu Mod/Radar Düzeltmesi & Odak Modu Satır Sarma (v20Paket5Toast) ========== */
+html[data-theme="dark"] .toast{background:#1F2937!important;color:#F9FAFB!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 12px 30px rgba(0,0,0,.48)!important}
+html[data-theme="dark"] body:has(.v19-app[data-v19="radar"]) .toast,
+body:has(.v19-app[data-v19="radar"]) .toast,
+body:has(.v19-shell[data-v19="radar"]) .toast{background:#16241D!important;color:#F2ECE0!important;border:1px solid rgba(212,163,89,.45)!important;box-shadow:0 12px 30px rgba(0,0,0,.55)!important}
+
+/* Dar pencerede kesilmemesi için Odak Modu branş haplarını satır atlat */
+.brans18,.odak18,.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+
+/* ========== v20 Paket 5: 🎯 Hedef & Şehir Teması (24 Şehir + Lise/Üniversite) ========== */
+.v19-app[data-v19="hedef"],.v19-shell[data-v19="hedef"]{
+  --role-accent:var(--hedef-r1,#6B1D2A);
+  --role-accent2:var(--hedef-r2,#B4823A);
+  --role-soft:color-mix(in srgb,var(--role-accent) 12%,transparent);
+  --role-ring:color-mix(in srgb,var(--role-accent) 28%,transparent);
+}
+.v20-hhero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;min-height:112px;max-height:158px;border:1px solid rgba(15,23,42,.1);background:linear-gradient(135deg,var(--hr1,#6B1D2A),var(--hr2,#B4823A))}
+.v20-hhero img{width:100%;height:142px;object-fit:cover;object-position:center 60%;display:block;opacity:.92}
+.v20-hhero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,42,.72) 0%,rgba(15,23,42,.28) 55%,transparent 100%);pointer-events:none}
+.v20-hcap{position:absolute;left:18px;bottom:14px;z-index:2;display:flex;flex-direction:column;gap:2px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.v20-hcap small{font-size:10.5px;font-weight:800;letter-spacing:.08em;opacity:.9}
+.v20-hcap b{font-size:21px;font-weight:900;line-height:1.1}
+.v20-hchg{position:absolute;right:12px;top:12px;z-index:2;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(15,23,42,.62);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);cursor:pointer}
+.v20-hchg:hover{background:rgba(15,23,42,.82)}
+.v20-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;max-height:52dvh;overflow-y:auto;padding-right:4px}
+.v20-hcard{border:2px solid rgba(15,23,42,.09);border-radius:14px;overflow:hidden;background:var(--card,#fff);padding:0;text-align:left;cursor:pointer;transition:transform .14s,border-color .14s}
+.v20-hcard:hover{transform:translateY(-2px);border-color:var(--role-accent,#4F46E5)}
+.v20-hcard.on{border-color:var(--role-accent,#4F46E5);box-shadow:0 0 0 3px var(--role-ring,rgba(79,70,229,.22))}
+.v20-hcard img{width:100%;height:70px;object-fit:cover;display:block}
+.v20-hmeta{display:flex;align-items:center;gap:6px;padding:7px 8px;font-size:12px;color:var(--ink,#0F172A)}
+.v20-hdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+html[data-theme="dark"] .v20-hcard{background:#181B22;border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] .v20-hmeta{color:#F3F4F6}
+
 </style>
 </head>
 <body>
@@ -3124,13 +3160,14 @@ function closeModal(){modalLocked=false;$('#layer').innerHTML='';if(typeof dcPen
 /* ---------- render ---------- */
 function v19Lang(){
   const saved=(typeof ls15!=='undefined'?ls15.get('kh_design_lang'):'')||'';
-  if(['kasaba','yolculuk','hikaye','radar'].includes(saved)) return saved;
+  if(['kasaba','yolculuk','hikaye','radar','hedef'].includes(saved)) return saved;
   const dk=typeof ls15!=='undefined'&&ls15.get('kh_tema')==='dark';
   if(dk) return 'radar';
   return (window.innerWidth&&window.innerWidth<760)?'hikaye':'kasaba';
 }
 function v19SyncTheme(){
   try{document.documentElement.dataset.gamify=v20GamifyOn()?'1':'0';}catch(e){}
+  try{if(typeof v20ApplyHedefColors==='function')v20ApplyHedefColors();}catch(e){}
   const role=S.role||S.loginTab||'ogr';
   document.body.dataset.role=role;
   document.body.dataset.v19=v19Lang();
@@ -3144,7 +3181,8 @@ const V19_LANGS=[
   ['kasaba','🏘','Kasaba','Sıcak Bento kartlar ve Başarı Kasabası'],
   ['yolculuk','🛣','Yolculuk','Eylül’den sınava zaman çizelgesi akışı'],
   ['hikaye','📱','Hikaye','Üstte hikaye halkaları ve kart akışı'],
-  ['radar','📡','Radar','Koyu topografik teknik komuta arayüzü']
+  ['radar','📡','Radar','Koyu topografik teknik komuta arayüzü'],
+  ['hedef','🎯','Hedef & Şehir','24 Şehir + Lise ve Üniversite panoramaları']
 ];
 let __v19LastNav=[];
 function v19SideLangHTML(){
@@ -3231,7 +3269,7 @@ function render(){
   root.innerHTML=`<div class="app v19-app ${showNav?'hasnav':''}" data-v19="${lang}">
     <aside class="side"><div class="logo">${sideLogo}<span>Kukul Hoca</span><button type="button" class="side-tog18" data-action="side18" title="Sol menüyü gizle" aria-label="Sol menüyü gizle">◀</button></div>
       ${coach&&typeof qsButton==='function'&&STUDENTS.length?'<button class="qsside" data-action="qsac">'+ICON.search+'<span>Öğrenci ara</span><kbd>Ctrl K</kbd></button>':''}<nav>${navHtml}</nav>
-      <div class="foot"><div class="v19-fhead"><div><b>${esc(who)}</b><span class="v19-fsub">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span></div><div class="v19-fquick"><button type="button" data-action="v19langopen" title="Tasarım dili">🎨</button><button type="button" data-action="tema15" title="${dk?'Açık moda geç':'Koyu moda geç'}">${dk?'☀️':'🌙'}</button></div></div><details class="v19-fmore"><summary>⚙️ Görünüm &amp; Araçlar</summary><div class="v19-fmore-body">${v19SideLangHTML()}${typeof v14SideExtra==='function'?v14SideExtra():''}${typeof v15TopToggles==='function'?'<div class="side15">'+v15TopToggles()+'</div>':''}${modBtn}<button type="button" data-action="v20gamifytog" title="İsteğe bağlı oyunlaştırma modunu aç/kapat">${v20GamifyOn()?"🎮 Oyunlaştırma: Açık":"🎮 Oyunlaştırma: Kapalı"}</button><button type="button" data-action="v20navreset" title="Sol menü sırasını varsayılana döndür">↺ Menü Sırasını Sıfırla</button></div></details><div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
+      <div class="foot"><div class="v19-fhead"><div><b>${esc(who)}</b><span class="v19-fsub">${coach?(isAdmin()?'Yönetici koç':'Koç'):S.role==='ogr'?esc(s.alt):'Öğrencinin ilerlemesi'}</span></div><div class="v19-fquick"><button type="button" data-action="v19langopen" title="Tasarım dili">🎨</button><button type="button" data-action="tema15" title="${dk?'Açık moda geç':'Koyu moda geç'}">${dk?'☀️':'🌙'}</button></div></div><details class="v19-fmore"><summary>⚙️ Görünüm &amp; Araçlar</summary><div class="v19-fmore-body">${v19SideLangHTML()}${typeof v14SideExtra==='function'?v14SideExtra():''}${typeof v15TopToggles==='function'?'<div class="side15">'+v15TopToggles()+'</div>':''}${modBtn}<button type="button" data-action="v20gamifytog" title="İsteğe bağlı oyunlaştırma modunu aç/kapat">${v20GamifyOn()?"🎮 Oyunlaştırma: Açık":"🎮 Oyunlaştırma: Kapalı"}</button><button type="button" data-action="v20hedefmodal" title="Şehir, hedef lise veya üniversite seç">🎯 Hedef &amp; Şehir Seç</button><button type="button" data-action="v20navreset" title="Sol menü sırasını varsayılana döndür">↺ Menü Sırasını Sıfırla</button></div></details><div class="row2"><button data-action="pw">Şifre</button><button data-action="logout">Çıkış yap</button></div></div></aside>
     <div class="content">
       <button type="button" class="side-open18" data-action="side18" title="Sol menüyü aç" aria-label="Sol menüyü aç">☰ Menü</button>
       <header class="top"><div class="logo">${logo('white','',32)}Kukul Hoca</div><div class="userchip">${coach&&typeof qsButton==='function'?qsButton():''}<button class="icb" data-action="v19langmodal" title="Tasarım dili seç" aria-label="Tasarım dili">🎨</button>${coach?'<button class="icb" data-action="moduller17" title="Modüller" aria-label="Modüller">⚙️</button>':''}${typeof v15TopToggles==='function'?v15TopToggles():''}<span class="nmx">${esc(who)}</span><button class="icb" data-action="pw" aria-label="Şifre değiştir">${ICON.key}</button><button data-action="logout">Çıkış</button></div></header>
@@ -8148,6 +8186,8 @@ document.addEventListener('click',e=>{
    case 'v19more': v19MoreModal();break;
    case 'v20navreset': v20ResetNavOrder();break;
    case 'v20gamifytog': v20ToggleGamify();break;
+   case 'v20hedefmodal': v20HedefModal(el.dataset.kat||'hepsi');break;
+   case 'v20hedefset': v20SetHedef(el.dataset.hid);break;
    case 'v19morenav': closeModal();S.parentPreview=false;S.view=el.dataset.v;if(S.view==='panel'||S.view==='koclar'||(S.role==='koc'&&typeof V11_KOC_VIEWS!=='undefined'&&V11_KOC_VIEWS.includes(S.view)&&S.view!=='evde'&&S.view!=='katalog'))S.sid=null;if(typeof v13NavRefresh==='function')v13NavRefresh(S.view);render();window.scrollTo(0,0);break;
    case 'login': e.preventDefault();doLogin();break;
    case 'logout': doLogout();break;
@@ -9573,6 +9613,112 @@ function v20Confetti(){
       },120);
     }
   },true);
+})();
+
+
+/* ========== v20 Paket 5: 5. Tasarım Dili — Hedef & Şehir (24 Şehir + Lise/Üniversite Şablonu) (v20Paket5Hedef) ========== */
+const V20_HEDEFLER = [
+  /* 24 Şehir */
+  {id:'trabzon',kat:'sehir',ad:'Trabzon',rozet:'TARİHİN VE AZMİN IŞIĞINDA',r1:'#6B1D2A',r2:'#B4823A',img:'img/hedef/trabzon.webp'},
+  {id:'rize',kat:'sehir',ad:'Kaçkar / Rize',rozet:'ZİRVEDE BAŞARI',r1:'#1E5631',r2:'#2E8B57',img:'img/hedef/rize.webp'},
+  {id:'erzurum',kat:'sehir',ad:'Erzurum',rozet:'DADAŞ DİSİPLİNİ',r1:'#1E3A5F',r2:'#B47B2B',img:'img/hedef/erzurum.webp'},
+  {id:'ankara',kat:'sehir',ad:'Ankara',rozet:'BAŞKENT KARARLILIĞI',r1:'#8B1E24',r2:'#B03A2E',img:'img/hedef/ankara.webp'},
+  {id:'istanbul',kat:'sehir',ad:'İstanbul',rozet:'İKİ KITANIN BULUŞTUĞU YERDE',r1:'#1E3A5F',r2:'#2563EB',img:'img/hedef/istanbul.webp'},
+  {id:'kapadokya',kat:'sehir',ad:'Kapadokya',rozet:'ZİRVEYE YÜKSELİŞ',r1:'#B45309',r2:'#D97706',img:'img/hedef/kapadokya.webp'},
+  {id:'bursa',kat:'sehir',ad:'Bursa',rozet:'PAYİTAHTIN KÖKLERİ',r1:'#0F5C4A',r2:'#1B8A6B',img:'img/hedef/bursa.webp'},
+  {id:'sanliurfa',kat:'sehir',ad:'Şanlıurfa',rozet:'KADİM MEDENİYETİN KALBİ',r1:'#A16207',r2:'#D97706',img:'img/hedef/sanliurfa.webp'},
+  {id:'izmir',kat:'sehir',ad:'İzmir',rozet:'EGE’NİN İNCİSİ',r1:'#0B5B8A',r2:'#0EA5E9',img:'img/hedef/izmir.webp'},
+  {id:'mardin',kat:'sehir',ad:'Mardin',rozet:'TAŞIN VE GÜNEŞİN ŞEHRİ',r1:'#7C5633',r2:'#B8864B',img:'img/hedef/mardin.webp'},
+  {id:'agri',kat:'sehir',ad:'Ağrı',rozet:'TÜRKİYE’NİN ZİRVESİ',r1:'#1F3B5C',r2:'#C07E35',img:'img/hedef/agri.webp'},
+  {id:'edirne',kat:'sehir',ad:'Edirne',rozet:'SERHAT ŞEHRİ',r1:'#7A1C28',r2:'#9F2B3B',img:'img/hedef/edirne.webp'},
+  {id:'manisa',kat:'sehir',ad:'Manisa',rozet:'ŞEHZADELER ŞEHRİ',r1:'#1F4E32',r2:'#2F7A4D',img:'img/hedef/manisa.webp'},
+  {id:'antalya',kat:'sehir',ad:'Antalya',rozet:'AKDENİZ’İN İNCİSİ',r1:'#0D9488',r2:'#14B8A6',img:'img/hedef/antalya.webp'},
+  {id:'van',kat:'sehir',ad:'Van',rozet:'DOĞU’NUN İNCİSİ',r1:'#1B4965',r2:'#2E6F9E',img:'img/hedef/van.webp'},
+  {id:'adana',kat:'sehir',ad:'Adana',rozet:'ÇUKUROVA’NIN KALBİ',r1:'#C2410C',r2:'#EA580C',img:'img/hedef/adana.webp'},
+  {id:'bayburt',kat:'sehir',ad:'Bayburt',rozet:'ÇORUH’UN BEKÇİSİ',r1:'#1E4D6B',r2:'#A67C37',img:'img/hedef/bayburt.webp'},
+  {id:'artvin',kat:'sehir',ad:'Artvin',rozet:'DOĞANIN VE ZİRVELERİN ŞEHRİ',r1:'#165B43',r2:'#0D9488',img:'img/hedef/artvin.webp'},
+  {id:'giresun',kat:'sehir',ad:'Giresun',rozet:'FINDIK VE KALE ŞEHRİ',r1:'#1E4D38',r2:'#1B4965',img:'img/hedef/giresun.webp'},
+  {id:'gaziantep',kat:'sehir',ad:'Gaziantep',rozet:'GAZİLER DİYARI',r1:'#4D7C0F',r2:'#B45309',img:'img/hedef/gaziantep.webp'},
+  {id:'diyarbakir',kat:'sehir',ad:'Diyarbakır',rozet:'KADİM SURLARIN ŞEHRİ',r1:'#2C3545',r2:'#B07D3B',img:'img/hedef/diyarbakir.webp'},
+  {id:'gumushane',kat:'sehir',ad:'Gümüşhane',rozet:'MAĞARALARIN VE KALELERİN ŞEHRİ',r1:'#1B5E3A',r2:'#D97706',img:'img/hedef/gumushane.webp'},
+  {id:'bitlis',kat:'sehir',ad:'Bitlis',rozet:'AHLAT VE NEMRUT’UN ŞEHRİ',r1:'#B4691D',r2:'#0E7490',img:'img/hedef/bitlis.webp'},
+  {id:'bingol',kat:'sehir',ad:'Bingöl',rozet:'DOĞANIN VE YAYLALARIN KALBİ',r1:'#0369A1',r2:'#15803D',img:'img/hedef/bingol.webp'},
+  /* Hedef Liseler (LGS) — Yeni okul için 1 satır + img/hedef/<id>.webp eklemeniz yeterli */
+  {id:'ankarafen',kat:'lise',ad:'Ankara Fen Lisesi',rozet:'HEDEF LİSE — LGS',r1:'#1E3A5F',r2:'#C4923D',img:'img/hedef/ankarafen.webp'},
+  {id:'galatasaray',kat:'lise',ad:'Galatasaray Lisesi',rozet:'HEDEF LİSE — LGS',r1:'#8B1E24',r2:'#D4A017',img:'img/hedef/galatasaray.webp'},
+  /* Hedef Üniversiteler (YKS) — Yeni üniversite için 1 satır + img/hedef/<id>.webp eklemeniz yeterli */
+  {id:'odtu',kat:'uni',ad:'ODTÜ',rozet:'HEDEF ÜNİVERSİTE — YKS',r1:'#B91C1C',r2:'#1E5631',img:'img/hedef/odtu.webp'},
+  {id:'bogazici',kat:'uni',ad:'Boğaziçi Üniversitesi',rozet:'HEDEF ÜNİVERSİTE — YKS',r1:'#1E3A5F',r2:'#0EA5E9',img:'img/hedef/bogazici.webp'}
+];
+
+function v20GetHedef(){
+  let id='trabzon';
+  try{ id=localStorage.getItem('kh_hedef_id')||'trabzon'; }catch(e){}
+  if(id==='auto'){
+    const d=new Date();
+    const idx=(d.getFullYear()*365+d.getMonth()*31+d.getDate())%V20_HEDEFLER.length;
+    return V20_HEDEFLER[idx];
+  }
+  return V20_HEDEFLER.find(x=>x.id===id)||V20_HEDEFLER[0];
+}
+function v20ApplyHedefColors(){
+  const lang=typeof v19Lang==='function'?v19Lang():'kasaba';
+  const els=[document.documentElement];
+  if(lang!=='hedef'){
+    document.documentElement.style.removeProperty('--hedef-r1');
+    document.documentElement.style.removeProperty('--hedef-r2');
+    return;
+  }
+  const h=v20GetHedef();
+  els[0].style.setProperty('--hedef-r1',h.r1);
+  els[0].style.setProperty('--hedef-r2',h.r2);
+}
+function v20SetHedef(id){
+  try{
+    localStorage.setItem('kh_hedef_id',id);
+    if(typeof ls15!=='undefined') ls15.set('kh_design_lang','hedef');
+    else localStorage.setItem('kh_design_lang','hedef');
+  }catch(e){}
+  if(typeof closeModal==='function') closeModal();
+  v20ApplyHedefColors();
+  const h=id==='auto'?{ad:'Her Gün Farklı Şehir'}:(V20_HEDEFLER.find(x=>x.id===id)||V20_HEDEFLER[0]);
+  if(typeof toast==='function') toast('🎯 '+h.ad+' teması uygulandı.');
+  if(typeof render==='function') render();
+}
+function v20HedefModal(kat){
+  const cur=(function(){try{return localStorage.getItem('kh_hedef_id')||'trabzon';}catch(e){return 'trabzon';}})();
+  const list=kat==='hepsi'?V20_HEDEFLER:V20_HEDEFLER.filter(x=>x.kat===kat);
+  const tabs=[['hepsi','Tümü ('+V20_HEDEFLER.length+')'],['sehir','🏙 Şehirler (24)'],['lise','🏫 Liseler (2)'],['uni','🎓 Üniversiteler (2)']]
+    .map(t=>`<button type="button" class="chip sm ${kat===t[0]?'on':''}" data-action="v20hedefmodal" data-kat="${t[0]}">${t[1]}</button>`).join('');
+  const cards=list.map(h=>`<button type="button" class="v20-hcard ${cur===h.id?'on':''}" data-action="v20hedefset" data-hid="${h.id}">
+    <img src="${h.img}" alt="${esc(h.ad)}" loading="lazy">
+    <div class="v20-hmeta"><span class="v20-hdot" style="background:${h.r1}"></span><b>${esc(h.ad)}</b></div>
+  </button>`).join('');
+  modal(`<h3>🎯 Hedef &amp; Şehir Seç</h3>
+    <p class="sub">Seçtiğin şehir, lise veya üniversitenin panoraması ve renk paleti tüm siteye uygulanır.</p>
+    <div class="filters" style="margin-bottom:10px">${tabs}<button type="button" class="chip sm ${cur==='auto'?'on':''}" data-action="v20hedefset" data-hid="auto">🔀 Her Gün Farklı</button></div>
+    <div class="v20-hgrid">${cards}</div>
+    <div class="btns" style="margin-top:12px"><button class="btn ghost" data-action="ovclose">Kapat</button></div>`);
+}
+/* Hedef & Şehir seçiliyken panel üstünde zarif panorama şeridi */
+(function(){
+  const _origTop=window.v20GamifyTopHTML;
+  if(typeof _origTop==='function'){
+    window.v20GamifyTopHTML=function(s,coach,parent){
+      let html='';
+      try{
+        if(typeof v19Lang==='function'&&v19Lang()==='hedef'){
+          const h=v20GetHedef();
+          html+=`<div class="v20-hhero" style="--hr1:${h.r1};--hr2:${h.r2}">
+            <img src="${h.img}" alt="${esc(h.ad)}" loading="eager">
+            <div class="v20-hcap"><small>${esc(h.rozet)}</small><b>${esc(h.ad)}</b></div>
+            <button type="button" class="v20-hchg" data-action="v20hedefmodal">Değiştir</button>
+          </div>`;
+        }
+      }catch(e){}
+      return html+_origTop(s,coach,parent);
+    };
+  }
 })();
 
 </script>
