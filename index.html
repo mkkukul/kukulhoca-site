@@ -3414,7 +3414,7 @@ function loginHTML(){
     <div class="v19-brand">${logo(lang==='radar'||lang==='hikaye'||dk?'white':'dark','',34)}<span>KUKUL HOCA KOÇLUK</span></div>
     <div class="v19-cd">⏱ LGS'ye ${lgsG} Gün • YKS'ye ${yksG} Gün</div>
     <div class="v19-tools">
-      <button type="button" class="v19-dkbtn" data-action="tema15" title="Açık / Koyu Mod">${dk?'☀️':'🌙'}</button>
+      <button type="button" class="v19-dkbtn" data-action="v19langmodal" title="Tasarım dili ve şehir seç">🎨</button><button type="button" class="v19-dkbtn" data-action="tema15" title="Açık / Koyu Mod">${dk?'☀️':'🌙'}</button>
     </div>
   </header>`;
   const feats=`<div class="v19-feats">
@@ -3477,6 +3477,24 @@ function loginHTML(){
     </main></div>`;
   }
 
+  if(lang==='hedef'){
+    const h=typeof v20GetHedef==='function'?v20GetHedef():{ad:'Trabzon',rozet:'TARİHİN VE AZMİN IŞIĞINDA',r1:'#6B1D2A',r2:'#B4823A',img:'img/hedef/trabzon.webp'};
+    return `<div class="v19-shell" data-v19="hedef" style="--hedef-r1:${h.r1};--hedef-r2:${h.r2}">${topbar}
+    <main class="v19-stage">
+      <section class="v19-hero" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span class="v19-rolepill" style="background:color-mix(in srgb,${h.r1} 14%,transparent);color:${h.r1}">${esc(h.rozet)} — ${esc(h.ad)}</span>
+          <button type="button" class="v20-hchg" style="position:static" data-action="v20hedefmodal">🎯 Değiştir</button>
+        </div>
+        <h1 style="font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.15;margin:0;color:var(--ink,#0F172A)">LGS ve YKS’de planlı, takipli, kararlı ilerle.</h1>
+        <div style="border-radius:16px;overflow:hidden;border:1px solid rgba(15,23,42,.1);max-height:285px">
+          <img src="${h.img}" alt="${esc(h.ad)}" style="width:100%;height:100%;max-height:285px;object-fit:cover;display:block">
+        </div>
+        ${feats}
+      </section>
+      <section>${card}</section>
+    </main></div>`;
+  }
   if(lang==='yolculuk'){
     return `<div class="v19-shell" data-v19="yolculuk">${topbar}<main class="v19-stage">
       <section class="v19-yol-wrap">
