@@ -3151,7 +3151,7 @@ const msgOf=e=>{
 
 /* ---------- sunucu çağrısı ---------- */
 /* v12: aynı anda yapılan çağrılar TEK istekte (batch) gider; okuma çağrıları bağlantı yavaşsa kendiliğinden tekrar denenir. */
-const READ_FN=/^(get|list)/, NO_BATCH=new Set(['login','logout','ping','batch','denemeOku','kitapOku']);
+const READ_FN=/^(get|list)/, NO_BATCH=new Set(['login','logout','ping','batch','denemeOku','kitapOku','sesNotuKaydet','sesNotuGetir','cizimKaydet','cizimGetir','faz2Gecis','yedekAlSimdi']);
 let bQ=[],bT=null;
 /* v13: yazma sayacı — arkada yenileme (dcRefresh), yazmadan önce başlamış eski veriyi uygulamasın */
 let WSEQ=0,WPEND=0;const NO_WCOUNT=new Set(['login','logout','ping','batch']);
@@ -3242,7 +3242,7 @@ function applyData(){
   S.day=TODAY_IDX; if(!S.week) S.week=D.today.monday;
   STUDENTS.forEach(s=>{s.wk={};s.wk[D.today.monday]={tasks:s.tasks,note:s.note||''}});
 }
-async function loadData(){ setBusy(true); try{ D=await API('getData',S.token); applyData(); render(); if(typeof dcSave==='function') dcSave(); if(typeof v12AfterLoad==='function') v12AfterLoad(); } finally{ setBusy(false); } }
+async function loadData(){ setBusy(true); try{ D=await API('getData',S.token); applyData(); render(); if(typeof dcSave==='function') dcSave(); if(typeof v12AfterLoad==='function') v12AfterLoad(); if(typeof v21Faz2GecisRun==='function') v21Faz2GecisRun(); } finally{ setBusy(false); } }
 function doLogout(silent){ if(S.token&&!silent) API('logout',S.token).catch(()=>{}); store.del('kh_token'); if(typeof dcClear==='function') dcClear(); S.token=null;S.role=null;S.sid=null;S.parentPreview=false;S.view='panel';D=null;STUDENTS=[];closeModal();render(); }
 
 /* ---------- hesaplar ---------- */
@@ -3426,7 +3426,7 @@ function ogrAnaHTML(s){
   const netVal=mn?(delta?(delta>0?'+':'')+fmt(delta)+' Net':fmt(mn.v)+' Net'):'—';
   const netSub=mn?(delta?'Son deneme farkı':mn.ad||'Son deneme'):'İlk denemeni ekle';
   const mon=D&&D.today?D.today.monday:'';
-  const voice=typeof v18LsGet==='function'?v18LsGet('kh_sesnot18_'+s.id+'_'+mon):'';
+  const voiceBox=typeof v21SesNotOynaticiHTML==='function'?v21SesNotOynaticiHTML(s.id,mon):'';
   const kocNot=(s.note&&s.note.trim())?s.note.trim():'Tempoyu çok iyi koruyorsun! Bugün planını tamamlarsan haftayı güçlü kapatırsın. Devam 💪';
   const st=typeof pomoOku15==='function'?pomoOku15():{faz:'hazir',dk:25};
   const pTxt=typeof mmss15==='function'?(st.faz==='hazir'?mmss15((st.dk||25)*60000):mmss15(st.durdu?st.kalan:st.bitis-Date.now())):'25:00';
@@ -3471,7 +3471,7 @@ function ogrAnaHTML(s){
       <div class="card v19-b-msg">
         <div class="h2"><span>💬 Kukul Hoca’dan Mesaj</span>${newApi11()?'<button class="btn ghost sm" data-action="nav" data-v="mesaj">Mesajlar →</button>':''}</div>
         <p class="v19-msgtx">${esc(kocNot)}</p>
-        ${voice?'<div style="margin-top:10px"><small style="display:block;font-weight:800;margin-bottom:4px">🎙️ Bu Haftanın Sesli Geri Bildirimi:</small><audio controls src="'+voice+'" style="width:100%;height:36px"></audio></div>':''}
+        ${voiceBox?'<div style="margin-top:10px"><small style="display:block;font-weight:800;margin-bottom:4px">🎙️ Bu Haftanın Sesli Geri Bildirimi:</small>'+voiceBox+'</div>':''}
       </div>
       <div class="card v19-b-trend">
         <div class="h2"><span>📊 Net Trendi (${examType})</span>${mn?`<span class="badge ${delta>=0?'green':'red'}">${delta>=0?'+':''}${fmt(delta)} ${delta>=0?'↑':'↓'}</span>`:''}</div>
@@ -3714,7 +3714,9 @@ function panelHTML(){
       <div class="acts"><button class="btn ghost sm" data-action="editstu" data-id="${esc(s.id)}">Düzenle</button><button class="btn wa sm" data-action="wa" data-id="${esc(s.id)}">WhatsApp</button><button class="btn ghost sm" data-action="rapor" data-id="${esc(s.id)}">Veliye rapor</button><button class="btn ghost sm" data-action="karne18" data-id="${esc(s.id)}">📄 PDF Karne</button><button class="btn ghost sm" style="grid-column:1/-1" data-action="editstuid" data-id="${esc(s.id)}">🔑 Ad / Kod Değiştir</button></div>
     </div>`}).join('');
   const td=dateOf(TODAY_IDX), lang=v19Lang();
-  const radarCard=nabizRisk.length?`<div class="v19-kradar"><div><b>📡 Kaygı &amp; Motivasyon Radarı</b><small>${nabizRisk.length} öğrencide bu hafta destek gereken nabız sinyali var</small></div><div class="v19-krlist">${nabizRisk.slice(0,5).map(x=>`<button type="button" class="chip sm" data-action="open" data-id="${esc(x.s.id)}">💛 ${esc(x.s.ad)}</button>`).join('')}</div></div>`:'';
+  const dususApi=(D&&D.v21&&Array.isArray(D.v21.nabizDusus))?D.v21.nabizDusus:[];
+  const radarItems=dususApi.length?dususApi.map(x=>({id:x.sid,ad:x.ad,sub:(x.onceMot!=null&&x.mot<x.onceMot)?`Mot ${x.onceMot}→${x.mot}`:`Kaygı ${x.kaygi}/5 · Mot ${x.mot}/5`})):nabizRisk.map(x=>({id:x.s.id,ad:x.s.ad,sub:'Destek önerilir'}));
+  const radarCard=radarItems.length?`<div class="v19-kradar"><div><b>📡 Kaygı &amp; Motivasyon Radarı · Düşüşte Olan Öğrenciler</b><small>${radarItems.length} öğrencide motivasyon düşüşü veya yüksek kaygı sinyali var</small></div><div class="v19-krlist">${radarItems.slice(0,8).map(x=>`<button type="button" class="chip sm" data-action="open" data-id="${esc(x.id)}">💛 ${esc(x.ad)} <small style="opacity:.8">(${esc(x.sub)})</small></button>`).join('')}</div></div>`:'';
   return `${versionBanner()}
     <section class="v19-khero">
       <div><span class="v19-ktag">${lang==='radar'?'📡 TOPOGRAFİK KOMUTA MERKEZİ':'🏛 Koçluk Köşkü'}</span><h1>Hoş Geldin, ${esc(D.coachName||'Koç')}</h1><p>${DAYFULL[TODAY_IDX]}, ${td.getDate()} ${MONTHS[td.getMonth()]} · <b>${act.length}</b> aktif öğrenci · Ortalama haftalık uyum <b>%${avg}</b></p></div>
@@ -4059,15 +4061,16 @@ function veliHTML(){
   const yolPct=Math.max(8,Math.min(95,Math.round(((now-sepStart)/(examEnd-sepStart))*100)));
   const durum=w.pct>=70&&w.late===0?['green','✅ Hedefte İlerliyor']:w.pct>=45?['orange','⚡ Takipte']:['red','⚠️ Destek Gerek'];
   const mon=D&&D.today?D.today.monday:'';
-  const voice=typeof v18LsGet==='function'?v18LsGet('kh_sesnot18_'+s.id+'_'+mon):'';
+  const voiceBox=typeof v21SesNotOynaticiHTML==='function'?v21SesNotOynaticiHTML(s.id,mon):'';
   const kocNot=(s.not||s.note||'').trim();
-  const coachCard=(kocNot||voice)?`<div class="card v19-vcoach"><div class="h2"><span>🎙️ Koçun Haftalık Değerlendirmesi</span><small style="color:var(--mute);font-weight:700">${esc(D.coachName)}</small></div>${kocNot?`<p style="margin:6px 0 0;font-size:14.5px;line-height:1.55">“${esc(kocNot)}”</p>`:''}${voice?`<div style="margin-top:10px"><small style="display:block;font-weight:800;margin-bottom:4px;color:var(--role-accent2)">🎧 60 sn Sesli Değerlendirme:</small><audio controls src="${voice}" style="width:100%;height:38px"></audio></div>`:''}</div>`:'';
+  const coachCard=(kocNot||voiceBox)?`<div class="card v19-vcoach"><div class="h2"><span>🎙️ Koçun Haftalık Değerlendirmesi</span><small style="color:var(--mute);font-weight:700">${esc(D.coachName)}</small></div>${kocNot?`<p style="margin:6px 0 0;font-size:14.5px;line-height:1.55">“${esc(kocNot)}”</p>`:''}${voiceBox?`<div style="margin-top:10px"><small style="display:block;font-weight:800;margin-bottom:4px;color:var(--role-accent2)">🎧 60 sn Sesli Değerlendirme:</small>${voiceBox}</div>`:''}</div>`:'';
+  const veliNabiz=typeof v21VeliNabizKart==='function'?v21VeliNabizKart(s):'';
   return `${S.parentPreview?`<div class="banner"><span>👁 Veli görünümü önizlemesi (salt okunur)</span><button class="btn sm ghost" data-action="endpreview">← Öğrenciye dön</button></div>`:''}${typeof v18KardesBar==='function'?v18KardesBar():''}${veliNoticeHTML(s)}${v11VeliExtra(s)}
    <div class="v19-vhero"><div class="ringwrap">${ring(w.pct,96,10,'#A7F3D0','rgba(255,255,255,.22)')}<b>%${w.pct}</b></div>
      <div style="flex:1;min-width:200px"><span class="v19-vtag">🏡 Veli İstasyonu</span><h2>${esc(s.ad)}</h2><p>${esc(s.alt)} · Bu hafta <b>${w.total}</b> görevin <b>${w.done}</b>’ini tamamladı.</p>
        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" style="background:#fff;color:#047857" data-action="karne18" data-id="${esc(s.id)}">📄 Haftalık PDF Karne</button>${!S.parentPreview&&newApi11()?'<button class="btn sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.32)" data-action="nav" data-v="mesaj">💬 Koça Mesaj</button>':''}</div></div>${logo('white','vlogo',46)}</div>
    <div class="v19-vyol"><div><b>🛣 Sınav Yolculuğu Durumu</b><small>Eylül → Sınav (%${yolPct})</small></div><div class="v19-yolbar"><i style="width:${yolPct}%"></i></div><span class="badge ${durum[0]}">${durum[1]}</span></div>
-   ${coachCard}${typeof v18KuralOnayKart==='function'?v18KuralOnayKart(s):''}${typeof v15VeliHome==='function'?v15VeliHome(s):''}${typeof v16VeliHome==='function'?v16VeliHome(s):''}
+   ${coachCard}${veliNabiz}${typeof v18KuralOnayKart==='function'?v18KuralOnayKart(s):''}${typeof v15VeliHome==='function'?v15VeliHome(s):''}${typeof v16VeliHome==='function'?v16VeliHome(s):''}
    <div class="grid2" style="grid-template-columns:repeat(2,1fr);margin-top:12px">
     <div class="kpi" style="padding:14px"><small>SON DENEME NETİ</small><b>${n?fmt(n.v):'—'}</b><span style="font-size:12.5px;font-weight:800;color:${n&&n.delta<0?'var(--red)':'var(--green)'}">${n&&n.delta?(n.delta>=0?'▲ +':'▼ −')+fmt(Math.abs(n.delta))+' önceki denemeye göre':''}</span></div>
     <div class="kpi ${w.late?'warn':''}" style="padding:14px"><small>EKSİK GÖREV</small><b>${w.late}</b><span style="font-size:12.5px;font-weight:800;color:var(--mute)">${w.late?'günü geçmiş, yapılmamış':'Hepsi yolunda 🎉'}</span></div></div>
@@ -4130,6 +4133,7 @@ function editStudentModal(s){
    ${coachSelect('es-k',s.kocId)}
    <label class="f">Koçun notu (veli görünümünde çıkar)</label><textarea class="inp" id="es-n" rows="3" maxlength="500">${esc(s.not)}</textarea>
    <label class="chk"><input type="checkbox" id="es-a" ${s.aktif?'checked':''}> Aktif öğrenci</label>
+   ${(()=>{const diger=STUDENTS.filter(x=>x.id!==s.id&&x.aktif); if(!diger.length) return ''; const kg=(D&&D.v21&&D.v21.kardesGrup&&D.v21.kardesGrup[s.id])||''; const esli=kg?diger.filter(x=>(D.v21.kardesGrup[x.id]||'')===kg):[]; return `<div style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)"><div style="font-size:12.5px;font-weight:800;margin-bottom:6px">👧👦 Kardeş Hesap Eşleştirme ${esli.length?'<span class="badge green">Eşli: '+esc(esli.map(x=>x.ad).join(', '))+'</span>':''}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><select class="inp" id="es-kardes" style="flex:1;min-width:150px"><option value="">Kardeş seç (eşleştirme kaldır)</option>${diger.map(x=>`<option value="${esc(x.id)}" ${esli.some(e=>e.id===x.id)?'selected':''}>${esc(x.ad)} (${esc(x.tur)})</option>`).join('')}</select><button type="button" class="btn ghost sm" data-action="kardes21esle" data-id="${esc(s.id)}">Eşleştir</button></div><small class="hint">Eşleşen kardeşlerin velisi tek girişle şifresiz geçiş yapar.</small></div>`;})()}
    <div class="note" style="margin-top:6px;font-size:12px">🛡️ <b>Veri Koruma Garantisi:</b> Pasif yapılan veya uzun süre giriş yapmayan öğrencilerin hesapları ve tüm geçmiş verileri asla otomatik silinmez.</div>
    <div class="btns" style="flex-wrap:wrap"><button class="btn ghost sm" data-action="editstuid" data-id="${esc(s.id)}">🔑 Ad / Kod Değiştir</button><button class="btn ghost sm" data-action="resetpw" data-w="ogr" data-id="${esc(s.id)}">Öğrenci şifresini yenile</button><button class="btn ghost sm" data-action="resetpw" data-w="veli" data-id="${esc(s.id)}">Veli şifresini yenile</button></div>
    <div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="updstu" data-id="${esc(s.id)}">Kaydet</button></div>`);
@@ -7216,7 +7220,7 @@ function ayAd15(ay){const p=String(ay).split('-').map(Number);return AYUZUN15[p[
 const fmt15=n=>(Math.round((+n||0)*100)/100).toString().replace('.',',');
 
 /* ---------- 22. tema / yazı boyutu (localStorage; baskı CSS'te her zaman açık renk) ---------- */
-const ls15={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ls15={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){if(typeof toast==='function')toast('⚠ Tarayıcı depolama alanı dolu veya kapalı; tercih kaydedilemedi.');return false}}};
 function temaUygula15(){
   const h=document.documentElement;
   if(ls15.get('kh_tema')==='dark') h.setAttribute('data-theme','dark'); else h.removeAttribute('data-theme');
@@ -7620,7 +7624,7 @@ const e16=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const GUN16=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
 const SINIF16=['4','5','6','7','8','9','10','11','12','Mezun'];
 const KVKK_ETIKET16={onaylandi:['green','✅ KVKK Onaylı'],bekliyor:['orange','⏳ KVKK Bekliyor'],geri_alindi:['red','↩ KVKK Geri Alındı']};
-const OK_DURUM16={yeni:['orange','🆕 Yeni'],arandi:['blue','📞 Arandı'],kayit_oldu:['green','✅ Kayıt oldu'],iptal:['red','✖ İptal']};
+const OK_DURUM16={yeni:['orange','🆕 Yeni'],arandi:['blue','📞 Arandı'],deneme_dersi:['blue','🎯 Deneme Dersi'],kayit_oldu:['green','✅ Kayıt oldu'],iptal:['red','✖ İptal']};
 const ROL16={yonetici:'Yönetici',koc:'Koç',ogr:'Öğrenci',veli:'Veli',ziyaretci:'Ziyaretçi'};
 const TL16=n=>(Math.round((+n||0)*100)/100).toLocaleString('tr-TR')+' ₺';
 const NUM16=n=>(Math.round((+n||0)*100)/100).toString().replace('.',',');
@@ -7720,7 +7724,8 @@ function kurumHTML16(){
   const ot='<div class="card"><div class="h2">Kurumdaki öğrenciler <span class="badge" id="ku-n">'+kurumOgrList16(R).length+'</span></div>'+filt
     +'<div class="tw16"><table class="tbl16"><thead><tr><th>Öğrenci</th><th>Sınıf</th><th>Koç (değiştir)</th><th>KVKK</th><th>Görev %</th><th>Ders</th><th>Talep</th></tr></thead><tbody id="ku-body">'+kurumSatir16(R)+'</tbody></table></div>'
     +'<p class="hint">Koç değişikliği hemen kaydedilir ve İşlem Geçmişi’ne yazılır.</p></div>';
-  return head+kpis+kt+ot;
+  const yedekCard='<div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px"><div><b>💾 Haftalık Otomatik Drive Yedeği</b><div class="hint" style="margin-top:2px">Son yedek: <b>'+(R.sonYedek&&R.sonYedek.tarih?e16(R.sonYedek.tarih)+' ('+e16(R.sonYedek.ad)+')':'Henüz alınmadı')+'</b> · Her Pazar 03:00 otomatik çalışır (son 12 yedek saklanır).</div></div><button type="button" class="btn sm" data-action="yedek21simdi">💾 Şimdi Yedek Al</button></div>';
+  return head+kpis+yedekCard+kt+ot;
 }
 function kurumTabloYenile16(){const R=K16.kurum;if(!R)return;const b=$('#ku-body');if(b)b.innerHTML=kurumSatir16(R);const n=$('#ku-n');if(n)n.textContent=kurumOgrList16(R).length}
 
@@ -8610,23 +8615,50 @@ function v18PomoFsOpen(){
   document.body.appendChild(el);
 }
 function v18PadInit(box,s){
-  const key='kh_pad18_'+(s?s.id:'0')+'_'+S.week;
+  const sid=s?s.id:'0', wk=S.week;
+  const canEdit=S.role!=='veli'&&!S.parentPreview;
   box.innerHTML='<div class="pad18-bar"><span style="font-size:12.5px;font-weight:800;color:var(--mute)">Kalem:</span>'
     +['#1A365D','#DC2626','#16A34A','#7C3AED'].map((c,i)=>'<button type="button" class="pad18-c'+(i===0?' on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Renk"></button>').join('')
-    +'<button type="button" class="btn ghost sm" id="pad18-clr" style="margin-left:auto">🗑 Temizle</button></div>'
+    +'<span id="pad18-st" style="font-size:11.5px;color:var(--mute);margin-left:6px"></span>'
+    +(canEdit?'<button type="button" class="btn ghost sm" id="pad18-save" style="margin-left:auto">💾 Kaydet</button><button type="button" class="btn ghost sm" id="pad18-clr">🗑 Temizle</button>':'')+'</div>'
     +'<canvas class="pad18-cv" id="pad18-cv"></canvas>';
-  const cv=box.querySelector('#pad18-cv'), ctx=cv.getContext('2d');
+  const cv=box.querySelector('#pad18-cv'), ctx=cv.getContext('2d'), stEl=box.querySelector('#pad18-st');
   const rect=cv.getBoundingClientRect(); cv.width=Math.max(300,Math.round(rect.width||600)); cv.height=220;
-  let col='#1A365D', draw=false;
-  try{ const saved=localStorage.getItem(key); if(saved){ const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0); im.src=saved; } }catch(e){}
+  let col='#1A365D', draw=false, saveTimer=null;
+  const setSt=t=>{ if(stEl) stEl.textContent=t||''; };
+  const hasSrv=D&&D.v21&&D.v21.cizimler&&D.v21.cizimler[sid+'_'+wk];
+  if(hasSrv&&canEdit){
+    setSt('Yükleniyor…');
+    API('cizimGetir',S.token,sid,wk).then(r=>{
+      setSt('');
+      if(r&&r.dataUrl){ const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0); im.src=r.dataUrl; }
+    }).catch(()=>setSt('⚠ Çizim yüklenemedi'));
+  }
   const pt=ev=>{ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*(cv.width/r.width),y:(ev.clientY-r.top)*(cv.height/r.height)}; };
-  const save=()=>{ try{localStorage.setItem(key,cv.toDataURL('image/png'))}catch(e){} };
-  cv.addEventListener('pointerdown',ev=>{ draw=true; cv.setPointerCapture(ev.pointerId); const p=pt(ev); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.strokeStyle=col; ctx.lineWidth=ev.pointerType==='pen'?2.2:2.8; ctx.lineCap='round'; ctx.lineJoin='round'; });
-  cv.addEventListener('pointermove',ev=>{ if(!draw) return; const p=pt(ev); ctx.lineTo(p.x,p.y); ctx.stroke(); });
-  const end=()=>{ if(!draw) return; draw=false; save(); };
-  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
-  box.querySelectorAll('.pad18-c').forEach(b=>b.addEventListener('click',()=>{ col=b.dataset.c; box.querySelectorAll('.pad18-c').forEach(x=>x.classList.toggle('on',x===b)); }));
-  box.querySelector('#pad18-clr').addEventListener('click',()=>{ ctx.clearRect(0,0,cv.width,cv.height); try{localStorage.removeItem(key)}catch(e){} });
+  const pushSave=()=>{
+    if(!canEdit) return;
+    const dataUrl=cv.toDataURL('image/png');
+    if(dataUrl.length>1400000){ toast('⚠ Çizim çok büyük (en fazla ~1 MB), biraz sadeleştirin.'); return; }
+    setSt('Kaydediliyor…');
+    call('cizimKaydet',sid,wk,dataUrl).then(r=>{
+      if(D){ D.v21=D.v21||{}; D.v21.cizimler=D.v21.cizimler||{}; D.v21.cizimler[sid+'_'+wk]=r; }
+      setSt('✓ Sunucuya kaydedildi');
+    }).catch(()=>setSt('⚠ Kaydedilemedi — tekrar dene'));
+  };
+  const scheduleSave=()=>{ clearTimeout(saveTimer); saveTimer=setTimeout(pushSave,1400); };
+  if(canEdit){
+    cv.addEventListener('pointerdown',ev=>{ draw=true; cv.setPointerCapture(ev.pointerId); const p=pt(ev); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.strokeStyle=col; ctx.lineWidth=ev.pointerType==='pen'?2.2:2.8; ctx.lineCap='round'; ctx.lineJoin='round'; });
+    cv.addEventListener('pointermove',ev=>{ if(!draw) return; const p=pt(ev); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+    const end=()=>{ if(!draw) return; draw=false; scheduleSave(); };
+    cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+    box.querySelectorAll('.pad18-c').forEach(b=>b.addEventListener('click',()=>{ col=b.dataset.c; box.querySelectorAll('.pad18-c').forEach(x=>x.classList.toggle('on',x===b)); }));
+    const sb=box.querySelector('#pad18-save'); if(sb) sb.addEventListener('click',()=>{ clearTimeout(saveTimer); pushSave(); });
+    const cb=box.querySelector('#pad18-clr'); if(cb) cb.addEventListener('click',()=>{
+      clearTimeout(saveTimer); ctx.clearRect(0,0,cv.width,cv.height);
+      setSt('Siliniyor…');
+      call('cizimSil',sid,wk).then(()=>{ if(D&&D.v21&&D.v21.cizimler) delete D.v21.cizimler[sid+'_'+wk]; setSt('Temizlendi'); }).catch(()=>setSt('⚠ Silinemedi'));
+    });
+  }
 }
 function v18Action(a,el,s,id,e){
   switch(a){
@@ -8695,22 +8727,39 @@ function v18Action(a,el,s,id,e){
       return true;
     }
     case 'rep18ok': {
-      const id=el.dataset.id, st=el.dataset.st;
-      if(id&&st){ v18LsSet('kh_rep18_'+id+'_'+st,'1'); toast('✅ '+st+'. gün tekrarı tamamlandı!'); render(); }
+      const yid=el.dataset.id, st=parseInt(el.dataset.st,10);
+      if(!s||S.role!=='ogr'||!yid||!st) return true;
+      btnBusy(el,true);
+      call('tekrarKaydet',s.id,yid,st).then(r=>{
+        D.v21=D.v21||{}; D.v21.tekrar=D.v21.tekrar||{}; D.v21.tekrar[s.id]=D.v21.tekrar[s.id]||{};
+        D.v21.tekrar[s.id][yid+'_'+st]=r.tarih||v18TodayIso();
+        toast('✅ '+st+'. gün tekrarı sunucuya kaydedildi!'); render();
+      }).catch(()=>btnBusy(el,false));
       return true;
     }
     case 'sure18save': {
       if(!s) return true;
       const tur=el.dataset.t||S.naTur||'LGS', data={};
       document.querySelectorAll('.sure18-in').forEach(inp=>{ const v=parseInt(inp.value,10); if(!isNaN(v)&&v>=0) data[inp.dataset.d]=v; });
-      v18LsSet('kh_sure18_'+s.id+'_'+tur, JSON.stringify(data));
-      toast('✅ Süre analizi kaydedildi'); render(); return true;
+      if(!Object.keys(data).length){ toast('En az bir ders süresi girin'); return true; }
+      btnBusy(el,true);
+      call('denemeSureKaydet',s.id,tur,data).then(r=>{
+        D.v21=D.v21||{}; D.v21.denemeSure=D.v21.denemeSure||{}; D.v21.denemeSure[s.id]=D.v21.denemeSure[s.id]||{};
+        D.v21.denemeSure[s.id][tur]=r.sureler||data;
+        toast('✅ Süre analizi kaydedildi'); render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
     }
     case 'sim18save': {
       if(!s) return true;
       const tur=el.dataset.t||S.naTur||'LGS';
       const h=parseFloat($('#sim18-hedef')&&$('#sim18-hedef').value);
-      if(!isNaN(h)&&h>0){ v18LsSet('kh_sim18_'+s.id+'_'+tur, String(h)); toast('🎯 Hedef net kaydedildi'); }
+      if(isNaN(h)||h<=0){ toast('Geçerli bir hedef net girin'); return true; }
+      btnBusy(el,true);
+      call('hedefNetKaydet',s.id,tur,h).then(r=>{
+        D.v21=D.v21||{}; D.v21.hedefNet=D.v21.hedefNet||{}; D.v21.hedefNet[s.id]=r.hedefNet||{[tur]:h};
+        toast('🎯 Hedef net kaydedildi'); render();
+      }).catch(()=>btnBusy(el,false));
       return true;
     }
     case 'fc18deck': {
@@ -8724,19 +8773,27 @@ function v18Action(a,el,s,id,e){
       S.fc18Idx=((S.fc18Idx||0)+step+n)%n; S.fc18Back=false; render(); return true;
     }
     case 'fc18know': {
-      if(!s) return true;
-      const cid=el.dataset.cid, m=v18FcMaster(s.id);
-      if(m[cid]) delete m[cid]; else m[cid]=1;
-      v18LsSet('kh_fcm18_'+s.id, JSON.stringify(m));
-      render(); return true;
+      if(!s||S.role==='veli') return true;
+      const cid=el.dataset.cid, m=v18FcMaster(s.id), next=!m[cid];
+      btnBusy(el,true);
+      call('kartKaydet',s.id,{mod:'ogrenildi',cardId:cid,ogrenildi:next}).then(()=>{
+        D.v21=D.v21||{}; D.v21.kartlar=D.v21.kartlar||{}; D.v21.kartlar[s.id]=D.v21.kartlar[s.id]||{custom:[],master:{}};
+        if(next) D.v21.kartlar[s.id].master[cid]=1; else delete D.v21.kartlar[s.id].master[cid];
+        render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
     }
     case 'fc18add': {
-      if(!s) return true;
+      if(!s||S.role==='veli') return true;
       const q=($('#fc18-q')&&$('#fc18-q').value||'').trim(), a=($('#fc18-a')&&$('#fc18-a').value||'').trim();
       if(!q||!a){ toast('Ön yüz ve arka yüzü doldur'); return true; }
-      const list=v18FcCustom(s.id); list.unshift({id:'c'+Date.now(), q, a});
-      v18LsSet('kh_fc18_'+s.id, JSON.stringify(list));
-      S.fc18Deck='ozel'; S.fc18Idx=0; S.fc18Back=false; toast('✅ Kart eklendi'); render(); return true;
+      btnBusy(el,true);
+      call('kartKaydet',s.id,{ders:'ozel',on:q,arka:a}).then(r=>{
+        D.v21=D.v21||{}; D.v21.kartlar=D.v21.kartlar||{}; D.v21.kartlar[s.id]=D.v21.kartlar[s.id]||{custom:[],master:{}};
+        if(r&&r.kart) D.v21.kartlar[s.id].custom.unshift(r.kart);
+        S.fc18Deck='ozel'; S.fc18Idx=0; S.fc18Back=false; toast('✅ Kart kaydedildi'); render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
     }
     case 'kamp18': {
       if(s) v18KampModal(s); return true;
@@ -8759,10 +8816,18 @@ function v18Action(a,el,s,id,e){
       v18TopluUygula(el); return true;
     }
     case 'okcrm18': {
-      const oid=el.dataset.id; if(!oid) return true;
-      const cur=v18CrmDeneme(oid);
-      v18LsSet('kh_crm18_'+oid, cur?'0':'1');
-      toast(cur?'Deneme dersi işareti kaldırıldı':'🎯 Deneme Dersi aşamasına alındı'); render(); return true;
+      const oid=el.dataset.id; if(!oid||!isAdmin()) return true;
+      const cur=v18CrmDeneme(oid), nextDurum=cur?'arandi':'deneme_dersi';
+      btnBusy(el,true);
+      call('onKayitDurum',oid,nextDurum).then(u=>{
+        const R=K16.onkayit;
+        if(R&&u){
+          const i=R.liste.findIndex(k=>k.id===u.id);
+          if(i>=0){ R.sayi[R.liste[i].durum]=Math.max(0,(R.sayi[R.liste[i].durum]||1)-1); R.liste[i]=u; R.sayi[u.durum]=(R.sayi[u.durum]||0)+1; }
+        }
+        toast(cur?'Deneme dersi aşaması kaldırıldı':'🎯 Deneme Dersi aşamasına alındı'); render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
     }
     case 'okdonustur18': {
       v18OkDonusturModal(el.dataset.id); return true;
@@ -8771,10 +8836,13 @@ function v18Action(a,el,s,id,e){
       v18OkDonusturOk(el.dataset.id, el); return true;
     }
     case 'kural18ok': {
-      const st=STUDENTS.find(x=>x.id===el.dataset.id)||s; if(!st) return true;
-      const dt=new Date().toLocaleString('tr-TR');
-      v18LsSet('kh_kural18_'+st.id, JSON.stringify({ok:true,tarih:dt}));
-      toast('✅ Çalışma ve iptal kuralları dijital olarak onaylandı'); render(); return true;
+      const st=STUDENTS.find(x=>x.id===el.dataset.id)||s; if(!st||S.role!=='veli') return true;
+      btnBusy(el,true);
+      call('veliKuralOnayla',st.id,'v1.0').then(r=>{
+        D.v21=D.v21||{}; D.v21.veliOnay=D.v21.veliOnay||{}; D.v21.veliOnay[st.id]=r;
+        toast('✅ Çalışma ve iptal kuralları dijital olarak onaylandı'); render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
     }
     case 'ses18task': {
       v18SesDinle('task', el); return true;
@@ -8783,7 +8851,15 @@ function v18Action(a,el,s,id,e){
       v18SesDinle('soru', el); return true;
     }
     case 'hata18set': {
-      v18LsSet('kh_hata18_'+el.dataset.id, el.dataset.h||''); render(); return true;
+      const st=s||stu(); if(!st||S.role==='veli') return true;
+      const hid=el.dataset.id, neden=el.dataset.h||'';
+      btnBusy(el,true);
+      call('hataNedeniKaydet',st.id,hid,neden).then(r=>{
+        D.v21=D.v21||{}; D.v21.hata=D.v21.hata||{}; D.v21.hata[st.id]=D.v21.hata[st.id]||{};
+        if(r.neden) D.v21.hata[st.id][hid]=r.neden; else delete D.v21.hata[st.id][hid];
+        render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
     }
     case 'sp18ac': {
       v18SinavProvaModal(); return true;
@@ -8801,11 +8877,49 @@ function v18Action(a,el,s,id,e){
       v18SpKapat(); return true;
     }
     case 'nb18set': {
-      if(!s) return true;
-      const cur=v18NabizOku(s.id);
-      cur[el.dataset.f]=parseInt(el.dataset.v,10)||3; cur.tarih=v18TodayIso();
-      v18LsSet('kh_nabiz18_'+s.id, JSON.stringify(cur));
-      toast('✅ Haftalık nabız güncellendi'); render(); return true;
+      if(!s||S.role!=='ogr') return true;
+      const cur=Object.assign({kaygi:3,mot:3,not:''},v18NabizOku(s.id));
+      cur[el.dataset.f]=parseInt(el.dataset.v,10)||3;
+      const notVal=$('#nb18-not')?$('#nb18-not').value.trim():(cur.not||'');
+      btnBusy(el,true);
+      call('nabizKaydet',s.id,{kaygi:cur.kaygi||3,motivasyon:cur.mot||3,not:notVal}).then(r=>{
+        D.v21=D.v21||{}; D.v21.nabiz=D.v21.nabiz||{}; D.v21.nabizGecmis=D.v21.nabizGecmis||{};
+        D.v21.nabiz[s.id]={tarih:r.tarih,kaygi:r.kaygi,mot:r.mot,not:r.not};
+        (D.v21.nabizGecmis[s.id]=D.v21.nabizGecmis[s.id]||[]).push(r);
+        toast('✅ Haftalık nabız sunucuya kaydedildi'); render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
+    }
+    case 'nbveli21': {
+      if(!s||S.role!=='koc') return true;
+      const acik=!!el.checked;
+      call('veliNabizIzinAyarla',s.id,acik).then(r=>{
+        D.v21=D.v21||{}; D.v21.veliNabizGor=D.v21.veliNabizGor||{}; D.v21.veliNabizGor[s.id]=r.veliNabizGor;
+        toast(r.veliNabizGor?'✅ Veli haftalık motivasyon özetini görebilecek':'Veli nabız özeti kapatıldı'); render();
+      }).catch(()=>{ el.checked=!acik; });
+      return true;
+    }
+    case 'kardes21esle': {
+      if(S.role!=='koc') return true;
+      const sid=el.dataset.id, hedefSid=$('#es-kardes')?$('#es-kardes').value:'';
+      btnBusy(el,true);
+      call('kardesEsle',sid,hedefSid).then(r=>{
+        D.v21=D.v21||{}; D.v21.kardesGrup=D.v21.kardesGrup||{};
+        if(r.kardesGrup){ D.v21.kardesGrup[sid]=r.kardesGrup; if(hedefSid) D.v21.kardesGrup[hedefSid]=r.kardesGrup; }
+        else delete D.v21.kardesGrup[sid];
+        toast(hedefSid?'✅ Kardeş hesabı eşleştirildi':'Kardeş eşleştirmesi kaldırıldı');
+        closeModal(); render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
+    }
+    case 'yedek21simdi': {
+      if(!isAdmin()) return true;
+      btnBusy(el,true);
+      call('yedekAlSimdi').then(r=>{
+        if(K16.kurum) K16.kurum.sonYedek={tarih:r.tarih,ad:r.ad};
+        toast('✅ Drive yedeği alındı: '+r.ad+' ('+r.adet+' yedek)'); render();
+      }).catch(()=>btnBusy(el,false));
+      return true;
     }
     case 'wl18': {
       v18WlYedekModal(); return true;
@@ -8829,11 +8943,6 @@ function v18Action(a,el,s,id,e){
     case 'kardes18sec': {
       S.sid=el.dataset.id; render(); toast('👧👦 Öğrenci profiline geçildi'); return true;
     }
-    case 'kardes18ekle': {
-      const kod=prompt('Kardeş öğrencinin veli giriş kodunu yazın:');
-      if(kod&&kod.trim()){ const list=v18KardesList(); if(!list.includes(kod.trim())) list.push(kod.trim()); v18LsSet('kh_kardes18',JSON.stringify(list)); toast('✅ Kardeş kodu kaydedildi (hızlı geçiş için hazır)'); render(); }
-      return true;
-    }
     case 'rekor18': {
       if(s) v18RekorModal(s); return true;
     }
@@ -8844,8 +8953,29 @@ function v18Action(a,el,s,id,e){
     case 'sesnot18rec': {
       if(s) v18SesNotKaydet(s, el.dataset.w||S.week, el); return true;
     }
+    case 'sesnot21play': {
+      const sid=el.dataset.s||(s&&s.id), mon=el.dataset.w||S.week;
+      if(sid&&mon) v21SesNotAc(sid,mon,el);
+      return true;
+    }
+    case 'sesnot21retry': {
+      const sid=el.dataset.s||(s&&s.id), mon=el.dataset.w||S.week;
+      const st=STUDENTS.find(x=>x.id===sid)||s;
+      const item=_v21SesRetry[sid+'_'+mon];
+      if(st&&item) v21SesNotGonder(st,mon,item.blob,item.sureSn,el);
+      return true;
+    }
     case 'sesnot18sil': {
-      if(s){ v18LsSet('kh_sesnot18_'+s.id+'_'+(el.dataset.w||S.week),''); toast('🗑 Sesli not silindi'); render(); }
+      const mon=el.dataset.w||S.week;
+      if(!s||S.role!=='koc') return true;
+      btnBusy(el,true);
+      call('sesNotuSil',s.id,mon).then(()=>{
+        const k=s.id+'_'+mon;
+        if(D&&D.v21&&D.v21.sesNotlari) delete D.v21.sesNotlari[k];
+        if(_v21AudioCache[k]){ try{URL.revokeObjectURL(_v21AudioCache[k])}catch(_){} delete _v21AudioCache[k]; }
+        delete _v21SesRetry[k];
+        toast('🗑 Sesli not silindi'); render();
+      }).catch(()=>btnBusy(el,false));
       return true;
     }
   }
@@ -8898,7 +9028,10 @@ document.addEventListener('change',e=>{
 
 /* ===== v18 PAKET 3: Akademik Koçluk, Tekrar ve Analiz (12-16) ===== */
 function v18LsGet(k){ try{return localStorage.getItem(k)}catch(e){return null} }
-function v18LsSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
+function v18LsSet(k,v){
+  try{ localStorage.setItem(k,v); return true; }
+  catch(e){ if(typeof toast==='function') toast('⚠ Tarayıcı depolama alanı dolu veya kapalı; tercih kaydedilemedi.'); return false; }
+}
 function v18TodayIso(){ return (D&&D.today&&D.today.iso)||yerelTarih(new Date()); }
 function v18DaysDiff(isoA,isoB){
   if(!isoA||!isoB) return 0;
@@ -8908,6 +9041,8 @@ function v18DaysDiff(isoA,isoB){
 
 /* 12. Yanlış Defteri Aralıklı Tekrar Hatırlatıcısı (3-7-21 gün) */
 function v18TekrarKart(liste){
+  const stCur=stu(), sid=stCur?stCur.id:'';
+  const tkMap=(D&&D.v21&&D.v21.tekrar&&D.v21.tekrar[sid])||{};
   const today=v18TodayIso(), stages=[3,7,21], due=[], upcoming=[];
   (liste||[]).forEach(x=>{
     if(!x.tarih) return;
@@ -8915,7 +9050,7 @@ function v18TekrarKart(liste){
     if(diff<0) return;
     let foundDue=null;
     for(const st of stages){
-      if(v18LsGet('kh_rep18_'+x.id+'_'+st)==='1') continue;
+      if(tkMap[x.id+'_'+st]) continue;
       if(diff>=st){ foundDue=st; break; }
       else { upcoming.push({x,st,kalan:st-diff}); break; }
     }
@@ -8928,7 +9063,7 @@ function v18TekrarKart(liste){
       +'<div><b>🔁 Aralıklı Tekrar (3–7–21 Gün):</b> Bugün bekleyen tekrar sorusu yok.</div>'
       +(nxt?'<span class="badge">Sıradaki: '+nxt.kalan+' gün sonra ('+e15(nxt.x.ders)+' · '+nxt.st+'. gün)</span>':'<span class="badge green">Güncel ✓</span>')+'</div>';
   }
-  const canEdit=S.role!=='veli'&&!S.parentPreview;
+  const canEdit=S.role==='ogr'&&!S.parentPreview;
   return '<div class="card rep18"><div class="h2" style="margin-bottom:4px">🔁 Bugün Tekrar Çöz <span class="badge orange">'+due.length+' soru</span></div>'
     +'<p style="margin:0 0 8px;font-size:12.5px;color:var(--mute)">Unutma eğrisine göre 3, 7 ve 21 gün önce kaydedilen sorular bugün tekrar önüne geldi.</p>'
     +due.slice(0,12).map(({x,st,diff})=>'<div class="rep18-row"><div><span class="rep18-st">'+st+'. Gün</span><span class="badge">'+e15(x.ders)+'</span> <b>'+e15(x.konu||'Soru')+'</b> <small style="color:var(--mute)">('+diff+' gün önce)</small>'+(x.not?'<div style="font-size:12px;color:var(--mute);margin-top:2px">📝 '+e15(x.not.slice(0,90))+'</div>':'')+'</div>'
@@ -8944,8 +9079,8 @@ const V18_IDEAL_SURE={
 };
 const V18_SINAV_DK={LGS:155,TYT:165,AYT:180};
 function v18SureAnalizKart(s,g){
-  const tur=g.tur||'LGS', raw=v18LsGet('kh_sure18_'+s.id+'_'+tur);
-  let saved={}; try{if(raw)saved=JSON.parse(raw)}catch(e){}
+  const tur=g.tur||'LGS';
+  const saved=(D&&D.v21&&D.v21.denemeSure&&D.v21.denemeSure[s.id]&&D.v21.denemeSure[s.id][tur])||{};
   const idealMap=V18_IDEAL_SURE[tur]||{}, sinavMax=V18_SINAV_DK[tur]||150;
   const canEdit=S.role!=='veli'&&!S.parentPreview;
   let topIdeal=0, topHarcanan=0, enAsan=null;
@@ -8992,7 +9127,8 @@ function v18SimHesap(tur,net,maxNet){
 function v18SimKart(s,g){
   const tur=g.tur||'LGS', maxN=g.max||(tur==='LGS'?90:tur==='AYT'?80:120);
   const sonNet=Math.round((+g.sonNet||0)*100)/100;
-  const savedH=parseFloat(v18LsGet('kh_sim18_'+s.id+'_'+tur));
+  const hMap=(D&&D.v21&&D.v21.hedefNet&&D.v21.hedefNet[s.id])||{};
+  const savedH=parseFloat(hMap[tur]!=null?hMap[tur]:hMap.GENEL);
   const hedef=!isNaN(savedH)&&savedH>0?savedH:Math.min(maxN,Math.ceil((g.enIyi||sonNet)+8));
   const res=v18SimHesap(tur,sonNet,maxN);
   const kalan=Math.max(0,Math.round((hedef-sonNet)*100)/100);
@@ -9075,8 +9211,8 @@ const V18_FC_YKS={
   fen:[{id:'yf1',q:'Newton’un 2. Yasası & İtme',a:'F_net = m · a · İtme: I = F · Δt = Δp = m · Δv'},{id:'yf2',q:'İdeal Gaz Denklemi',a:'P · V = n · R · T'},{id:'yf3',q:'Kinetik & Potansiyel Enerji',a:'E_k = ½ m·v² · E_p = m·g·h'},{id:'yf4',q:'pH ve pOH İlişkisi (25°C)',a:'pH + pOH = 14 · pH = −log[H⁺]'},{id:'yf5',q:'Fotosentez Genel Denklemi',a:'6CO₂ + 6H₂O + Işık → C₆H₁₂O₆ + 6O₂'}],
   ing:[{id:'yi1',q:'inevitable',a:'kaçınılmaz, önüne geçilemez'},{id:'yi2',q:'deteriorate',a:'kötüleşmek, bozulmak'},{id:'yi3',q:'account for',a:'açıklamak, oluşturmak (% oran)'},{id:'yi4',q:'nevertheless / nonetheless',a:'yine de, buna rağmen'},{id:'yi5',q:'alleviate',a:'hafifletmek, azaltmak'}]
 };
-function v18FcCustom(sid){ try{return JSON.parse(v18LsGet('kh_fc18_'+sid)||'[]')}catch(e){return []} }
-function v18FcMaster(sid){ try{return JSON.parse(v18LsGet('kh_fcm18_'+sid)||'{}')}catch(e){return {}} }
+function v18FcCustom(sid){ return (D&&D.v21&&D.v21.kartlar&&D.v21.kartlar[sid]&&D.v21.kartlar[sid].custom)||[]; }
+function v18FcMaster(sid){ return (D&&D.v21&&D.v21.kartlar&&D.v21.kartlar[sid]&&D.v21.kartlar[sid].master)||{}; }
 function v18FlashcardKart(s){
   const pool=s.tur==='LGS'?V18_FC_LGS:V18_FC_YKS;
   const custom=v18FcCustom(s.id), master=v18FcMaster(s.id);
@@ -9251,7 +9387,10 @@ function v18TopluUygula(btn){
 }
 
 /* 20. Ön Kayıttan Öğrenciye Tek Tıkla Dönüşüm (Mini CRM) */
-function v18CrmDeneme(id){ return v18LsGet('kh_crm18_'+id)==='1'; }
+function v18CrmDeneme(id){
+  const x=K16.onkayit&&(K16.onkayit.liste||[]).find(r=>r.id===id);
+  return !!(x&&x.durum==='deneme_dersi');
+}
 function v18OkDonusturModal(oid){
   const x=K16.onkayit&&(K16.onkayit.liste||[]).find(r=>r.id===oid); if(!x) return;
   const sinNum=parseInt(String(x.sinif||''),10);
@@ -9279,7 +9418,7 @@ function v18OkDonusturOk(oid,btn){
 }
 
 /* 21a. Çalışma Kuralları & İptal Politikası Veli Onayı */
-function v18KuralBilgi(sid){ try{return JSON.parse(v18LsGet('kh_kural18_'+sid)||'null')}catch(e){return null} }
+function v18KuralBilgi(sid){ return (D&&D.v21&&D.v21.veliOnay&&D.v21.veliOnay[sid])||null; }
 function v18KuralRozet(s){
   const k=v18KuralBilgi(s.id);
   return k&&k.ok?'<div style="margin-top:4px"><span class="badge green">✓ Veli Kural Onaylı</span></div>':'';
@@ -9333,13 +9472,16 @@ function v18SesDinle(mode,btn){
 /* 22. Deneme Hata Nedeni Analizi */
 const V18_HATALAR=[['bilgi','📚 Bilgi Eksikliği','#2563EB'],['dikkat','👀 Dikkat Hatası','#F59E0B'],['islem','🔢 İşlem Hatası','#8B5CF6'],['sure','⏱ Süre Yetmedi','#EF4444']];
 function v18HataTag(x,canEdit){
-  const cur=v18LsGet('kh_hata18_'+x.id)||'';
+  const st=stu(), sid=st?st.id:'';
+  const cur=(D&&D.v21&&D.v21.hata&&D.v21.hata[sid]&&D.v21.hata[sid][x.id])||'';
   if(!canEdit){ const f=V18_HATALAR.find(h=>h[0]===cur); return f?'<div class="hata18-pills"><span class="hata18-p on">'+f[1]+'</span></div>':''; }
   return '<div class="hata18-pills">'+V18_HATALAR.map(([k,lbl])=>'<button type="button" class="hata18-p '+(cur===k?'on':'')+'" data-action="hata18set" data-id="'+e15(x.id)+'" data-h="'+(cur===k?'':k)+'">'+lbl+'</button>').join('')+'</div>';
 }
 function v18HataAnalizKart(liste){
+  const st=stu(), sid=st?st.id:'';
+  const hMap=(D&&D.v21&&D.v21.hata&&D.v21.hata[sid])||{};
   const counts={bilgi:0,dikkat:0,islem:0,sure:0}; let top=0;
-  (liste||[]).forEach(x=>{ const h=v18LsGet('kh_hata18_'+x.id); if(h&&counts[h]!==undefined){ counts[h]++; top++; } });
+  (liste||[]).forEach(x=>{ const h=hMap[x.id]; if(h&&counts[h]!==undefined){ counts[h]++; top++; } });
   if(!top) return '';
   return '<div class="card" style="margin-bottom:14px"><div class="h2">📊 Hata Nedeni Dağılımı <span class="badge">'+top+' etiketli soru</span></div>'
     +V18_HATALAR.map(([k,lbl,col])=>{ const n=counts[k], pct=Math.round((n/top)*100); return '<div class="hata18-row"><span style="width:135px;font-weight:700">'+lbl+'</span><div class="hata18-bar"><i style="width:'+pct+'%;background:'+col+'"></i></div><b style="width:62px;text-align:right">'+n+' (%'+pct+')</b></div>'; }).join('')+'</div>';
@@ -9388,21 +9530,45 @@ function v18SpNext(){
 }
 function v18SpKapat(){ if(__sp18.t) clearInterval(__sp18.t); __sp18.t=null; const ov=$('#sp18-ov'); if(ov) ov.remove(); }
 
-/* 24. Sınav Kaygısı / Motivasyon Nabzı */
-function v18NabizOku(sid){ try{return JSON.parse(v18LsGet('kh_nabiz18_'+sid)||'{}')}catch(e){return {}} }
+/* 24. Sınav Kaygısı / Motivasyon Nabzı (sunucu + 8 haftalık trend + veli özeti izni) */
+function v18NabizOku(sid){ return (D&&D.v21&&D.v21.nabiz&&D.v21.nabiz[sid])||{}; }
+function v18NabizGecmis(sid){ return (D&&D.v21&&D.v21.nabizGecmis&&D.v21.nabizGecmis[sid])||[]; }
 function v18NabizRozet(s){
   const n=v18NabizOku(s.id); if(!n.kaygi&&!n.mot) return '';
   if(n.kaygi>=4||n.mot<=2) return '<div style="margin-top:4px"><span class="badge orange">💛 Nabız Uyarısı · Kaygı '+n.kaygi+'/5 · Mot '+n.mot+'/5</span></div>';
   return '';
 }
+function v21NabizTrendSvg(gecmis){
+  if(!gecmis||gecmis.length<2) return '';
+  const pts=gecmis.slice(-16), W=280, H=82, P=14;
+  const xAt=i=>P+i*(W-2*P)/(pts.length-1), yAt=v=>H-P-((Math.max(1,Math.min(5,+v||3))-1)/4)*(H-2*P);
+  const ln=k=>pts.map((p,i)=>(i?'L':'M')+xAt(i).toFixed(1)+','+yAt(p[k]).toFixed(1)).join(' ');
+  return '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-bottom:4px"><b>📈 Son 8 Haftalık Nabız Trendi</b><span><i style="color:#16A34A">● Motivasyon</i> · <i style="color:#F59E0B">● Kaygı</i></span></div>'
+    +'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-height:86px;display:block"><path d="'+ln('mot')+'" fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="'+ln('kaygi')+'" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round"/>'
+    +pts.map((p,i)=>'<circle cx="'+xAt(i).toFixed(1)+'" cy="'+yAt(p.mot).toFixed(1)+'" r="3" fill="#16A34A"><title>'+e15(p.tarih)+' Mot: '+p.mot+'/5</title></circle><circle cx="'+xAt(i).toFixed(1)+'" cy="'+yAt(p.kaygi).toFixed(1)+'" r="2.6" fill="#F59E0B"><title>'+e15(p.tarih)+' Kaygı: '+p.kaygi+'/5</title></circle>').join('')+'</svg></div>';
+}
 function v18NabizKart(s){
-  const n=v18NabizOku(s.id), canEdit=S.role!=='veli'&&!S.parentPreview;
+  if(S.role==='veli'||S.parentPreview) return '';
+  const n=v18NabizOku(s.id), gecmis=v18NabizGecmis(s.id), canEdit=S.role==='ogr';
   const btns=(f,cur)=>[1,2,3,4,5].map(v=>'<button type="button" class="nb18-b '+(cur===v?'on':'')+'" '+(canEdit?'data-action="nb18set" data-f="'+f+'" data-v="'+v+'"':'disabled')+'>'+v+'</button>').join('');
   const risk=(n.kaygi>=4||n.mot<=2);
+  const veliGor=!!(D&&D.v21&&D.v21.veliNabizGor&&D.v21.veliNabizGor[s.id]);
+  const kocToggle=S.role==='koc'?'<label class="chk" style="margin-top:8px;font-size:12.5px"><input type="checkbox" data-action="nbveli21" '+(veliGor?'checked':'')+'> Veli ekranında haftalık motivasyon özetini göster <small style="color:var(--mute)">(notlar ve etiketler asla gösterilmez)</small></label>':'';
   return '<div class="card" style="margin-bottom:14px"><div class="h2">🧠 Haftalık Kaygı & Motivasyon Nabzı '+(risk?'<span class="badge orange">Koç Desteği Önerilir</span>':n.tarih?'<span class="badge green">Dengeli ✓</span>':'')+'</div>'
     +'<div class="nb18-row"><span><b>Sınav Kaygısı</b> <small style="color:var(--mute)">(1: Rahat · 5: Çok Yüksek)</small></span><div class="nb18-btns">'+btns('kaygi',n.kaygi)+'</div></div>'
     +'<div class="nb18-row"><span><b>Çalışma Motivasyonu</b> <small style="color:var(--mute)">(1: Düşük · 5: Çok Yüksek)</small></span><div class="nb18-btns">'+btns('mot',n.mot)+'</div></div>'
-    +(n.tarih?'<div class="hint">Son güncelleme: '+trD15(n.tarih)+'</div>':'<div class="hint">Haftada 1 kez işaretle; koçun motivasyon düşüşlerini erkenden fark etsin.</div>')+'</div>';
+    +(canEdit?'<input class="inp" id="nb18-not" maxlength="200" placeholder="Kısa not (isteğe bağlı — yalnız koçun görür)" value="'+esc(n.not||'')+'" style="margin-top:8px;font-size:13px">':'')
+    +(S.role==='koc'&&n.not?'<div class="note" style="margin-top:6px;font-size:12.5px">💬 Öğrenci notu: '+esc(n.not)+'</div>':'')
+    +v21NabizTrendSvg(gecmis)+kocToggle
+    +(n.tarih?'<div class="hint">Son kayıt: '+trD15(n.tarih)+' ('+gecmis.length+' kayıt)</div>':'<div class="hint">Haftada 1 kez işaretle; koçun motivasyon düşüşlerini erkenden fark etsin.</div>')+'</div>';
+}
+function v21VeliNabizKart(s){
+  if(S.role!=='veli'||S.parentPreview) return '';
+  const oz=D&&D.v21&&D.v21.veliNabizOzet&&D.v21.veliNabizOzet[s.id];
+  if(!oz) return '';
+  const map={iyi:['green','🌟 Motivasyon Yüksek'],dengeli:['blue','✓ Dengeli Seyir'],destek:['orange','💛 Ek Destek Önerilir']};
+  const st=map[oz.durum]||map.dengeli;
+  return '<div class="card" style="margin-top:10px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>🧠 Haftalık Motivasyon Özeti</b><small style="display:block;color:var(--mute)">Ort. motivasyon: <b>'+oz.ortMot+'/5</b> · Ort. kaygı: <b>'+oz.ortKaygi+'/5</b> · Son güncelleme: '+trD15(oz.tarih)+'</small></div><span class="badge '+st[0]+'">'+st[1]+'</span></div>';
 }
 
 /* 25 & 27. White-Label Kurum Markalama + Tek Tıkla Tam Yedekleme */
@@ -9454,15 +9620,12 @@ function v18BransBar(){
     +(cur?'<span class="badge blue">Sadece '+esc(cur)+' odaklı görünüm aktif</span>':'')+'</div>';
 }
 
-/* 28. Kardeş Hesabı Tek Giriş */
-function v18KardesList(){ try{return JSON.parse(v18LsGet('kh_kardes18')||'[]')}catch(e){return []} }
+/* 28. Kardeş Hesabı Tek Giriş (sunucu eşleştirmeli — şifre sormadan geçiş) */
 function v18KardesBar(){
-  if(S.role!=='veli'||S.parentPreview) return '';
-  const saved=v18KardesList();
+  if(S.role!=='veli'||S.parentPreview||STUDENTS.length<2) return '';
   return '<div class="v19-kardes-strip" role="navigation" aria-label="Kardeş geçişi">'
     +STUDENTS.map(st=>'<button type="button" class="v19-kchip '+(st.id===S.sid?'on':'')+'" data-action="kardes18sec" data-id="'+esc(st.id)+'"><span class="v19-kring">'+esc(initials(st.ad))+'</span><span>'+esc(String(st.ad).split(/\s+/)[0])+'</span></button>').join('')
-    +saved.map(k=>'<a class="v19-kchip" style="text-decoration:none" href="/?k='+encodeURIComponent(k)+'&r=veli"><span class="v19-kring">🔗</span><span>'+esc(k)+'</span></a>').join('')
-    +'<button type="button" class="v19-kchip add" data-action="kardes18ekle"><span class="v19-kring">+</span><span>Kardeş Ekle</span></button></div>';
+    +'</div>';
 }
 
 /* 29. Rekor / Başarı Kutlama Kartı (Canvas PNG) */
@@ -9489,32 +9652,153 @@ function v18RekorModal(s){
   },40);
 }
 
-/* 30. Koçtan Kısa Sesli Geri Bildirim (MediaRecorder, max 60 sn) */
-let __mr18=null, __mrChunks18=[];
+/* 30. Koçtan Kısa Sesli Geri Bildirim (Drive + Blob oynatma, max 60 sn / ~1 MB, hata durumunda tekrar gönder) */
+let __mr18=null, __mrChunks18=[], __mrStart18=0;
+const _v21AudioCache={}, _v21SesRetry={};
+function v21Base64ToBlobUrl(b64,mime){
+  const bin=atob(b64), arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([arr],{type:mime||'audio/webm'}));
+}
+function v21SesNotOynaticiHTML(sid,mon){
+  const k=sid+'_'+mon;
+  const meta=D&&D.v21&&D.v21.sesNotlari&&D.v21.sesNotlari[k];
+  if(!meta) return '';
+  if(_v21AudioCache[k]) return '<audio controls src="'+_v21AudioCache[k]+'" style="width:100%;max-width:300px;height:36px"></audio>';
+  return '<button type="button" class="btn ghost sm" data-action="sesnot21play" data-s="'+esc(sid)+'" data-w="'+esc(mon)+'">▶ Sesli Notu Dinle'+(meta.sureSn?' ('+meta.sureSn+' sn)':'')+'</button>';
+}
+function v21SesNotAc(sid,mon,btn){
+  const k=sid+'_'+mon;
+  if(btn) btnBusy(btn,true);
+  call('sesNotuGetir',sid,mon).then(r=>{
+    if(!r||!r.base64){ toast('Sesli not bulunamadı'); if(btn) btnBusy(btn,false); return; }
+    if(_v21AudioCache[k]){ try{URL.revokeObjectURL(_v21AudioCache[k])}catch(_){} }
+    _v21AudioCache[k]=v21Base64ToBlobUrl(r.base64,r.mime);
+    render();
+  }).catch(()=>{ if(btn) btnBusy(btn,false); });
+}
+function v21SesNotGonder(s,mon,blob,sureSn,btn){
+  const k=s.id+'_'+mon;
+  if(blob.size>1024*1024){
+    toast('⚠ Ses kaydı 1 MB sınırını aşıyor ('+Math.round(blob.size/1024)+' KB). Daha kısa bir kayıt deneyin.');
+    return;
+  }
+  if(btn) btnBusy(btn,true);
+  const rd=new FileReader();
+  rd.onloadend=()=>{
+    const dataUrl=String(rd.result||''), mime=blob.type||'audio/webm';
+    API('sesNotuKaydet',S.token,s.id,mon,dataUrl,mime,sureSn).then(r=>{
+      D.v21=D.v21||{}; D.v21.sesNotlari=D.v21.sesNotlari||{}; D.v21.sesNotlari[k]=r;
+      if(_v21AudioCache[k]){ try{URL.revokeObjectURL(_v21AudioCache[k])}catch(_){} }
+      _v21AudioCache[k]=URL.createObjectURL(blob);
+      delete _v21SesRetry[k];
+      toast('✅ Sesli geri bildirim Drive’a kaydedildi'); render();
+    }).catch(err=>{
+      _v21SesRetry[k]={blob,sureSn,err:msgOf(err)};
+      toast('⚠ Sesli not kaydedilemedi: '+msgOf(err));
+      render();
+    });
+  };
+  rd.onerror=()=>{ toast('⚠ Ses dosyası okunamadı, tekrar deneyin.'); if(btn) btnBusy(btn,false); };
+  rd.readAsDataURL(blob);
+}
 function v18SesNotAlani(s,mon,canNote){
-  const key='kh_sesnot18_'+s.id+'_'+mon, saved=v18LsGet(key);
-  if(!canNote&&!saved) return '';
+  const k=s.id+'_'+mon, meta=D&&D.v21&&D.v21.sesNotlari&&D.v21.sesNotlari[k], retry=_v21SesRetry[k];
+  if(!canNote&&!meta) return '';
   return '<div class="sesnot18"><b style="font-size:12.5px">🎙️ Koç Sesli Geri Bildirimi:</b>'
-    +(saved?'<audio controls src="'+saved+'" style="height:34px;max-width:260px"></audio>':'<span class="hint">Henüz sesli not yok</span>')
-    +(canNote?'<button type="button" class="mic18" data-action="sesnot18rec" data-w="'+esc(mon)+'">🎙️ Sesli Not Kaydet</button>'+(saved?'<button type="button" class="btn ghost xs" data-action="sesnot18sil" data-w="'+esc(mon)+'">🗑 Sil</button>':''):'')+'</div>';
+    +(meta?v21SesNotOynaticiHTML(s.id,mon):'<span class="hint">Henüz sesli not yok</span>')
+    +(canNote?'<button type="button" class="mic18" data-action="sesnot18rec" data-w="'+esc(mon)+'">🎙️ Sesli Not Kaydet</button>'+(meta?'<button type="button" class="btn ghost xs" data-action="sesnot18sil" data-w="'+esc(mon)+'">🗑 Sil</button>':''):'')
+    +(retry?'<div style="width:100%;margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge red">⚠ Gönderilemedi: '+esc(retry.err)+'</span><button type="button" class="btn xs" data-action="sesnot21retry" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'">↻ Tekrar Gönder</button></div>':'')+'</div>';
 }
 function v18SesNotKaydet(s,mon,btn){
   if(__mr18&&__mr18.state==='recording'){ __mr18.stop(); return; }
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast('⚠ Tarayıcı ses kaydını desteklemiyor'); return; }
   navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
-    __mrChunks18=[]; __mr18=new MediaRecorder(stream);
+    __mrChunks18=[]; __mrStart18=Date.now();
+    const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(m=>typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+    const opts=mime?{mimeType:mime,audioBitsPerSecond:48000}:{audioBitsPerSecond:48000};
+    try{ __mr18=new MediaRecorder(stream,opts); }catch(_){ __mr18=new MediaRecorder(stream); }
     btn.classList.add('on'); btn.textContent='⏹ Kaydı Durdur (max 60 sn)';
     const autoStop=setTimeout(()=>{ if(__mr18&&__mr18.state==='recording') __mr18.stop(); },60000);
     __mr18.ondataavailable=e=>{ if(e.data.size>0) __mrChunks18.push(e.data); };
     __mr18.onstop=()=>{
       clearTimeout(autoStop); stream.getTracks().forEach(t=>t.stop());
-      const blob=new Blob(__mrChunks18,{type:'audio/webm'});
-      const rd=new FileReader();
-      rd.onloadend=()=>{ v18LsSet('kh_sesnot18_'+s.id+'_'+mon, rd.result); toast('✅ Sesli geri bildirim kaydedildi'); render(); };
-      rd.readAsDataURL(blob);
+      const sureSn=Math.min(60,Math.max(1,Math.round((Date.now()-__mrStart18)/1000)));
+      const blob=new Blob(__mrChunks18,{type:__mr18.mimeType||'audio/webm'});
+      btn.classList.remove('on'); btn.textContent='🎙️ Sesli Not Kaydet';
+      v21SesNotGonder(s,mon,blob,sureSn,btn);
     };
     __mr18.start();
   }).catch(()=>toast('⚠ Mikrofon izni verilmedi'));
+}
+
+/* Faz 2: Tek Seferlik localStorage → Sunucu Geçişi (tek toplu istek; başarılı olunca eski anahtarları siler) */
+let _v21GecisCalisiyor=false;
+function v21Faz2GecisRun(){
+  if(_v21GecisCalisiyor||!D||!S.token||!S.role) return;
+  if(v18LsGet('kh_tasindi21')==='1') return;
+  const legacyKeys=[];
+  const payload={kural:[],nabiz:[],hata:[],tekrar:[],kart:[],sure:[],hedefNet:[],crm:[],cizim:[],ses:[]};
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i); if(!k) continue;
+      const v=localStorage.getItem(k);
+      if(k==='kh_kardes18'){ legacyKeys.push(k); continue; }
+      if(k.startsWith('kh_kural18_')){
+        legacyKeys.push(k);
+        try{ const o=JSON.parse(v||'null'); if(o&&o.ok) payload.kural.push({sid:k.slice(11),tarih:o.tarih||''}); }catch(_){}
+      }else if(k.startsWith('kh_nabiz18_')){
+        legacyKeys.push(k);
+        try{ const o=JSON.parse(v||'null'); if(o&&(o.kaygi||o.mot)) payload.nabiz.push({sid:k.slice(11),kaygi:o.kaygi||3,mot:o.mot||3,tarih:o.tarih||''}); }catch(_){}
+      }else if(k.startsWith('kh_hata18_')){
+        legacyKeys.push(k);
+        const hSid=S.sid||(S.role==='ogr'&&D.me&&D.me.id)||(D.students&&D.students[0]&&D.students[0].id)||'';
+        if(v&&hSid) payload.hata.push({sid:hSid,hedefId:k.slice(10),neden:v});
+      }else if(k.startsWith('kh_rep18_')){
+        legacyKeys.push(k);
+        if(v==='1'){ const m=k.slice(9).match(/^(.+)_(3|7|21)$/); if(m) payload.tekrar.push({yanlisId:m[1],gun:+m[2]}); }
+      }else if(k.startsWith('kh_fc18_')){
+        legacyKeys.push(k);
+        try{ const arr=JSON.parse(v||'[]'); const sid=k.slice(8); if(Array.isArray(arr)) arr.forEach(c=>{ if(c&&c.q&&c.a) payload.kart.push({sid,ders:'ozel',on:c.q,arka:c.a,ogrenildi:false}); }); }catch(_){}
+      }else if(k.startsWith('kh_fcm18_')){
+        legacyKeys.push(k);
+        try{ const m=JSON.parse(v||'{}'); const sid=k.slice(9); if(m&&typeof m==='object') Object.keys(m).forEach(cid=>{ if(m[cid]) payload.kart.push({sid,hazir:true,on:cid,ogrenildi:true}); }); }catch(_){}
+      }else if(k.startsWith('kh_sure18_')){
+        legacyKeys.push(k);
+        const rest=k.slice(10), li=rest.lastIndexOf('_');
+        if(li>0){ try{ const data=JSON.parse(v||'{}'); payload.sure.push({sid:rest.slice(0,li),tur:rest.slice(li+1),data}); }catch(_){} }
+      }else if(k.startsWith('kh_sim18_')){
+        legacyKeys.push(k);
+        const rest=k.slice(9), li=rest.lastIndexOf('_'), num=parseFloat(v);
+        if(li>0&&!isNaN(num)&&num>0) payload.hedefNet.push({sid:rest.slice(0,li),tur:rest.slice(li+1),hedef:num});
+      }else if(k.startsWith('kh_crm18_')){
+        legacyKeys.push(k);
+        if(v==='1') payload.crm.push(k.slice(9));
+      }else if(k.startsWith('kh_pad18_')){
+        legacyKeys.push(k);
+        const rest=k.slice(9), li=rest.lastIndexOf('_');
+        if(li>0&&v&&v.length<1400000) payload.cizim.push({sid:rest.slice(0,li),hafta:rest.slice(li+1),dataUrl:v});
+      }else if(k.startsWith('kh_sesnot18_')){
+        legacyKeys.push(k);
+        const rest=k.slice(12), li=rest.lastIndexOf('_');
+        if(li>0&&v&&v.length<1400000) payload.ses.push({sid:rest.slice(0,li),hafta:rest.slice(li+1),dataUrl:v});
+      }
+    }
+  }catch(e){ return; }
+  if(!legacyKeys.length){ try{localStorage.setItem('kh_tasindi21','1')}catch(_){} return; }
+  const hasPayload=Object.keys(payload).some(k=>payload[k].length>0);
+  if(!hasPayload){
+    try{ legacyKeys.forEach(k=>localStorage.removeItem(k)); localStorage.setItem('kh_tasindi21','1'); }catch(_){}
+    return;
+  }
+  _v21GecisCalisiyor=true;
+  API('faz2Gecis',S.token,payload).then(r=>{
+    _v21GecisCalisiyor=false;
+    if(r&&r.ok){
+      try{ legacyKeys.forEach(k=>localStorage.removeItem(k)); localStorage.setItem('kh_tasindi21','1'); }catch(_){}
+      if(r.toplam>0){ toast('☁️ '+r.toplam+' eski kayıt güvenle sunucuya taşındı'); loadData().catch(()=>{}); }
+    }
+  }).catch(()=>{ _v21GecisCalisiyor=false; /* Başarısız: anahtarları silme, sonraki girişte tekrar dene */ });
 }
 </script>
 <script>

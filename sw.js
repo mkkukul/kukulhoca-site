@@ -1,10 +1,10 @@
-/* Kukul Hoca Koçluk — service worker (kh-pwa-v21a)
+/* Kukul Hoca Koçluk — service worker (kh-pwa-v21b)
    Navigasyon (HTML): önce ağ; ağ 3,5 sn içinde yanıt vermezse son kayıtlı sayfa hemen açılır (arkada güncellenir); hiç yoksa offline.html.
    Çekirdek dosyalar kurulumda önbelleğe alınır. Sürüm adlı büyük dosyalar (SheetJS xlsx-0.20.3, Chart.js 4.4.1) ve Hedef küçük önizlemeleri
    (img/hedef/thumb/) ilk kullanımda önbelleğe alınır ve sonra önbellekten açılır. Diğer statik dosyalar: önbellek + arkada tazele.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz. Yalnızca aynı kökendeki dosyalar önbelleğe alınır.
-   v21a: kontrollü güncelleme (SKIP_WAITING mesajı ile) + thumb runtime önbelleği. */
-var CACHE = 'kh-pwa-v21a';
+   v21b: Faz 2 sunucu senkronizasyonu + kontrollü güncelleme + thumb runtime önbelleği. */
+var CACHE = 'kh-pwa-v21b';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
