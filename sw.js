@@ -4,7 +4,7 @@
    (img/hedef/thumb/) ilk kullanımda önbelleğe alınır ve sonra önbellekten açılır. Diğer statik dosyalar: önbellek + arkada tazele.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz. Yalnızca aynı kökendeki dosyalar önbelleğe alınır.
    v21b: Faz 2 sunucu senkronizasyonu + kontrollü güncelleme + thumb runtime önbelleği. */
-var CACHE = 'kh-pwa-v21';
+var CACHE = 'kh-pwa-v21f';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
@@ -122,6 +122,20 @@ self.addEventListener('fetch', function (event) {
           if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {}); }
           return res;
         });
+      })
+    );
+    return;
+  }
+
+  /* Faz 5c: /tema/*.js dosyaları precache'e girmez; ilk kullanımda stale-while-revalidate ile önbelleğe alınır */
+  if (url.pathname.indexOf('/tema/') === 0 && /\.js$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        var fetched = fetch(req).then(function (res) {
+          if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {}); }
+          return res;
+        }).catch(function () { return cached; });
+        return cached || fetched;
       })
     );
     return;
