@@ -3151,7 +3151,7 @@ const msgOf=e=>{
 
 /* ---------- sunucu çağrısı ---------- */
 /* v12: aynı anda yapılan çağrılar TEK istekte (batch) gider; okuma çağrıları bağlantı yavaşsa kendiliğinden tekrar denenir. */
-const READ_FN=/^(get|list)/, NO_BATCH=new Set(['login','logout','ping','batch','denemeOku','kitapOku','sesNotuKaydet','sesNotuGetir','cizimKaydet','cizimGetir','faz2Gecis','yedekAlSimdi']);
+const READ_FN=/^(get|list)/, NO_BATCH=new Set(['login','logout','ping','batch','denemeOku','kitapOku','sesNotuKaydet','sesNotuGetir','cizimKaydet','cizimGetir','faz2Gecis','yedekAlSimdi','bankaListele','bankaCsvAktar','programTaslakOlustur','programTaslakYayinla']);
 let bQ=[],bT=null;
 /* v13: yazma sayacı — arkada yenileme (dcRefresh), yazmadan önce başlamış eski veriyi uygulamasın */
 let WSEQ=0,WPEND=0;const NO_WCOUNT=new Set(['login','logout','ping','batch']);
@@ -3723,6 +3723,8 @@ function panelHTML(){
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" style="background:#fff;color:#5B21B6" data-action="addstu">+ Öğrenci Ekle</button><button class="btn sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3)" data-action="brans21ayar">🏷️ Verdiğim Dersler</button><button class="btn sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3)" data-action="wl18">🎨 Kurum &amp; Yedek</button></div>
     </section>
     <div class="v19-kcmd">
+      <button class="btn sm" data-action="prog21ac">✨ Program Oluştur</button>
+      <button class="btn ghost sm" data-action="nav" data-v="banka21">📚 Program Bankası</button>
       <button class="btn ghost sm" data-action="toplu18">📢 Toplu Ödev/Deneme</button>
       ${newApi11()?`<button class="btn ghost sm" data-action="topluac">➕ Toplu Görev</button>`:''}
       ${newApi()?`<button class="btn ghost sm" data-action="nav" data-v="bildirim">🔔 Hatırlatma &amp; Rapor</button>`:''}
@@ -3803,8 +3805,9 @@ function taskRow(s,d,t,mon){
 function haftaHTML(s){
   const W=wkOf(s),mon=S.week,coach=S.role==='koc',canNote=S.role!=='veli',canAdd=canAddTask(),ogr=S.role==='ogr';
   const clip=typeof v17ClipGet==='function'?v17ClipGet():null;
-  const tools=`<span class="wtools">${canAdd?`<button class="btn ghost sm" data-action="cp17week" title="Bu haftanın tüm görevlerini panoya kopyala">📋 Haftayı kopyala</button>`:''}<button class="btn ghost sm" data-action="xlsx">⬇ Excel olarak indir</button><button class="btn ghost sm desk-only" data-action="print">🖨 Yazdır</button></span>`;
+  const tools=`<span class="wtools">${coach?`<button class="btn sm" data-action="prog21ac" data-id="${esc(s.id)}">✨ Programı Oluştur</button>`:''}${canAdd?`<button class="btn ghost sm" data-action="cp17week" title="Bu haftanın tüm görevlerini panoya kopyala">📋 Haftayı kopyala</button>`:''}<button class="btn ghost sm" data-action="xlsx">⬇ Excel olarak indir</button><button class="btn ghost sm desk-only" data-action="print">🖨 Yazdır</button></span>`;
   if(!W){ loadWeek(s,mon); return weekNav(tools)+'<div class="card loadingbox">Hafta yükleniyor…</div>'; }
+  const taslakBox=coach&&typeof v21TaslakPanelHTML==='function'?v21TaslakPanelHTML(s,mon):'';
   const T=W.tasks,w=weekStatW(T,mon),d=S.day,ds=dayStatW(T,d,mon),dt=isoDate(isoAdd(mon,d)),today=D.today.iso;
   const empty=!w.total,kocN=T.flat().filter(t=>!byOgr(t)).length;
   const copyBtn=coach&&!kocN?`<button class="btn sm" data-action="copyweek">📋 Önceki haftanın planını kopyala</button>`:'';
@@ -3841,7 +3844,7 @@ function haftaHTML(s){
     <textarea class="inp" id="wk-note" rows="4" maxlength="2000" ${canNote?'':'readonly'} placeholder="${canNote?'Bu hafta için notlar, hedefler, hatırlatmalar…':''}">${esc(W.note||'')}</textarea>
     ${canNote?'<div class="btns" style="margin-top:8px;justify-content:flex-start"><button class="btn sm" data-action="savenote" style="flex:0 0 auto">Notu kaydet</button><button type="button" class="btn ghost sm" data-action="pad18tog" style="flex:0 0 auto">✍️ Tablet Hızlı Çizim / Not Alanı</button></div><div id="pad18-box" class="pad18-wrap" style="display:none"></div>':''}${typeof v18SesNotAlani==='function'?v18SesNotAlani(s,mon,canNote):''}</div>`;
   const legend=`<div class="plegend"><span><i class="lg-todo"></i>Yapılacak</span><span><i class="lg-done"></i>Tamamlandı (yeşil, üstü çizili)</span><span><i class="lg-late"></i>Günü geçti, yapılmadı (kırmızı)</span>${T.flat().some(byOgr)||canAdd?'<span><i class="lg-ogr"></i>Öğrencinin kendi eklediği görev (mor şerit)</span>':''}${coach?'<span class="dk">Hücrenin üstüne gelin: <b>+</b> görev ekle · 📋 kopyala · ✎ düzenle · ⠿ sürükle</span>':ogr&&canAdd?'<span class="dk">Hücrenin üstüne gelin: <b>+</b> kendi görevini ekle · ✎ yalnız kendi eklediklerin düzenlenir</span>':''}</div>`;
-  return (S.role==='ogr'&&typeof v17YorgunlukCard==='function'?v17YorgunlukCard(s):'')+(typeof v17SeviyeBar==='function'?v17SeviyeBar(s):'')+(S.role==='ogr'&&typeof v15OgrHome==='function'?v15OgrHome(s):'')+weekNav(tools)+ogrNoticeHTML(s)+(S.role==='ogr'?rvNotice(s):'')+(copyBtn?`<div class="copybar">${copyBtn}<small>${weekRange(isoAdd(mon,-7))} haftasındaki koç görevleri bu haftaya kopyalanır (öğrencinin kendi eklediği görevler kopyalanmaz).</small></div>`:'')+tplBarHTML(s,kocN)+v11HaftaBar(s)+(typeof v12HaftaBar==='function'?v12HaftaBar(s,kocN):'')+(typeof v17ClipBar==='function'?v17ClipBar(s):'')+(typeof v14OgrExtra==='function'?v14OgrExtra(s):'')+grid+mobile+legend+(typeof ptKart==='function'?ptKart(s,T,mon):'')+notes;
+  return (S.role==='ogr'&&typeof v17YorgunlukCard==='function'?v17YorgunlukCard(s):'')+(typeof v17SeviyeBar==='function'?v17SeviyeBar(s):'')+(S.role==='ogr'&&typeof v15OgrHome==='function'?v15OgrHome(s):'')+weekNav(tools)+taslakBox+ogrNoticeHTML(s)+(S.role==='ogr'?rvNotice(s):'')+(copyBtn?`<div class="copybar">${copyBtn}<small>${weekRange(isoAdd(mon,-7))} haftasındaki koç görevleri bu haftaya kopyalanır (öğrencinin kendi eklediği görevler kopyalanmaz).</small></div>`:'')+tplBarHTML(s,kocN)+v11HaftaBar(s)+(typeof v12HaftaBar==='function'?v12HaftaBar(s,kocN):'')+(typeof v17ClipBar==='function'?v17ClipBar(s):'')+(typeof v14OgrExtra==='function'?v14OgrExtra(s):'')+grid+mobile+legend+(typeof ptKart==='function'?ptKart(s,T,mon):'')+notes;
 }
 function taskModal(s,d,t,h){
   if(!s.full) ensureFull(s);
@@ -7637,7 +7640,7 @@ document.addEventListener('change',e=>{
    ===================================================================== */
 const API_V16=16;
 const newApi16=()=>!!(D&&+D.apiV>=API_V16);
-const V16_KOC_VIEWS=['kurum','islem','onkayit'];
+const V16_KOC_VIEWS=['kurum','islem','onkayit','banka21'];
 const V16_STU_VIEWS=['akilli','ipucu'];
 const K16={ak:{}};
 const e16=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7681,7 +7684,7 @@ function planOku16(rows){return rows.map(x=>({gun:+x.gun,saat:String(x.saat||'')
 function v16Nav(nav,s,coach,parent){
   if(!newApi16()) return;
   const ad=(after,item)=>{const i=nav.findIndex(n=>n[0]===after);nav.splice(i<0?nav.length:i+1,0,item)};
-  if(coach&&!s){ if(isAdmin()){ ad('panel',['kurum','Kurum Paneli',ICON.panel]); nav.push(['onkayit','Ön Kayıt & Hikâyeler',ICON.edit]); } nav.push(['islem','İşlem Geçmişi',ICON.search]); }
+  if(coach&&!s){ if(isAdmin()){ ad('panel',['kurum','Kurum Paneli',ICON.panel]); nav.push(['onkayit','Ön Kayıt & Hikâyeler',ICON.edit]); } ad('panel',['banka21','Program Bankası',ICON.book]); nav.push(['islem','İşlem Geçmişi',ICON.search]); }
   if(coach&&s&&!parent) ad('hafta',['akilli','Akıllı Plan & Veli Mesajı',ICON.target]);
   if(S.role==='ogr'&&s) ad('yanlis',['ipucu','İpucu Asistanı',ICON.q]);
 }
@@ -7690,6 +7693,7 @@ function v16View(){
   const s=stu();
   if(S.role==='koc'&&!s&&V16_KOC_VIEWS.includes(S.view)){
     if(S.view==='kurum') return isAdmin()?kurumHTML16():null;
+    if(S.view==='banka21') return typeof v21BankaHTML==='function'?v21BankaHTML():null;
     if(S.view==='islem') return islemHTML16();
     if(S.view==='onkayit') return isAdmin()?onKayitHTML16():null;
   }
@@ -7745,7 +7749,9 @@ function kurumHTML16(){
     +'<div class="tw16"><table class="tbl16"><thead><tr><th>Öğrenci</th><th>Sınıf</th><th>Koç (değiştir)</th><th>KVKK</th><th>Görev %</th><th>Ders</th><th>Talep</th></tr></thead><tbody id="ku-body">'+kurumSatir16(R)+'</tbody></table></div>'
     +'<p class="hint">Koç değişikliği hemen kaydedilir ve İşlem Geçmişi’ne yazılır.</p></div>';
   const yedekCard='<div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px"><div><b>💾 Haftalık Otomatik Drive Yedeği</b><div class="hint" style="margin-top:2px">Son yedek: <b>'+(R.sonYedek&&R.sonYedek.tarih?e16(R.sonYedek.tarih)+' ('+e16(R.sonYedek.ad)+')':'Henüz alınmadı')+'</b> · Her Pazar 03:00 otomatik çalışır (son 12 yedek saklanır).</div></div><button type="button" class="btn sm" data-action="yedek21simdi">💾 Şimdi Yedek Al</button></div>';
-  return head+kpis+yedekCard+kt+ot;
+  const gm=(D&&D.v21&&D.v21.gemini)||{anahtarVar:false,genelAcik:false,gunLimit:50,bugunKullanim:0};
+  const gemCard='<div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;opacity:'+(gm.anahtarVar?'1':'.72')+'"><div><b>🤖 Yapay Zekâ (Gemini) Program Önerileri</b><div class="hint" style="margin-top:2px">'+(gm.anahtarVar?('Durum: <b>'+(gm.genelAcik?'Açık':'Kapalı')+'</b> · Günlük sınır: '+gm.bugunKullanim+'/'+gm.gunLimit+' · Yalnız anonim ders/konu verisi gönderilir.'):'<b>Anahtar tanımlı değil</b> — Apps Script → Proje Ayarları → Komut Dosyası Özellikleri bölümüne <code>GEMINI_API_KEY</code> ekleyin.')+'</div></div><button type="button" class="btn sm '+(gm.genelAcik?'ghost':'')+'" data-action="gem21tog" '+(gm.anahtarVar?'':'disabled')+'>'+(gm.genelAcik?'Kapat':'Aç')+'</button></div>';
+  return head+kpis+yedekCard+gemCard+kt+ot;
 }
 function kurumTabloYenile16(){const R=K16.kurum;if(!R)return;const b=$('#ku-body');if(b)b.innerHTML=kurumSatir16(R);const n=$('#ku-n');if(n)n.textContent=kurumOgrList16(R).length}
 
@@ -9044,6 +9050,88 @@ function v18Action(a,el,s,id,e){
       }).catch(()=>btnBusy(el,false));
       return true;
     }
+    /* ---------- Faz 4: Program Bankası, Akıllı Program Oluşturucu & Gemini ---------- */
+    case 'banka21tab': { S.bk21Tab=el.dataset.t||'konu'; render(); return true; }
+    case 'banka21ekle': { v21BankaModal(el.dataset.t||S.bk21Tab||'konu', null); return true; }
+    case 'banka21duz': { v21BankaModal(el.dataset.t||S.bk21Tab||'konu', el.dataset.id); return true; }
+    case 'banka21kaydet': { v21BankaKaydetAct(el.dataset.t, el.dataset.id, el); return true; }
+    case 'banka21pasif': {
+      const bt=el.dataset.t, bid=el.dataset.id;
+      if(!armDelete(el)) return true;
+      call('bankaPasifle',bt,bid).then(()=>{ delete S.bk21Data; render(); toast('✓ Kayıt pasifleştirildi'); }).catch(()=>{});
+      return true;
+    }
+    case 'banka21kopya': {
+      call('bankaKopyala',el.dataset.t,el.dataset.id).then(()=>{ delete S.bk21Data; render(); toast('📋 Kopyalandı — artık kendi kopyanı düzenleyebilirsin'); }).catch(()=>{});
+      return true;
+    }
+    case 'banka21csv': { v21BankaCsvModal(el.dataset.t||S.bk21Tab||'konu'); return true; }
+    case 'banka21csvok': { v21BankaCsvGonder(el.dataset.t, el); return true; }
+    case 'prog21ac': { v21ProgOlusturModal(el.dataset.id||(s&&s.id)||''); return true; }
+    case 'prog21sablon': { v21ProgSablonUygula(el.value); return true; }
+    case 'prog21uret': { v21ProgUretAct(el, 0); return true; }
+    case 'prog21yeniden': {
+      const k=(el.dataset.s||(s&&s.id))+'_'+(el.dataset.w||S.week);
+      const cur=S.pt21&&S.pt21[k]; if(!cur) return true;
+      const g=cur.girdiler||{};
+      btnBusy(el,true);
+      call('programTaslakOlustur',{sid:cur.sid,hafta:cur.hafta,gunlukSaat:g.gunlukSaat,pazarHafif:g.pazarHafif,haftadaDeneme:g.haftadaDeneme,kalanlariEkle:g.kalanlariEkle,varyasyon:(+g.varyasyon||0)+1})
+        .then(r=>{ (r.taslaklar||[]).forEach(x=>{ S.pt21=S.pt21||{}; S.pt21[x.sid+'_'+x.hafta]=x; }); render(); toast('🔄 Yeni dağılım oluşturuldu'); })
+        .catch(()=>btnBusy(el,false));
+      return true;
+    }
+    case 'prog21sec': {
+      S.sid=el.dataset.s; S.view='hafta'; if(el.dataset.w) S.week=el.dataset.w; render(); return true;
+    }
+    case 'prog21tasi': {
+      const sid=el.dataset.s||(s&&s.id), w=el.dataset.w||S.week, g=+el.dataset.g, tid=el.dataset.tid, dir=+el.dataset.dir;
+      const ng=(g+dir+7)%7; v21TaslakGorevTasi(sid,w,g,tid,ng); return true;
+    }
+    case 'prog21silg': {
+      const sid=el.dataset.s||(s&&s.id), w=el.dataset.w||S.week, g=+el.dataset.g, tid=el.dataset.tid;
+      v21TaslakGorevSil(sid,w,g,tid); return true;
+    }
+    case 'prog21duzg': {
+      const sid=el.dataset.s||(s&&s.id), w=el.dataset.w||S.week, g=+el.dataset.g, tid=el.dataset.tid;
+      v21TaslakGorevDuzModal(sid,w,g,tid); return true;
+    }
+    case 'prog21duzgok': { v21TaslakGorevDuzKaydet(el); return true; }
+    case 'prog21gemuyg': { v21TaslakGemDengeUygula(el); return true; }
+    case 'prog21gemyaz': { v21TaslakGemMetinUygula(el); return true; }
+    case 'prog21iptal': {
+      const sid=el.dataset.s||(s&&s.id), w=el.dataset.w||S.week, k=sid+'_'+w, t=S.pt21&&S.pt21[k];
+      if(!t) return true;
+      btnBusy(el,true);
+      call('programTaslakSil',t.id).then(()=>{ delete S.pt21[k]; render(); toast('Taslak iptal edildi'); }).catch(()=>btnBusy(el,false));
+      return true;
+    }
+    case 'prog21yayin': {
+      const sid=el.dataset.s||(s&&s.id), w=el.dataset.w||S.week, k=sid+'_'+w, t=S.pt21&&S.pt21[k];
+      if(!t) return true;
+      btnBusy(el,true);
+      call('programTaslakYayinla',[t.id]).then(r=>{
+        delete S.pt21[k];
+        (r.yayinlanan||[]).forEach(y=>{ const st=STUDENTS.find(x=>x.id===y.sid); if(st){ st.wk=st.wk||{}; st.wk[y.hafta]={tasks:y.tasks,note:(st.wk[y.hafta]&&st.wk[y.hafta].note)||st.note||''}; if(y.hafta===D.today.monday) st.tasks=y.tasks; } });
+        render(); toast('✅ Program onaylandı ve yayınlandı! Öğrenci ve veli artık görebilir.');
+      }).catch(()=>btnBusy(el,false));
+      return true;
+    }
+    case 'prog21yayinall': {
+      const list=Object.values(S.pt21||{}).filter(Boolean); if(!list.length) return true;
+      btnBusy(el,true);
+      call('programTaslakYayinla',list.map(x=>x.id)).then(r=>{
+        S.pt21={};
+        (r.yayinlanan||[]).forEach(y=>{ const st=STUDENTS.find(x=>x.id===y.sid); if(st){ st.wk=st.wk||{}; st.wk[y.hafta]={tasks:y.tasks,note:(st.wk[y.hafta]&&st.wk[y.hafta].note)||st.note||''}; if(y.hafta===D.today.monday) st.tasks=y.tasks; } });
+        render(); toast('✅ '+list.length+' öğrencinin programı toplu yayınlandı!');
+      }).catch(()=>btnBusy(el,false));
+      return true;
+    }
+    case 'gem21tog': {
+      const gm=(D&&D.v21&&D.v21.gemini)||{};
+      btnBusy(el,true);
+      call('geminiAyarKaydet',{genel:!gm.genelAcik}).then(res=>{ if(D&&D.v21) D.v21.gemini=res; render(); toast(res.genelAcik?'🤖 Gemini önerileri açıldı':'Gemini önerileri kapatıldı'); }).catch(()=>btnBusy(el,false));
+      return true;
+    }
   }
   return false;
 }
@@ -9883,6 +9971,220 @@ function v18SesNotKaydet(s,mon,btn){
     };
     __mr18.start();
   }).catch(()=>toast('⚠ Mikrofon izni verilmedi'));
+}
+
+/* =====================================================================
+   Faz 4: Program Bankası UI + Akıllı Haftalık Program Oluşturucu & Taslak Akışı
+   ===================================================================== */
+function v21BankaHTML(){
+  if(S.role!=='koc') return '<div class="card empty">Yetki gerekli.</div>';
+  if(!S.bk21Data){
+    if(!S.bk21L){ S.bk21L=1; call('bankaListele','hepsi').then(r=>{ S.bk21Data=r; S.bk21L=0; render(); }).catch(()=>{ S.bk21L=0; }); }
+    return '<div class="card loadingbox">📚 Program Bankası yükleniyor…</div>';
+  }
+  const tab=S.bk21Tab||'konu', q=(S.bk21Q||'').toLocaleLowerCase('tr'), dF=S.bk21D||'';
+  const tabs=[['konu','📖 Konu Bankası'],['gorev','📝 Görev Şablonları'],['kaynak','🔗 Kaynak Bankası'],['sablon','🗓️ Program Şablonları']];
+  const list=(S.bk21Data[tab]||[]).filter(x=>{
+    if(dF && String(x.ders||x.sinav||'')!==dF) return false;
+    if(q && !JSON.stringify(x).toLocaleLowerCase('tr').includes(q)) return false;
+    return true;
+  });
+  const dersOpts=[...new Set((S.bk21Data[tab]||[]).map(x=>x.ders||x.sinav).filter(Boolean))].sort();
+  const rows=list.slice(0,120).map(x=>{
+    const baslik=tab==='konu'?('<b>'+esc(x.ders)+'</b> · '+esc(x.konu)+' <span class="tag">'+esc(x.sinav)+' / '+esc(x.sinif)+'</span>')
+      :tab==='gorev'?('<b>'+esc(x.gorev_turu)+'</b> ('+esc(x.ders)+') — '+esc(x.metin_sablonu))
+      :tab==='kaynak'?('<b>'+esc(x.ad)+'</b> <span class="tag">'+esc(x.tur)+'</span> · '+esc(x.ders)+(x.link?' <a href="'+esc(safeHref(x.link))+'" target="_blank" rel="noopener noreferrer">↗</a>':''))
+      :('<b>'+esc(x.ad)+'</b> <span class="tag">'+esc(x.sinav)+'</span> · '+esc(x.aciklama||''));
+    const alt=tab==='konu'?('Zorluk '+x.zorluk+'/3 · '+x.onerilen_sure_dk+' dk · '+x.onerilen_soru+' soru'+(x.okul_haftasi?' · '+x.okul_haftasi+'. okul haftası':''))
+      :tab==='gorev'?(x.sure_dk+' dk · '+(x.soru_sayisi||0)+' soru · Zorluk '+x.zorluk+'/3')
+      :tab==='kaynak'?(esc(x.sayfa_veya_test||'')+(x.not?' · '+esc(x.not):''))
+      :('Günlük dk: '+(x.gunluk_saat||[]).join('/')+(x.pazar_hafif?' · Pazar hafif':''));
+    const acts=x.duzenlenebilir
+      ?'<button class="btn ghost xs" data-action="banka21duz" data-t="'+tab+'" data-id="'+esc(x.id)+'">Düzenle</button><button class="btn ghost xs" data-action="banka21pasif" data-t="'+tab+'" data-id="'+esc(x.id)+'">Pasifleştir</button>'
+      :'<button class="btn ghost xs" data-action="banka21kopya" data-t="'+tab+'" data-id="'+esc(x.id)+'">📋 Kopyala & Uyarla</button>';
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap"><div style="min-width:220px;flex:1"><div style="font-size:13.5px">'+baslik+'</div><small style="color:var(--mute)">'+alt+'</small></div><div style="display:flex;gap:6px">'+acts+'</div></div>';
+  }).join('')||'<div class="empty" style="padding:18px">Kayıt bulunamadı.</div>';
+  return '<div class="pagehead"><div><h1>📚 Program Bankası</h1><p>Konu, görev şablonu, kaynak ve haftalık program şablonlarını yönet. Hazır kayıtları kopyalayıp kendine uyarlayabilirsin.</p></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-action="banka21ekle" data-t="'+tab+'">+ Yeni Ekle</button>'+(tab!=='sablon'?'<button class="btn ghost sm" data-action="banka21csv" data-t="'+tab+'">📥 CSV İçe Aktar</button>':'')+'<button class="btn ghost sm" data-action="prog21ac">✨ Program Oluştur</button></div></div>'
+    +'<div class="filters" style="margin-bottom:10px">'+tabs.map(([k,l])=>'<button class="chip '+(tab===k?'on':'')+'" data-action="banka21tab" data-t="'+k+'">'+l+' ('+((S.bk21Data[k]||[]).length)+')</button>').join('')+'</div>'
+    +'<div class="filters" style="margin-bottom:12px"><input class="inp" id="bk21-q" placeholder="Ara…" value="'+esc(S.bk21Q||'')+'" oninput="S.bk21Q=this.value;render()"><select class="inp" style="max-width:200px" onchange="S.bk21D=this.value;render()"><option value="">Tüm dersler/sınavlar</option>'+dersOpts.map(d=>'<option value="'+esc(d)+'" '+(dF===d?'selected':'')+'>'+esc(d)+'</option>').join('')+'</select></div>'
+    +'<div class="card" style="padding:0;overflow:hidden">'+rows+'</div>';
+}
+function v21BankaModal(tur,id){
+  const cur=id&&S.bk21Data&&(S.bk21Data[tur]||[]).find(x=>x.id===id)||null;
+  let body='';
+  if(tur==='konu'){
+    body='<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f" style="margin-top:0">Ders</label><input class="inp" id="bk-ders" value="'+esc(cur?cur.ders:'')+'" placeholder="Örn. Fen Bilimleri"></div><div><label class="f" style="margin-top:0">Sınav / Sınıf</label><div style="display:flex;gap:6px"><select class="inp" id="bk-sinav">'+['LGS','TYT','AYT-SAY','AYT-EA','AYT-SOZ','MAARIF'].map(x=>'<option '+(cur&&cur.sinav===x?'selected':'')+'>'+x+'</option>').join('')+'</select><input class="inp" id="bk-sinif" style="width:80px" value="'+esc(cur?cur.sinif:'8')+'" placeholder="8"></div></div></div>'
+      +'<label class="f">Konu Adı</label><input class="inp" id="bk-konu" value="'+esc(cur?cur.konu:'')+'" placeholder="Örn. Basınç">'
+      +'<div class="formrow" style="grid-template-columns:1fr 1fr 1fr"><div><label class="f">Zorluk (1-3)</label><input class="inp" id="bk-zor" type="number" min="1" max="3" value="'+(cur?cur.zorluk:2)+'"></div><div><label class="f">Önerilen dk</label><input class="inp" id="bk-sure" type="number" min="5" max="240" value="'+(cur?cur.onerilen_sure_dk:40)+'"></div><div><label class="f">Okul haftası</label><input class="inp" id="bk-oh" type="number" min="0" max="36" value="'+(cur?cur.okul_haftasi:0)+'"></div></div>';
+  }else if(tur==='gorev'){
+    body='<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f" style="margin-top:0">Ders</label><input class="inp" id="bk-ders" value="'+esc(cur?cur.ders:'Genel')+'"></div><div><label class="f" style="margin-top:0">Görev Türü</label><select class="inp" id="bk-gt">'+['konu çalışma','konu tekrarı','soru çözümü','yeni nesil soru','branş denemesi','genel deneme','video izleme','yanlış tekrarı','kitap okuma'].map(x=>'<option '+(cur&&cur.gorev_turu===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'
+      +'<label class="f">Metin Şablonu</label><input class="inp" id="bk-metin" value="'+esc(cur?cur.metin_sablonu:'{konu}: {soru} yeni nesil soru çöz')+'">'
+      +'<div class="formrow" style="grid-template-columns:1fr 1fr 1fr"><div><label class="f">Süre (dk)</label><input class="inp" id="bk-sure" type="number" min="5" max="240" value="'+(cur?cur.sure_dk:35)+'"></div><div><label class="f">Soru</label><input class="inp" id="bk-soru" type="number" min="0" max="500" value="'+(cur?cur.soru_sayisi:25)+'"></div><div><label class="f">Zorluk (1-3)</label><input class="inp" id="bk-zor" type="number" min="1" max="3" value="'+(cur?cur.zorluk:2)+'"></div></div>';
+  }else if(tur==='kaynak'){
+    body='<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f" style="margin-top:0">Ders</label><input class="inp" id="bk-ders" value="'+esc(cur?cur.ders:'')+'"></div><div><label class="f" style="margin-top:0">Tür</label><select class="inp" id="bk-kt">'+['kitap','video','PDF','site'].map(x=>'<option '+(cur&&cur.tur===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'
+      +'<label class="f">Kaynak Adı</label><input class="inp" id="bk-ad" value="'+esc(cur?cur.ad:'')+'" placeholder="Örn. Fen Bilimleri Yeni Nesil Soru Bankası">'
+      +'<label class="f">Bağlantı (yalnız https://; video için youtube.com / youtu.be)</label><input class="inp" id="bk-link" value="'+esc(cur?cur.link:'')+'" placeholder="https://...">'
+      +'<label class="f">Sayfa / Test</label><input class="inp" id="bk-syf" value="'+esc(cur?cur.sayfa_veya_test:'')+'" placeholder="Örn. Test 4–6">';
+  }else{
+    const gs=(cur&&cur.gunluk_saat)||[120,120,120,120,120,150,90];
+    body='<label class="f" style="margin-top:0">Şablon Adı</label><input class="inp" id="bk-ad" value="'+esc(cur?cur.ad:'')+'">'
+      +'<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Sınav</label><input class="inp" id="bk-sinav" value="'+esc(cur?cur.sinav:'LGS')+'"></div><div><label class="f">Sınıf</label><input class="inp" id="bk-sinif" value="'+esc(cur?cur.sinif:'8. Sınıf')+'"></div></div>'
+      +'<label class="f">Günlük Dakika (Pzt–Paz, virgülle 7 sayı)</label><input class="inp" id="bk-gs" value="'+esc(gs.join(','))+'">'
+      +'<label class="chk"><input type="checkbox" id="bk-ph" '+(cur?cur.pazar_hafif?'checked':'':'checked')+'> Pazar hafif gün</label>'
+      +'<label class="f">Açıklama</label><input class="inp" id="bk-ac" value="'+esc(cur?cur.aciklama:'')+'">';
+  }
+  modal('<h3>'+(cur?'Kaydı Düzenle':'Yeni Banka Kaydı')+'</h3>'+body
+    +'<div class="btns" style="margin-top:12px"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="banka21kaydet" data-t="'+tur+'" data-id="'+esc(id||'')+'">Kaydet</button></div>');
+}
+function v21BankaKaydetAct(tur,id,btn){
+  let p={id:id||''};
+  if(tur==='konu') Object.assign(p,{ders:$('#bk-ders').value,sinav:$('#bk-sinav').value,sinif:$('#bk-sinif').value,konu:$('#bk-konu').value,zorluk:+$('#bk-zor').value||2,onerilen_sure_dk:+$('#bk-sure').value||40,okul_haftasi:+$('#bk-oh').value||0});
+  else if(tur==='gorev') Object.assign(p,{ders:$('#bk-ders').value,gorev_turu:$('#bk-gt').value,metin_sablonu:$('#bk-metin').value,sure_dk:+$('#bk-sure').value||35,soru_sayisi:+$('#bk-soru').value||0,zorluk:+$('#bk-zor').value||2});
+  else if(tur==='kaynak') Object.assign(p,{ders:$('#bk-ders').value,tur:$('#bk-kt').value,ad:$('#bk-ad').value,link:$('#bk-link').value,sayfa_veya_test:$('#bk-syf').value});
+  else Object.assign(p,{ad:$('#bk-ad').value,sinav:$('#bk-sinav').value,sinif:$('#bk-sinif').value,gunluk_saat:$('#bk-gs').value.split(',').map(x=>+x.trim()||60).slice(0,7),pazar_hafif:$('#bk-ph').checked,aciklama:$('#bk-ac').value});
+  btnBusy(btn,true);
+  call('bankaKaydet',tur,p).then(()=>{ closeModal(); delete S.bk21Data; render(); toast('✅ Banka kaydı kaydedildi'); }).catch(()=>btnBusy(btn,false));
+}
+function v21BankaCsvModal(tur){
+  const ornek=tur==='konu'?'Fen Bilimleri;Basınç;LGS;8;2;40;30;12\nMatematik;Üslü İfadeler;LGS;8;3;45;25;6':tur==='gorev'?'Fen Bilimleri;yeni nesil soru;{konu}: {soru} yeni nesil soru çöz;45;20;3':'Fen Bilimleri;video;Basınç Konu Anlatımı;https://youtu.be/dQw4w9WgXcQ;Test 1';
+  modal('<h3>📥 CSV / Excel İçe Aktarma ('+esc(tur)+')</h3><p class="sub">Her satıra noktalı virgül (;) ile ayırarak yapıştırın; önizleme otomatik kontrol edilir.</p>'
+    +'<textarea class="inp" id="bk-csv" rows="6" placeholder="'+esc(ornek)+'"></textarea>'
+    +'<div id="bk-csv-pre" style="margin-top:8px;font-size:12.5px"></div>'
+    +'<div class="btns" style="margin-top:12px"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="banka21csvok" data-t="'+tur+'">Onayla ve Aktar</button></div>');
+  const ta=$('#bk-csv'), pre=$('#bk-csv-pre');
+  if(ta&&pre) ta.addEventListener('input',()=>{
+    const parsed=v21ParseBankaCsv(tur,ta.value);
+    pre.innerHTML='<span class="badge green">Geçerli: '+parsed.ok.length+'</span> '+(parsed.bad.length?'<span class="badge red">Hatalı: '+parsed.bad.length+'</span> <small>'+esc(parsed.bad.slice(0,3).join(' · '))+'</small>':'');
+  });
+}
+function v21ParseBankaCsv(tur,txt){
+  const ok=[], bad=[];
+  String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{
+    const c=l.split(/[;,\t]/).map(x=>x.trim());
+    if(tur==='konu'){ if(!c[0]||!c[1]) bad.push('Satır '+(i+1)+': ders ve konu gerekli'); else ok.push({ders:c[0],konu:c[1],sinav:c[2]||'LGS',sinif:c[3]||'8',zorluk:+c[4]||2,onerilen_sure_dk:+c[5]||40,onerilen_soru:+c[6]||30,okul_haftasi:+c[7]||0}); }
+    else if(tur==='gorev'){ if(!c[2]) bad.push('Satır '+(i+1)+': şablon metni gerekli'); else ok.push({ders:c[0]||'Genel',gorev_turu:c[1]||'soru çözümü',metin_sablonu:c[2],sure_dk:+c[3]||30,soru_sayisi:+c[4]||0,zorluk:+c[5]||2}); }
+    else if(tur==='kaynak'){ if(!c[0]||!c[2]) bad.push('Satır '+(i+1)+': ders ve ad gerekli'); else ok.push({ders:c[0],tur:c[1]||'kitap',ad:c[2],link:c[3]||'',sayfa_veya_test:c[4]||''}); }
+  });
+  return {ok,bad};
+}
+function v21BankaCsvGonder(tur,btn){
+  const ta=$('#bk-csv'); if(!ta) return;
+  const p=v21ParseBankaCsv(tur,ta.value);
+  if(!p.ok.length){ toast('Geçerli satır bulunamadı'); return; }
+  btnBusy(btn,true);
+  call('bankaCsvAktar',tur,p.ok).then(r=>{ closeModal(); delete S.bk21Data; render(); toast('✅ '+r.eklenen+' kayıt aktarıldı'+(r.hatalar&&r.hatalar.length?' ('+r.hatalar.length+' hatalı atlandı)':'')); }).catch(()=>btnBusy(btn,false));
+}
+
+function v21ProgOlusturModal(preSid){
+  const act=STUDENTS.filter(x=>x.aktif);
+  if(!act.length){ toast('Aktif öğrenci yok'); return; }
+  const gm=(D&&D.v21&&D.v21.gemini)||{anahtarVar:false,kocAcik:false};
+  const sabs=(S.bk21Data&&S.bk21Data.sablon)||[];
+  if(!sabs.length) call('bankaListele','sablon').then(r=>{ S.bk21Data=Object.assign(S.bk21Data||{},r); const sel=$('#p21-sab'); if(sel&&r.sablon){ sel.innerHTML='<option value="">— Hazır Şablon Seç (isteğe bağlı) —</option>'+r.sablon.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.ad)+'</option>').join(''); } }).catch(()=>{});
+  modal('<h3>✨ Akıllı Haftalık Program Oluştur</h3>'
+    +'<p class="sub">Taslak yalnız sende görünür; onaylayıp yayınlayana kadar öğrenci ve veliye iletilmez.'+(bransEtkin(null)?' <b>Branş Modu aktif ('+esc(bransEtkin(null).join(', '))+')</b>':'')+'</p>'
+    +'<label class="f" style="margin-top:0">Öğrenci Seçimi <small>(birden çok seçilebilir)</small></label>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px 12px;max-height:110px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">'+act.map(st=>'<label class="chk" style="margin:0;font-size:12.5px"><input type="checkbox" class="p21-stu" value="'+esc(st.id)+'" '+(preSid?st.id===preSid?'checked':'':st.id===act[0].id?'checked':'')+'> '+esc(st.ad)+' ('+esc(st.tur)+')</label>').join('')+'</div>'
+    +'<div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Hafta Başlangıcı (Pzt)</label><input class="inp" id="p21-hafta" type="date" value="'+esc(S.week||D.today.monday)+'"></div>'
+    +'<div><label class="f">Hazır Şablon</label><select class="inp" id="p21-sab" onchange="v21ProgSablonUygula(this.value)"><option value="">— Hazır Şablon Seç —</option>'+sabs.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.ad)+'</option>').join('')+'</select></div></div>'
+    +'<label class="f">Günlük Çalışma Süresi (dk · Pzt–Paz)</label>'
+    +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">'+DAYS.map((dn,i)=>'<div><small style="display:block;text-align:center;color:var(--mute)">'+dn+'</small><input class="inp p21-gd" data-i="'+i+'" type="number" min="0" max="600" value="'+(i===5?160:i===6?90:120)+'" style="padding:6px 4px;text-align:center"></div>').join('')+'</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px">'
+      +'<label class="chk" style="margin:0"><input type="checkbox" id="p21-ph" checked> Pazar hafif gün (süre yarıya iner)</label>'
+      +'<label class="chk" style="margin:0"><input type="checkbox" id="p21-dn" checked> Haftada 1 deneme (LGS Cmt / YKS Paz)</label>'
+      +'<label class="chk" style="margin:0"><input type="checkbox" id="p21-kal" checked> Geçen haftadan kalanları ekle</label>'
+      +'<label class="chk" style="margin:0;opacity:'+(gm.kocAcik?'1':'.55')+'"><input type="checkbox" id="p21-gem" '+(gm.kocAcik?'':'disabled')+'> 🤖 Gemini denge/metin önerisi '+(gm.anahtarVar?(gm.kocAcik?'':'(Yönetici ayarında kapalı)'):'(Anahtar tanımlı değil)')+'</label>'
+    +'</div>'
+    +'<div class="btns" style="margin-top:14px"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="prog21uret">✨ Taslak Oluştur</button></div>');
+}
+function v21ProgSablonUygula(id){
+  const s=(S.bk21Data&&S.bk21Data.sablon||[]).find(x=>x.id===id); if(!s) return;
+  document.querySelectorAll('.p21-gd').forEach(inp=>{ const i=+inp.dataset.i; if(s.gunluk_saat&&s.gunluk_saat[i]!=null) inp.value=s.gunluk_saat[i]; });
+  if($('#p21-ph')) $('#p21-ph').checked=!!s.pazar_hafif;
+}
+function v21ProgUretAct(btn,varyasyon){
+  const sids=[...document.querySelectorAll('.p21-stu:checked')].map(c=>c.value);
+  if(!sids.length){ toast('En az bir öğrenci seç'); return; }
+  const gunlukSaat=[...document.querySelectorAll('.p21-gd')].map(x=>+x.value||0);
+  const o={sids,hafta:$('#p21-hafta').value||S.week||D.today.monday,gunlukSaat,pazarHafif:$('#p21-ph').checked,haftadaDeneme:$('#p21-dn').checked,kalanlariEkle:$('#p21-kal').checked,geminiKullan:!!($('#p21-gem')&&$('#p21-gem').checked),varyasyon:varyasyon||0};
+  btnBusy(btn,true);
+  call('programTaslakOlustur',o).then(r=>{
+    S.pt21=S.pt21||{};
+    (r.taslaklar||[]).forEach(t=>{ S.pt21[t.sid+'_'+t.hafta]=t; });
+    closeModal();
+    if(r.taslaklar&&r.taslaklar.length){ S.sid=r.taslaklar[0].sid; S.week=r.taslaklar[0].hafta; S.view='hafta'; }
+    render();
+    toast('✨ '+r.taslaklar.length+' taslak oluşturuldu — inceleyip Onayla ve Yayınla butonuna basabilirsin.');
+  }).catch(()=>btnBusy(btn,false));
+}
+function v21TaslakPanelHTML(s,mon){
+  S.pt21=S.pt21||{}; S.pt21L=S.pt21L||{};
+  const key=s.id+'_'+mon;
+  if(!(key in S.pt21)&&!S.pt21L[key]){
+    S.pt21L[key]=1;
+    API('programTaslakGetir',S.token,s.id,mon).then(r=>{ S.pt21[key]=r||null; delete S.pt21L[key]; if(r&&S.sid===s.id&&S.week===mon) render(); }).catch(()=>{ delete S.pt21L[key]; });
+  }
+  const t=S.pt21[key]; if(!t) return '';
+  const allDrafts=Object.values(S.pt21).filter(Boolean);
+  const tabs=allDrafts.length>1?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+allDrafts.map(x=>'<button class="chip sm '+(x.sid===s.id?'on':'')+'" data-action="prog21sec" data-s="'+esc(x.sid)+'" data-w="'+esc(x.hafta)+'">'+esc(x.ad||(STUDENTS.find(st=>st.id===x.sid)||{}).ad||x.sid)+'</button>').join('')+'<button class="btn sm" data-action="prog21yayinall">✅ Hepsini Yayınla ('+allDrafts.length+')</button></div>':'';
+  const gem=t.gemini||{};
+  const gemBox=gem.kullanildi?('<div class="note" style="margin-bottom:10px"><b>🤖 Gemini Önerileri</b>'
+    +(gem.haftalikOneriler&&gem.haftalikOneriler.length?'<ul style="margin:6px 0 6px 18px;padding:0">'+gem.haftalikOneriler.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')
+    +(gem.dengeOnerileri&&gem.dengeOnerileri.length?'<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">'+gem.dengeOnerileri.map((d,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>⚖️ '+esc(d.aciklama)+'</span><button class="btn ghost xs" data-action="prog21gemuyg" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'" data-i="'+i+'">Uygula</button></div>').join('')+'</div>':'')
+    +(gem.yenidenYazim&&gem.yenidenYazim.length?'<div style="margin-top:6px"><button class="btn ghost xs" data-action="prog21gemyaz" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'">✍️ Görev Metinlerini Sadeleştir / Orijinale Dön</button></div>':'')
+    +'</div>'):(gem.not?'<div class="hint" style="margin-bottom:8px">ℹ️ '+esc(gem.not)+'</div>':'');
+  const cols=(t.plan||[]).map((dayArr,g)=>{
+    const topDk=(dayArr||[]).reduce((a,x)=>a+(+x.sure||0),0);
+    const items=(dayArr||[]).map(tk=>'<div style="padding:7px 8px;border-radius:10px;border:1px dashed var(--role-accent,#6366F1);background:var(--role-soft,#EEF2FF);margin-bottom:6px;opacity:.92">'
+      +'<div style="display:flex;justify-content:space-between;gap:4px;align-items:center"><span class="badge blue" style="font-size:10px">TASLAK</span><span style="font-size:11px;color:var(--mute)">'+esc(tk.saat)+' · '+(tk.sure||0)+' dk</span></div>'
+      +'<div style="font-weight:800;font-size:12.5px;margin-top:2px">'+esc(tk.ders)+' — '+esc(tk.konu||tk.metin)+'</div>'
+      +'<div style="font-size:11.5px;color:var(--ink)">'+esc(tk.metin)+'</div>'
+      +'<div style="font-size:11px;color:var(--mute);margin-top:2px">💡 '+esc(tk.neden||'Plan kuralı')+'</div>'
+      +'<div style="display:flex;gap:4px;margin-top:5px"><button class="btn ghost xs" data-action="prog21tasi" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'" data-g="'+g+'" data-tid="'+esc(tk.id)+'" data-dir="-1" title="Önceki güne taşı">←</button><button class="btn ghost xs" data-action="prog21tasi" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'" data-g="'+g+'" data-tid="'+esc(tk.id)+'" data-dir="1" title="Sonraki güne taşı">→</button><button class="btn ghost xs" data-action="prog21duzg" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'" data-g="'+g+'" data-tid="'+esc(tk.id)+'">✎</button><button class="btn ghost xs" data-action="prog21silg" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'" data-g="'+g+'" data-tid="'+esc(tk.id)+'">✕</button></div>'
+      +'</div>').join('')||'<div class="hint" style="text-align:center;padding:8px">—</div>';
+    return '<div style="min-width:155px;flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px;margin-bottom:6px"><span>'+DAYS[g]+'</span><small style="color:var(--mute)">'+topDk+' dk</small></div>'+items+'</div>';
+  }).join('');
+  return '<div class="card" style="margin-bottom:14px;border:2px dashed var(--role-accent,#4F46E5)"><div class="h2" style="margin-bottom:6px"><span>✨ Haftalık Program Taslağı <span class="badge blue">TASLAK — Öğrenci/Veli Görmez</span></span><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-action="prog21yeniden" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'">🔄 Yeniden Oluştur</button><button class="btn ghost sm" data-action="prog21iptal" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'">İptal</button><button class="btn sm" data-action="prog21yayin" data-s="'+esc(s.id)+'" data-w="'+esc(mon)+'">✅ Onayla ve Yayınla</button></div></div>'
+    +(t.uyumAzaltildi?'<div class="hint" style="margin-bottom:8px">📉 Son 2 hafta tamamlama %60 altında olduğu için günlük süreler %15 hafifletildi.</div>':'')
+    +tabs+gemBox+'<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">'+cols+'</div></div>';
+}
+function v21TaslakKaydetSync(t){ call('programTaslakGuncelle',t.id,t.plan).catch(()=>{}); render(); }
+function v21TaslakGorevTasi(sid,w,g,tid,ng){
+  const t=S.pt21&&S.pt21[sid+'_'+w]; if(!t) return;
+  const idx=(t.plan[g]||[]).findIndex(x=>x.id===tid); if(idx<0) return;
+  const [it]=t.plan[g].splice(idx,1); it.gun=ng; (t.plan[ng]=t.plan[ng]||[]).push(it);
+  v21TaslakKaydetSync(t);
+}
+function v21TaslakGorevSil(sid,w,g,tid){
+  const t=S.pt21&&S.pt21[sid+'_'+w]; if(!t) return;
+  t.plan[g]=(t.plan[g]||[]).filter(x=>x.id!==tid);
+  v21TaslakKaydetSync(t);
+}
+function v21TaslakGorevDuzModal(sid,w,g,tid){
+  const t=S.pt21&&S.pt21[sid+'_'+w]; const it=t&&(t.plan[g]||[]).find(x=>x.id===tid); if(!it) return;
+  modal('<h3>✎ Taslak Görevini Düzenle</h3><label class="f" style="margin-top:0">Ders</label><input class="inp" id="td-d" value="'+esc(it.ders)+'"><label class="f">Konu</label><input class="inp" id="td-k" value="'+esc(it.konu||'')+'"><label class="f">Görev Metni</label><textarea class="inp" id="td-m" rows="2">'+esc(it.metin||'')+'</textarea><div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Saat</label><input class="inp" id="td-sa" value="'+esc(it.saat||'17:00')+'"></div><div><label class="f">Süre (dk)</label><input class="inp" id="td-su" type="number" value="'+(it.sure||30)+'"></div></div><div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="prog21duzgok" data-s="'+esc(sid)+'" data-w="'+esc(w)+'" data-g="'+g+'" data-tid="'+esc(tid)+'">Kaydet</button></div>');
+}
+function v21TaslakGorevDuzKaydet(el){
+  const t=S.pt21&&S.pt21[el.dataset.s+'_'+el.dataset.w]; const it=t&&(t.plan[+el.dataset.g]||[]).find(x=>x.id===el.dataset.tid); if(!it) return;
+  it.ders=$('#td-d').value.trim(); it.konu=$('#td-k').value.trim(); it.metin=$('#td-m').value.trim(); it.saat=$('#td-sa').value.trim()||'17:00'; it.sure=+$('#td-su').value||30;
+  closeModal(); v21TaslakKaydetSync(t);
+}
+function v21TaslakGemDengeUygula(el){
+  const t=S.pt21&&S.pt21[el.dataset.s+'_'+el.dataset.w]; if(!t||!t.gemini||!t.gemini.dengeOnerileri) return;
+  const on=t.gemini.dengeOnerileri[+el.dataset.i]; if(!on) return;
+  const ng=Math.max(0,Math.min(6,+on.hedefGun||0));
+  for(let g=0;g<7;g++){ const idx=(t.plan[g]||[]).findIndex(x=>x.id===on.gorevId); if(idx>=0){ v21TaslakGorevTasi(el.dataset.s,el.dataset.w,g,on.gorevId,ng); toast('⚖️ Öneri uygulandı'); return; } }
+}
+function v21TaslakGemMetinUygula(el){
+  const t=S.pt21&&S.pt21[el.dataset.s+'_'+el.dataset.w]; if(!t||!t.gemini||!t.gemini.yenidenYazim) return;
+  const map={}; t.gemini.yenidenYazim.forEach(x=>{ map[x.gorevId]=x.yeniMetin; });
+  t.plan.forEach(dayArr=>(dayArr||[]).forEach(tk=>{
+    if(!map[tk.id]) return;
+    if(tk._origMetin){ tk.metin=tk._origMetin; delete tk._origMetin; }
+    else { tk._origMetin=tk.metin; tk.metin=map[tk.id]; }
+  }));
+  v21TaslakKaydetSync(t); toast('✍️ Görev metinleri güncellendi');
 }
 
 /* Faz 2: Tek Seferlik localStorage → Sunucu Geçişi (tek toplu istek; başarılı olunca eski anahtarları siler) */
