@@ -3254,9 +3254,9 @@ function dayStatW(tasks,d,mon){const l=tasks[d]||[];const done=l.filter(t=>t.don
 function weekStatW(tasks,mon){let total=0,done=0,late=0;for(let d=0;d<7;d++){const x=dayStatW(tasks,d,mon);total+=x.total;done+=x.done;late+=x.late}return{total,done,late,pct:total?Math.round(done/total*100):0}}
 function dayStat(s,d){const l=s.tasks[d];const done=l.filter(t=>t.done).length;return{total:l.length,done,pct:l.length?Math.round(done/l.length*100):0,late:l.filter(t=>isLate(t,d)).length}}
 function weekStat(s){let total=0,done=0,late=0;s.tasks.forEach((l,d)=>{const x=dayStat(s,d);total+=x.total;done+=x.done;late+=x.late});return{total,done,late,pct:total?Math.round(done/total*100):0}}
-function netOf(k,d){const e=ex(k);let n=0;e.subj.forEach(([s])=>{const p=d[s]||[0,0];n+=(p[0]||0)-(p[1]||0)/e.div});return n}
-function subjNet(k,s,d){const p=d[s]||[0,0];return p[0]-p[1]/ex(k).div}
-const maxOf=k=>ex(k).subj.reduce((a,x)=>a+x[1],0);
+function netOf(k,d){const e=ex(k);let n=0;e.subj.forEach(([s])=>{if(d&&!Object.prototype.hasOwnProperty.call(d,s))return;const p=d[s]||[0,0];n+=(p[0]||0)-(p[1]||0)/e.div});return n}
+function subjNet(k,s,d){const p=(d&&d[s])||[0,0];return p[0]-p[1]/ex(k).div}
+const maxOf=(k,s)=>{const subs=typeof bransSubj==='function'&&s?bransSubj(s,k):ex(k).subj;return subs.reduce((a,x)=>a+x[1],0)};
 function lastNets(s){
   const out={};
   ['TYT','AYT','LGS'].forEach(t=>{const l=s.denemeler.filter(x=>x.tur===t).sort((a,b)=>a.tarih<b.tarih?-1:1);if(l.length){const L=l[l.length-1],P=l[l.length-2];const a=netOf(L.k,L.d),p=P?netOf(P.k,P.d):a;out[t]={v:a,delta:a-p,ad:L.ad,k:L.k}}});
@@ -3719,8 +3719,8 @@ function panelHTML(){
   const radarCard=radarItems.length?`<div class="v19-kradar"><div><b>📡 Kaygı &amp; Motivasyon Radarı · Düşüşte Olan Öğrenciler</b><small>${radarItems.length} öğrencide motivasyon düşüşü veya yüksek kaygı sinyali var</small></div><div class="v19-krlist">${radarItems.slice(0,8).map(x=>`<button type="button" class="chip sm" data-action="open" data-id="${esc(x.id)}">💛 ${esc(x.ad)} <small style="opacity:.8">(${esc(x.sub)})</small></button>`).join('')}</div></div>`:'';
   return `${versionBanner()}
     <section class="v19-khero">
-      <div><span class="v19-ktag">${lang==='radar'?'📡 TOPOGRAFİK KOMUTA MERKEZİ':'🏛 Koçluk Köşkü'}</span><h1>Hoş Geldin, ${esc(D.coachName||'Koç')}</h1><p>${DAYFULL[TODAY_IDX]}, ${td.getDate()} ${MONTHS[td.getMonth()]} · <b>${act.length}</b> aktif öğrenci · Ortalama haftalık uyum <b>%${avg}</b></p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" style="background:#fff;color:#5B21B6" data-action="addstu">+ Öğrenci Ekle</button><button class="btn sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3)" data-action="wl18">🎨 Kurum &amp; Yedek</button></div>
+      <div><span class="v19-ktag">${lang==='radar'?'📡 TOPOGRAFİK KOMUTA MERKEZİ':'🏛 Koçluk Köşkü'}</span><h1>Hoş Geldin, ${esc(D.coachName||'Koç')} ${typeof bransBadgeHTML==='function'?bransBadgeHTML(null):''}</h1><p>${DAYFULL[TODAY_IDX]}, ${td.getDate()} ${MONTHS[td.getMonth()]} · <b>${act.length}</b> aktif öğrenci · Ortalama haftalık uyum <b>%${avg}</b></p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" style="background:#fff;color:#5B21B6" data-action="addstu">+ Öğrenci Ekle</button><button class="btn sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3)" data-action="brans21ayar">🏷️ Verdiğim Dersler</button><button class="btn sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3)" data-action="wl18">🎨 Kurum &amp; Yedek</button></div>
     </section>
     <div class="v19-kcmd">
       <button class="btn ghost sm" data-action="toplu18">📢 Toplu Ödev/Deneme</button>
@@ -3749,7 +3749,7 @@ function panelHTML(){
 function studentHead(s){
   const w=weekStat(s),coach=S.role==='koc';
   return `${coach?`<button class="back" data-action="nav" data-v="panel">${ICON.back}Panele dön</button>`:''}
-  <div class="card shead">${avatar(s)}<div><div class="nm">${esc(s.ad)}</div><span class="tag ${s.tur==='LGS'?'lgs':''}">${esc(s.alt)}</span>${s.ornek&&coach?' <span class="tag ornek">ÖRNEK</span>':''}${!coach?' '+v11HeadExtra(s):''}</div>
+  <div class="card shead">${avatar(s)}<div><div class="nm">${esc(s.ad)} ${typeof bransBadgeHTML==='function'?bransBadgeHTML(s):''}</div><span class="tag ${s.tur==='LGS'?'lgs':''}">${esc(s.alt)}</span>${s.ornek&&coach?' <span class="tag ornek">ÖRNEK</span>':''}${!coach?' '+v11HeadExtra(s):''}</div>
    <div class="ringwrap" style="width:56px;height:56px">${ring(w.pct,56,6)}<b style="font-size:14px">%${w.pct}</b></div>
    ${coach?`<div class="acts"><button class="btn ghost sm" data-action="editstu" data-id="${esc(s.id)}">Düzenle</button><button class="btn ghost sm" data-action="editstuid" data-id="${esc(s.id)}">🔑 Ad / Kod Değiştir</button><button class="btn wa sm" data-action="wa" data-id="${esc(s.id)}">WhatsApp</button><button class="btn ghost sm" data-action="preview">Veli görünümü</button></div>${v11HeadExtra(s)}${typeof v14HeadExtra==='function'?v14HeadExtra(s):''}${typeof v15HeadExtra==='function'?v15HeadExtra(s):''}${typeof v16HeadExtra==='function'?v16HeadExtra(s):''}`:''}
   </div><div style="height:14px"></div>`;
@@ -3848,7 +3848,8 @@ function taskModal(s,d,t,h){
   const hours=[];for(let x=7;x<=23;x++){hours.push(String(x).padStart(2,'0')+':00');if(x<23)hours.push(String(x).padStart(2,'0')+':30')}
   if(t&&!hours.includes(t.time)) hours.push(t.time);
   const sel=t?t.time:(h!=null?String(h).padStart(2,'0')+':00':'');
-  const dersler=[...new Set([...(s.konu?Object.keys(s.konu):[]),...SORU_DERS[s.tur]])];
+  let dersler=[...new Set([...(s.konu?Object.keys(s.konu):[]),...SORU_DERS[s.tur]])];
+  if(typeof bransOk==='function') dersler=dersler.filter(x=>bransOk(s,x));
   if(t&&t.ders&&!dersler.includes(t.ders)) dersler.push(t.ders);
   const own=S.role==='ogr';
   modal(`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${t?'Görevi düzenle':own?'Kendi görevini ekle':'Yeni görev'}</h3><button type="button" class="mic18" data-action="ses18task">🎤 Sesle Doldur</button></div><p class="sub">${esc(s.ad)} · ${weekRange(S.week)} (${weekLabel(S.week)})</p>${own?'<div class="note" style="margin:-4px 0 8px">Bu görev planında <b>“Öğrenci ekledi”</b> olarak görünür; koçun ve velin de görür. Koçunun verdiği görevler değişmez.</div>':t&&byOgr(t)?'<div class="note" style="margin:-4px 0 8px">Bu görevi öğrenci kendisi ekledi.</div>':''}
@@ -3883,7 +3884,7 @@ function hedefCard(s){
 function denemeHTML(s){
   const yks=s.tur==='YKS';
   if(!S.dTur||(yks&&S.dTur==='LGS')||(!yks&&S.dTur!=='LGS')) S.dTur=yks?'TYT':'LGS';
-  const t=S.dTur,k=denemeKey(s,t),e=ex(k),hn=hedefNetOf(s,k),ht=hedefTotal(s,k);
+  const t=S.dTur,k=denemeKey(s,t),e=ex(k),eSubj=typeof bransSubj==='function'?bransSubj(s,k):e.subj,eMax=eSubj.reduce((a,x)=>a+x[1],0),brEt=typeof bransEtkin==='function'?bransEtkin(s):null,hn=hedefNetOf(s,k),ht=hedefTotal(s,k);
   const canEdit=S.role!=='veli';
   const list=s.denemeler.slice().sort((a,b)=>a.tarih<b.tarih?1:-1);
   const nm=t+' Deneme '+(s.denemeler.filter(x=>x.tur===t).length+1);
@@ -3891,15 +3892,16 @@ function denemeHTML(s){
   const tl=s.denemeler.filter(x=>x.tur===t).sort((a,b)=>a.tarih<b.tarih?-1:1);
   const subjN=(x,sj)=>subjNet(x.k,sj,x.d);
   const avg=f=>tl.length?tl.reduce((a,x)=>a+f(x),0)/tl.length:0, mx=f=>tl.length?Math.max(...tl.map(f)):0;
+  const brNetLabel=brEt&&brEt.length?(brEt.slice(0,2).join(' + ')+(brEt.length>2?' …':'')+' NETİ'):'TOPLAM';
   const tbl=`<div class="card"><div class="h2">${t==='LGS'?'LGS':t} deneme tablosu <small style="color:var(--mute);font-weight:700">D = Doğru · Y = Yanlış · N = Net (D − Y/${e.div})</small></div>
-   <div class="xscroll"><table class="xt"><thead><tr><th rowspan="2">NO</th><th rowspan="2" class="l">DENEME ADI</th><th rowspan="2">TARİH</th><th rowspan="2">SÜRE (DK)</th>${e.subj.map(x=>`<th colspan="3">${esc(x[0]).toLocaleUpperCase('tr')}<br><small>(${x[1]})</small></th>`).join('')}<th colspan="3" class="tot">TOPLAM<br><small>(${maxOf(k)})</small></th><th rowspan="2" class="an">ANALİZ<br>ÇÖZÜLDÜ</th></tr>
-    <tr>${[...e.subj,0].map(()=>'<th>D</th><th>Y</th><th>N</th>').join('')}</tr></thead><tbody>
-    <tr class="hedef"><td colspan="4">🎯 HEDEF NET</td>${e.subj.map(x=>`<td colspan="3">${hn[x[0]]!=null?fmt(hn[x[0]]):'—'}</td>`).join('')}<td colspan="3">${ht!=null?fmt(ht):'—'}</td><td></td></tr>
-    ${tl.map((x,i)=>{let D=0,Y=0;const cells=e.subj.map(sj=>{const p=x.d[sj[0]]||[0,0];D+=p[0];Y+=p[1];const n=subjN(x,sj[0]);const h=hn[sj[0]];return `<td>${p[0]}</td><td>${p[1]}</td><td class="n ${h!=null?(n>=h?'up':'dn'):''}">${fmt(n)}</td>`}).join('');
+   <div class="xscroll"><table class="xt"><thead><tr><th rowspan="2">NO</th><th rowspan="2" class="l">DENEME ADI</th><th rowspan="2">TARİH</th><th rowspan="2">SÜRE (DK)</th>${eSubj.map(x=>`<th colspan="3">${esc(x[0]).toLocaleUpperCase('tr')}<br><small>(${x[1]})</small></th>`).join('')}<th colspan="3" class="tot">${esc(brNetLabel)}<br><small>(${eMax})</small></th><th rowspan="2" class="an">ANALİZ<br>ÇÖZÜLDÜ</th></tr>
+    <tr>${[...eSubj,0].map(()=>'<th>D</th><th>Y</th><th>N</th>').join('')}</tr></thead><tbody>
+    <tr class="hedef"><td colspan="4">🎯 HEDEF NET</td>${eSubj.map(x=>`<td colspan="3">${hn[x[0]]!=null?fmt(hn[x[0]]):'—'}</td>`).join('')}<td colspan="3">${ht!=null?fmt(ht):'—'}</td><td></td></tr>
+    ${tl.map((x,i)=>{let D=0,Y=0;const cells=eSubj.map(sj=>{const p=x.d[sj[0]]||[0,0];D+=p[0];Y+=p[1];const n=subjN(x,sj[0]);const h=hn[sj[0]];return `<td>${p[0]}</td><td>${p[1]}</td><td class="n ${h!=null?(n>=h?'up':'dn'):''}">${fmt(n)}</td>`}).join('');
       const n=netOf(x.k,x.d);return `<tr class="${i%2?'alt':''}"><td>${i+1}</td><td class="l">${esc(x.ad)}</td><td>${trDate(x.tarih)}</td><td>${x.sure||''}</td>${cells}<td class="t">${D}</td><td class="t">${Y}</td><td class="t n ${ht!=null?(n>=ht?'up':'dn'):''}">${fmt(n)}</td>
-      <td><span class="cb mini ${x.analiz?'on':''}" ${canEdit?`data-action="danaliz" data-id="${esc(x.id)}"`:''}>${CHECK}</span></td></tr>`}).join('')||`<tr><td colspan="${8+e.subj.length*3}" class="empty">Henüz ${t} denemesi yok.</td></tr>`}
-    ${tl.length?`<tr class="agg"><td colspan="4">ORTALAMA</td>${e.subj.map(sj=>`<td colspan="3">${fmt(avg(x=>subjN(x,sj[0])))}</td>`).join('')}<td colspan="3">${fmt(avg(x=>netOf(x.k,x.d)))}</td><td></td></tr>
-    <tr class="agg"><td colspan="4">EN YÜKSEK</td>${e.subj.map(sj=>`<td colspan="3">${fmt(mx(x=>subjN(x,sj[0])))}</td>`).join('')}<td colspan="3">${fmt(mx(x=>netOf(x.k,x.d)))}</td><td></td></tr>`:''}
+      <td><span class="cb mini ${x.analiz?'on':''}" ${canEdit?`data-action="danaliz" data-id="${esc(x.id)}"`:''}>${CHECK}</span></td></tr>`}).join('')||`<tr><td colspan="${8+eSubj.length*3}" class="empty">Henüz ${t} denemesi yok.</td></tr>`}
+    ${tl.length?`<tr class="agg"><td colspan="4">ORTALAMA</td>${eSubj.map(sj=>`<td colspan="3">${fmt(avg(x=>subjN(x,sj[0])))}</td>`).join('')}<td colspan="3">${fmt(avg(x=>netOf(x.k,x.d)))}</td><td></td></tr>
+    <tr class="agg"><td colspan="4">EN YÜKSEK</td>${eSubj.map(sj=>`<td colspan="3">${fmt(mx(x=>subjN(x,sj[0])))}</td>`).join('')}<td colspan="3">${fmt(mx(x=>netOf(x.k,x.d)))}</td><td></td></tr>`:''}
     </tbody></table></div></div>`;
   return hedefCard(s)+`<div class="dgrid"><div>
    <div class="card"><div class="h2">Yeni deneme ekle${canEdit&&newApi11()?' <button class="btn ghost sm" data-action="denemeoku">📷 Sonuç belgesini yükle</button>':''}</div>
@@ -3909,15 +3911,15 @@ function denemeHTML(s){
     <div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Süre (dk)</label><input class="inp" id="dn-su" type="number" min="0" max="600" inputmode="numeric" placeholder="${t==='LGS'?'155':t==='TYT'?'165':'180'}"></div>
      <div><label class="f">Deneme analizi</label><label class="chk" style="margin-top:6px"><input type="checkbox" id="dn-an"> Analizi çözüldü</label></div></div>
     <div style="margin-top:12px"><div class="subj hd"><span>DERS</span><span>DOĞRU</span><span>YANLIŞ</span><span>NET</span></div>
-    ${e.subj.map((x,i)=>`<div class="subj"><div class="sn">${x[0]}<small>${x[1]} soru${hn[x[0]]!=null?' · 🎯 '+fmt(hn[x[0]]):''}</small></div>
-      <input class="inp dn-d" data-i="${i}" type="number" min="0" max="${x[1]}" inputmode="numeric" placeholder="0">
-      <input class="inp dn-y" data-i="${i}" type="number" min="0" max="${x[1]}" inputmode="numeric" placeholder="0"><div class="nn" id="dn-n${i}">0</div></div>`).join('')}</div>
+    ${eSubj.map((x,i)=>`<div class="subj"><div class="sn">${x[0]}<small>${x[1]} soru${hn[x[0]]!=null?' · 🎯 '+fmt(hn[x[0]]):''}</small></div>
+      <input class="inp dn-d" data-i="${i}" data-name="${esc(x[0])}" data-max="${x[1]}" type="number" min="0" max="${x[1]}" inputmode="numeric" placeholder="0">
+      <input class="inp dn-y" data-i="${i}" data-name="${esc(x[0])}" data-max="${x[1]}" type="number" min="0" max="${x[1]}" inputmode="numeric" placeholder="0"><div class="nn" id="dn-n${i}">0</div></div>`).join('')}</div>
     <div class="warnmsg" id="dn-w"></div>
-    <div class="total"><div><small>TOPLAM NET (${e.div===3?'D − Y/3':'D − Y/4'})${ht!=null?' · 🎯 '+fmt(ht):''}</small><div><b id="dn-tot">0</b> <small>/ ${maxOf(k)}</small></div></div>${canEdit?'<button class="btn" style="background:#fff;color:var(--navy)" data-action="savedeneme">Kaydet</button>':''}</div>
+    <div class="total"><div><small>${esc(brNetLabel)} (${e.div===3?'D − Y/3':'D − Y/4'})${ht!=null?' · 🎯 '+fmt(ht):''}</small><div><b id="dn-tot">0</b> <small>/ ${eMax}</small></div></div>${canEdit?'<button class="btn" style="background:#fff;color:var(--navy)" data-action="savedeneme">Kaydet</button>':''}</div>
    </div></div>
-   <div><div class="card"><div class="h2">Net gelişimi <small style="color:var(--mute);font-weight:700">toplam net${ht!=null?' · kesikli çizgi: hedef':''}</small></div><div class="chartbox"><canvas id="ch-dn"></canvas></div></div>
+   <div><div class="card"><div class="h2">Net gelişimi <small style="color:var(--mute);font-weight:700">${esc(brNetLabel.toLowerCase())}${ht!=null?' · kesikli çizgi: hedef':''}</small></div><div class="chartbox"><canvas id="ch-dn"></canvas></div></div>
    <div class="card"><div class="h2">Denemelerim <span class="badge" style="background:#EEF2F9;color:var(--navy)">${list.length} deneme</span></div><div class="dlist">
-    ${list.map(x=>{const n=netOf(x.k,x.d);return `<div class="it"><div class="avatar" style="width:42px;height:42px;font-size:12px;background:${x.tur==='TYT'?'#DAE8FC':'#FFE6CC'}">${x.tur}</div><div style="min-width:0"><b>${esc(x.ad)}</b><div style="font-size:12.5px;color:var(--mute);font-weight:700">${fmt2(x.tarih)}${x.sure?' · '+x.sure+' dk':''} · <span class="${x.analiz?'okc':'nokc'}">${x.analiz?'✔ analiz çözüldü':'analiz bekliyor'}</span></div><div class="mini">${ex(x.k).subj.map(y=>`<span>${y[0]} ${fmt(subjNet(x.k,y[0],x.d))}</span>`).join('')}</div></div><div class="nn"><b>${fmt(n)}</b><small>/ ${maxOf(x.k)}</small></div>${canEdit?`<button class="xdel" data-action="deldeneme" data-id="${esc(x.id)}" aria-label="Sil">✕</button>`:''}</div>`}).join('')||'<div class="empty">Henüz deneme yok.</div>'}
+    ${list.map(x=>{const n=netOf(x.k,x.d);const xs=typeof bransSubj==='function'?bransSubj(s,x.k):ex(x.k).subj;const xm=xs.reduce((a,y)=>a+y[1],0);return `<div class="it"><div class="avatar" style="width:42px;height:42px;font-size:12px;background:${x.tur==='TYT'?'#DAE8FC':'#FFE6CC'}">${x.tur}</div><div style="min-width:0"><b>${esc(x.ad)}</b><div style="font-size:12.5px;color:var(--mute);font-weight:700">${fmt2(x.tarih)}${x.sure?' · '+x.sure+' dk':''} · <span class="${x.analiz?'okc':'nokc'}">${x.analiz?'✔ analiz çözüldü':'analiz bekliyor'}</span></div><div class="mini">${xs.map(y=>`<span>${y[0]} ${fmt(subjNet(x.k,y[0],x.d))}</span>`).join('')}</div></div><div class="nn"><b>${fmt(n)}</b><small>/ ${xm}</small></div>${canEdit?`<button class="xdel" data-action="deldeneme" data-id="${esc(x.id)}" aria-label="Sil">✕</button>`:''}</div>`}).join('')||'<div class="empty">Henüz deneme yok.</div>'}
    </div></div></div></div>`+tbl;
 }
 function hedefModal(s){
@@ -4067,7 +4069,7 @@ function veliHTML(){
   const veliNabiz=typeof v21VeliNabizKart==='function'?v21VeliNabizKart(s):'';
   return `${S.parentPreview?`<div class="banner"><span>👁 Veli görünümü önizlemesi (salt okunur)</span><button class="btn sm ghost" data-action="endpreview">← Öğrenciye dön</button></div>`:''}${typeof v18KardesBar==='function'?v18KardesBar():''}${veliNoticeHTML(s)}${v11VeliExtra(s)}
    <div class="v19-vhero"><div class="ringwrap">${ring(w.pct,96,10,'#A7F3D0','rgba(255,255,255,.22)')}<b>%${w.pct}</b></div>
-     <div style="flex:1;min-width:200px"><span class="v19-vtag">🏡 Veli İstasyonu</span><h2>${esc(s.ad)}</h2><p>${esc(s.alt)} · Bu hafta <b>${w.total}</b> görevin <b>${w.done}</b>’ini tamamladı.</p>
+     <div style="flex:1;min-width:200px"><span class="v19-vtag">🏡 Veli İstasyonu</span><h2>${esc(s.ad)} ${typeof bransBadgeHTML==='function'?bransBadgeHTML(s):''}</h2><p>${esc(s.alt)} · Bu hafta <b>${w.total}</b> görevin <b>${w.done}</b>’ini tamamladı.</p>
        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" style="background:#fff;color:#047857" data-action="karne18" data-id="${esc(s.id)}">📄 Haftalık PDF Karne</button>${!S.parentPreview&&newApi11()?'<button class="btn sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.32)" data-action="nav" data-v="mesaj">💬 Koça Mesaj</button>':''}</div></div>${logo('white','vlogo',46)}</div>
    <div class="v19-vyol"><div><b>🛣 Sınav Yolculuğu Durumu</b><small>Eylül → Sınav (%${yolPct})</small></div><div class="v19-yolbar"><i style="width:${yolPct}%"></i></div><span class="badge ${durum[0]}">${durum[1]}</span></div>
    ${coachCard}${veliNabiz}${typeof v18KuralOnayKart==='function'?v18KuralOnayKart(s):''}${typeof v15VeliHome==='function'?v15VeliHome(s):''}${typeof v16VeliHome==='function'?v16VeliHome(s):''}
@@ -4133,6 +4135,7 @@ function editStudentModal(s){
    ${coachSelect('es-k',s.kocId)}
    <label class="f">Koçun notu (veli görünümünde çıkar)</label><textarea class="inp" id="es-n" rows="3" maxlength="500">${esc(s.not)}</textarea>
    <label class="chk"><input type="checkbox" id="es-a" ${s.aktif?'checked':''}> Aktif öğrenci</label>
+   ${typeof bransStuCheckboxes==='function'?bransStuCheckboxes(s):''}
    ${(()=>{const diger=STUDENTS.filter(x=>x.id!==s.id&&x.aktif); if(!diger.length) return ''; const kg=(D&&D.v21&&D.v21.kardesGrup&&D.v21.kardesGrup[s.id])||''; const esli=kg?diger.filter(x=>(D.v21.kardesGrup[x.id]||'')===kg):[]; return `<div style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)"><div style="font-size:12.5px;font-weight:800;margin-bottom:6px">👧👦 Kardeş Hesap Eşleştirme ${esli.length?'<span class="badge green">Eşli: '+esc(esli.map(x=>x.ad).join(', '))+'</span>':''}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><select class="inp" id="es-kardes" style="flex:1;min-width:150px"><option value="">Kardeş seç (eşleştirme kaldır)</option>${diger.map(x=>`<option value="${esc(x.id)}" ${esli.some(e=>e.id===x.id)?'selected':''}>${esc(x.ad)} (${esc(x.tur)})</option>`).join('')}</select><button type="button" class="btn ghost sm" data-action="kardes21esle" data-id="${esc(s.id)}">Eşleştir</button></div><small class="hint">Eşleşen kardeşlerin velisi tek girişle şifresiz geçiş yapar.</small></div>`;})()}
    <div class="note" style="margin-top:6px;font-size:12px">🛡️ <b>Veri Koruma Garantisi:</b> Pasif yapılan veya uzun süre giriş yapmayan öğrencilerin hesapları ve tüm geçmiş verileri asla otomatik silinmez.</div>
    <div class="btns" style="flex-wrap:wrap"><button class="btn ghost sm" data-action="editstuid" data-id="${esc(s.id)}">🔑 Ad / Kod Değiştir</button><button class="btn ghost sm" data-action="resetpw" data-w="ogr" data-id="${esc(s.id)}">Öğrenci şifresini yenile</button><button class="btn ghost sm" data-action="resetpw" data-w="veli" data-id="${esc(s.id)}">Veli şifresini yenile</button></div>
@@ -4199,7 +4202,8 @@ function koclarHTML(){
      <div class="row1"><div class="avatar" style="background:${DAYCOL[i%7]}">${esc(initials(c.ad))}</div><div><div class="nm">${esc(c.ad)}</div>
        <div class="meta"><span class="tag">Kod: ${esc(c.kod)}</span>${c.admin?'<span class="tag lgs">Yönetici</span>':''}${c.aktif?'':'<span class="tag ornek">Pasif</span>'}${c.gecici?'<span class="tag gecici">Şifre değişmedi</span>':''}</div></div></div>
      <div class="stats"><div class="stat"><small>AKTİF ÖĞRENCİ</small><b>${c.n}</b></div><div class="stat"><small>DURUM</small><b style="font-size:14px">${c.aktif?(c.gecici?'İlk girişi bekliyor':'Aktif'):'Giriş kapalı'}</b></div></div>
-     <div class="acts"><button class="btn ghost sm" data-action="coachstu" data-id="${esc(c.id)}">Öğrencileri</button><button class="btn ghost sm" data-action="editcoach" data-id="${esc(c.id)}">Düzenle</button><button class="btn ghost sm" data-action="coachpw" data-id="${esc(c.id)}">Şifre yenile</button></div>
+     <div class="acts"><button class="btn ghost sm" data-action="coachstu" data-id="${esc(c.id)}">Öğrencileri</button><button class="btn ghost sm" data-action="brans21ata" data-id="${esc(c.id)}">🏷️ Ders Ataması</button><button class="btn ghost sm" data-action="editcoach" data-id="${esc(c.id)}">Düzenle</button><button class="btn ghost sm" data-action="coachpw" data-id="${esc(c.id)}">Şifre yenile</button></div>
+     ${(c.atananDersler&&c.atananDersler.length)?`<div style="margin-top:6px"><span class="badge blue">🏷️ Atanan: ${esc(c.atananDersler.join(', '))}</span></div>`:''}
    </div>`).join('');
   return `<div class="pagehead"><div><h1>Koçlar</h1><p>Koç ekleme, koç şifresi sıfırlama ve pasif yapma yalnızca sende. Her koç yalnızca kendi öğrenci ve velilerini görür, ekler ve şifrelerini sıfırlar; koçlar birbirini görmez. Sen yönetici olarak hepsini görürsün.</p></div>
     <div style="display:flex;gap:8px"><button class="btn desk-only" data-action="addcoach">+ Koç ekle</button></div></div>
@@ -7407,22 +7411,38 @@ function pomoOku15(){try{const o=JSON.parse(ls15.get('kh_pomo15')||'null');retur
 function pomoYaz15(st){ls15.set('kh_pomo15',JSON.stringify(st))}
 const mmss15=ms=>{const t=Math.max(0,Math.round(ms/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function pomoKart15(V){
-  const ogr=S.role==='ogr', P=V.pomodoro, st=pomoOku15();
+  const ogr=S.role==='ogr', P=V.pomodoro, st=pomoOku15(), curS=stu();
+  const cal=(D&&D.v21&&D.v21.calisma&&curS&&D.v21.calisma[curS.id])||null;
+  const bugDk=Math.max(P.bugun.dk||0, cal?cal.bugunDk:0), hafDk=Math.max(P.hafta.dk||0, cal?cal.haftaDk:0);
+  const dersOpts=curS?[...new Set([...(curS.konu?Object.keys(curS.konu):[]),...(SORU_DERS[curS.tur]||[])])].filter(d=>typeof bransOk!=='function'||bransOk(curS,d)):[];
   const g7=P.gunluk.map((x,i)=>'<div class="pg"><i style="height:'+Math.min(100,Math.round(x.dk/1.2))+'%"></i><small>'+['Pt','Sa','Ça','Pe','Cu','Ct','Pz'][i]+'</small></div>').join('');
   const am=(typeof window.__p18Amb==='string'?window.__p18Amb:'off');
   const timer=ogr?'<div class="pomo15 '+st.faz+(st.durdu?' durdu':'')+'" id="p15"><small id="p15-l">'+({hazir:'Hazır',calis:'🍅 Odak',mola:'☕ Mola'}[st.faz]||'')+(st.etiket&&st.faz!=='hazir'?' · '+e15(st.etiket):'')+'</small><b id="p15-t">'+(st.faz==='hazir'?mmss15((st.dk||25)*60000):mmss15(st.durdu?st.kalan:st.bitis-Date.now()))+'</b>'
-    +(st.faz==='hazir'?'<div class="p15f"><select class="inp" id="p15-dk" aria-label="Süre">'+[25,40,50].map(d=>'<option value="'+d+'" '+(d===(st.dk||25)?'selected':'')+'>'+d+' dk</option>').join('')+'</select><input class="inp" id="p15-e" maxlength="40" placeholder="Ders (ör. Matematik)" aria-label="Ders / etiket"><button class="btn" data-action="pomobasla15">▶ Başlat</button></div>'
+    +(st.faz==='hazir'?'<div class="p15f"><select class="inp" id="p15-dk" aria-label="Süre">'+[25,40,50].map(d=>'<option value="'+d+'" '+(d===(st.dk||25)?'selected':'')+'>'+d+' dk</option>').join('')+'</select><input class="inp" id="p15-e" list="p15-dl" maxlength="40" placeholder="Ders (isteğe bağlı)" aria-label="Ders / etiket"><datalist id="p15-dl">'+dersOpts.map(d=>'<option value="'+e15(d)+'">').join('')+'</datalist><button class="btn" data-action="pomobasla15">▶ Başlat</button></div>'
       :'<div class="p15f"><button class="btn ghost sm" data-action="pomodur15">'+(st.durdu?'▶ Devam':'⏸ Duraklat')+'</button><button class="btn ghost sm" data-action="pomosifirla15">↺ Sıfırla</button></div>')
     +'<div class="p18-tools"><button type="button" class="p18-amb" data-action="pomofs18">⛶ Tam Ekran Odak</button><button type="button" class="p18-amb'+(am==='off'?' on':'')+'" data-action="pomoamb18" data-m="off">🔇 Sessiz</button><button type="button" class="p18-amb'+(am==='rain'?' on':'')+'" data-action="pomoamb18" data-m="rain">🌧 Yağmur</button><button type="button" class="p18-amb'+(am==='lib'?' on':'')+'" data-action="pomoamb18" data-m="lib">📚 Kütüphane</button></div></div>':'';
-  return '<div class="card pk15"><div class="h2">⏱ Pomodoro <small style="color:var(--mute);font-weight:700">biten oturum kendiliğinden kaydedilir</small></div>'+timer
-    +'<div class="kpis sm"><div class="kpi"><small>BUGÜN</small><b>'+P.bugun.dk+' dk</b><span>'+P.bugun.adet+' oturum</span></div><div class="kpi"><small>BU HAFTA</small><b>'+P.hafta.dk+' dk</b><span>'+P.hafta.adet+' oturum</span></div><div class="kpi"><small>TOPLAM</small><b>'+P.toplam.adet+'</b><span>oturum</span></div></div>'
+  return '<div class="card pk15"><div class="h2">⏱ Pomodoro <small style="color:var(--mute);font-weight:700">biten oturum çalışma süresine'+(typeof v20GamifyOn==='function'&&v20GamifyOn()?' ve XP’ye':'')+' işlenir</small></div>'+timer
+    +'<div class="kpis sm"><div class="kpi"><small>BUGÜN</small><b>'+bugDk+' dk</b><span>'+(cal?Math.max(P.bugun.adet,cal.bugunOturum):P.bugun.adet)+' oturum</span></div><div class="kpi"><small>BU HAFTA</small><b>'+hafDk+' dk</b><span>'+P.hafta.adet+' oturum</span></div><div class="kpi"><small>'+(cal&&cal.toplamXp?'POMODORO XP':'TOPLAM')+'</small><b>'+(cal&&cal.toplamXp?'+'+cal.toplamXp+' XP':P.toplam.adet)+'</b><span>'+(cal&&cal.toplamXp?cal.toplamDk+' dk':'oturum')+'</span></div></div>'
     +'<div class="pg7">'+g7+'</div></div>';
 }
 let p15T=null;
 function pomoTick15(){
   let st=pomoOku15(); const r=pomoAdim15(st,Date.now());
   if(r.st!==st){ pomoYaz15(r.st); st=r.st;
-    if(r.bitti&&r.kayit){ if(newApi15()&&S.role==='ogr') API('pomodoroKaydet',S.token,r.kayit).then(p=>{if(D.v15)D.v15.pomodoro=p;toast('🍅 '+r.kayit.dakika+' dk odak kaydedildi! Şimdi kısa mola.');if(S.view==='hedef')render()}).catch(e=>toast('⚠ '+msgOf(e))); try{if(window.Notification&&Notification.permission==='granted')new Notification('Pomodoro tamam 🍅',{body:'Kısa bir mola ver.'})}catch(e){} }
+    if(r.bitti&&r.kayit){
+      if(newApi15()&&S.role==='ogr'){
+        const dersVal=(r.kayit.etiket&&r.kayit.etiket!=='Odak')?r.kayit.etiket:'';
+        API('calismaOturumuKaydet',S.token,{sureDk:r.kayit.dakika,ders:dersVal,baslangic:new Date().toTimeString().slice(0,5),kid:r.kayit.kid})
+          .then(cal=>{
+            if(D&&D.v21&&D.v21.calisma&&S.sid) D.v21.calisma[S.sid]=cal;
+            if(D.v15&&D.v15.pomodoro){ D.v15.pomodoro.bugun.dk=cal.bugunDk; D.v15.pomodoro.hafta.dk=cal.haftaDk; D.v15.pomodoro.toplam.adet=(D.v15.pomodoro.toplam.adet||0)+1; }
+            const xpNot=(typeof v20GamifyOn==='function'&&v20GamifyOn()&&cal&&cal.kazanilanXp)?(' · +'+cal.kazanilanXp+' XP!'):'';
+            toast('🍅 '+r.kayit.dakika+' dk çalışma kaydedildi'+xpNot+' Şimdi kısa mola.');
+            if(S.view==='hedef') render();
+          }).catch(()=>API('pomodoroKaydet',S.token,r.kayit).then(p=>{if(D.v15)D.v15.pomodoro=p;toast('🍅 '+r.kayit.dakika+' dk odak kaydedildi!');if(S.view==='hedef')render()}).catch(e=>toast('⚠ '+msgOf(e))));
+      }
+      try{if(window.Notification&&Notification.permission==='granted')new Notification('Pomodoro tamam 🍅',{body:'Kısa bir mola ver.'})}catch(e){}
+    }
     if(r.molaBitti){ toast('☕ Mola bitti — yeni oturuma hazırsın.'); if(typeof v18AmbSet==='function') v18AmbSet('off'); }
     if(S.view==='hedef'&&!document.querySelector('.ov')) render();
   }
@@ -8285,6 +8305,7 @@ function v17VerimlilikHTML(s){
     +'<div class="kpi"><small>GÖREV TAMAMLAMA</small><b>'+(V.gorevPct!=null?'%'+V.gorevPct:'—')+'</b></div>'
     +'<div class="kpi"><small>SORU İSABETİ (30G)</small><b>'+(V.isabet!=null?'%'+V.isabet:'—')+'</b><small>'+V.soru30+' soru</small></div>'
     +'<div class="kpi"><small>KONU İLERLEMESİ</small><b>'+(V.konuPct!=null?'%'+V.konuPct:'—')+'</b></div>'
+    +(V.calisma?'<div class="kpi"><small>POMODORO SÜRESİ</small><b>'+V.calisma.haftaDk+' dk</b><small>Bu hafta · Toplam '+V.calisma.toplamDk+' dk</small></div>':'')
     +'<div class="kpi"><small>ORT. YORGUNLUK / ODAK</small><b>'+(V.ortYorgunluk!=null?V.ortYorgunluk:'—')+' / '+(V.ortOdak!=null?V.ortOdak:'—')+'</b><small>Uyku: '+(V.ortUyku!=null?V.ortUyku+' sa':'—')+'</small></div></div>'
     +'<div class="card" style="margin-bottom:14px"><div class="h2">🧠 Yorgunluk × Soru × Konu Çapraz Analizi</div><p style="margin:6px 0 0;line-height:1.5">'+capText+'</p></div>'
     +'<div class="dgrid">'
@@ -8455,7 +8476,9 @@ document.addEventListener('click',e=>{
      const st=STUDENTS.find(x=>x.id===id),p={ad:$('#es-ad').value,sinif:$('#es-s').value,hedef:$('#es-h').value,tel:$('#es-t').value,veliTel:$('#es-v').value,not:$('#es-n').value,aktif:$('#es-a').checked};
      if($('#es-alan')) p.alan=$('#es-alan').value;
      if($('#es-k')) p.kocId=$('#es-k').value;
-     btnBusy(el,true);call('updateStudent',id,p).then(b=>{Object.assign(st,b);closeModal();refreshCoaches();render();toast('✅ Kaydedildi')}).catch(()=>btnBusy(el,false));break;}
+     const tdBoxes=document.querySelectorAll('.es-td21');
+     if(tdBoxes.length){ p.takipDersleri=[...tdBoxes].filter(x=>x.checked).map(x=>x.value); }
+     btnBusy(el,true);call('updateStudent',id,p).then(b=>{Object.assign(st,b);closeModal();loadData().catch(()=>{refreshCoaches();render()});toast('✅ Kaydedildi')}).catch(()=>btnBusy(el,false));break;}
    case 'resetpw': {
      const st=STUDENTS.find(x=>x.id===id);btnBusy(el,true);
      call('resetPassword',id,el.dataset.w).then(r=>credModal(st,[r])).catch(()=>btnBusy(el,false));break;}
@@ -8519,7 +8542,13 @@ document.addEventListener('click',e=>{
    case 'dtur': S.dTur=el.dataset.t;render();break;
    case 'savedeneme': {
      const k=denemeKey(s,S.dTur),d={};let ok=true,any=false;
-     ex(k).subj.forEach((x,i)=>{const Dv=+$(`.dn-d[data-i="${i}"]`).value||0,Y=+$(`.dn-y[data-i="${i}"]`).value||0;if(Dv+Y>x[1]||Dv<0||Y<0)ok=false;if(Dv||Y)any=true;d[x[0]]=[Dv,Y]});
+     document.querySelectorAll('.dn-d').forEach(inp=>{
+       const i=inp.dataset.i, name=inp.dataset.name||(ex(k).subj[+i]&&ex(k).subj[+i][0]), max=+(inp.dataset.max||(ex(k).subj[+i]&&ex(k).subj[+i][1])||40);
+       const Dv=+inp.value||0, Y=+($(`.dn-y[data-i="${i}"]`)?.value)||0;
+       if(Dv+Y>max||Dv<0||Y<0) ok=false;
+       if(Dv||Y) any=true;
+       if(name) d[name]=[Dv,Y];
+     });
      if(!ok){toast('Doğru + yanlış soru sayısını geçiyor');break}
      if(!any){toast('Önce doğru / yanlış sayılarını gir');break}
      btnBusy(el,true);
@@ -8937,8 +8966,45 @@ function v18Action(a,el,s,id,e){
     case 'yedek18csv': {
       v18TamYedek('csv'); return true;
     }
-    case 'brans18set': {
-      v18LsSet('kh_brans18', el.dataset.b||''); render(); return true;
+    case 'brans21ayar': {
+      bransDersSecimModal('koc', null); return true;
+    }
+    case 'brans21ata': {
+      bransDersSecimModal('ata', el.dataset.id); return true;
+    }
+    case 'brans21all': {
+      document.querySelectorAll('.br21-cb:not(:disabled)').forEach(c=>c.checked=true); return true;
+    }
+    case 'brans21clr': {
+      document.querySelectorAll('.br21-cb:not(:disabled)').forEach(c=>c.checked=false); return true;
+    }
+    case 'brans21save': {
+      const mod=el.dataset.m||'koc', cid=el.dataset.id||'';
+      const boxes=[...document.querySelectorAll('.br21-cb')];
+      const sel=boxes.filter(c=>c.checked).map(c=>c.value);
+      const allOpen=boxes.filter(c=>!c.disabled).every(c=>c.checked);
+      const payload=(mod==='koc'&&allOpen&&!(D&&D.brans&&D.brans.atananDersler&&D.brans.atananDersler.length))?[]:sel;
+      btnBusy(el,true);
+      const req=mod==='ata'?call('kocDersAta',cid,sel):call('kocDersKaydet',payload);
+      req.then(()=>{
+        closeModal();
+        toast(mod==='ata'?'✅ Koç ders ataması güncellendi':'✅ Seçmediğin derslerin verisi silinmez, tekrar açınca geri gelir.');
+        loadData().catch(()=>render());
+      }).catch(()=>btnBusy(el,false));
+      return true;
+    }
+    case 'risk21gor': {
+      const rsid=el.dataset.s||id, rkod=el.dataset.k||'';
+      if(!rsid||!rkod) return true;
+      btnBusy(el,true);
+      call('riskGoruldu',rsid,rkod).then(()=>{
+        if(D&&D.v21){
+          if(D.v21.riskler&&D.v21.riskler[rsid]) D.v21.riskler[rsid]=D.v21.riskler[rsid].filter(x=>x.kod!==rkod);
+          if(Array.isArray(D.v21.riskListe)) D.v21.riskListe=D.v21.riskListe.map(item=>item.sid===rsid?Object.assign({},item,{riskler:item.riskler.filter(x=>x.kod!==rkod)}):item).filter(item=>item.riskler.length);
+        }
+        render(); toast('✓ Uyarı 7 gün boyunca gizlendi');
+      }).catch(()=>btnBusy(el,false));
+      return true;
     }
     case 'kardes18sec': {
       S.sid=el.dataset.id; render(); toast('👧👦 Öğrenci profiline geçildi'); return true;
@@ -9084,7 +9150,8 @@ function v18SureAnalizKart(s,g){
   const idealMap=V18_IDEAL_SURE[tur]||{}, sinavMax=V18_SINAV_DK[tur]||150;
   const canEdit=S.role!=='veli'&&!S.parentPreview;
   let topIdeal=0, topHarcanan=0, enAsan=null;
-  const rows=g.cfg.subj.map(([d,maxQ])=>{
+  const subjList=typeof bransSubj==='function'&&g.k?bransSubj(s,g.k):g.cfg.subj;
+  const rows=subjList.map(([d,maxQ])=>{
     const ideal=idealMap[d]||Math.max(10,Math.round((+maxQ||20)*1.5));
     topIdeal+=ideal;
     const val=saved[d]!==undefined?+saved[d]:'';
@@ -9125,15 +9192,17 @@ function v18SimHesap(tur,net,maxNet){
   return {etiket:'TAHMİNİ TYT SIRALAMA BANDI',deger:sira,alt:'Tahmini TYT puanı: ~'+puan+' / 500'};
 }
 function v18SimKart(s,g){
-  const tur=g.tur||'LGS', maxN=g.max||(tur==='LGS'?90:tur==='AYT'?80:120);
+  const tur=g.tur||'LGS', brEt=typeof bransEtkin==='function'?bransEtkin(s):null;
+  const subjList=typeof bransSubj==='function'&&g.k?bransSubj(s,g.k):null;
+  const maxN=(brEt&&subjList&&subjList.length)?subjList.reduce((a,x)=>a+x[1],0):(g.max||(tur==='LGS'?90:tur==='AYT'?80:120));
   const sonNet=Math.round((+g.sonNet||0)*100)/100;
   const hMap=(D&&D.v21&&D.v21.hedefNet&&D.v21.hedefNet[s.id])||{};
   const savedH=parseFloat(hMap[tur]!=null?hMap[tur]:hMap.GENEL);
-  const hedef=!isNaN(savedH)&&savedH>0?savedH:Math.min(maxN,Math.ceil((g.enIyi||sonNet)+8));
-  const res=v18SimHesap(tur,sonNet,maxN);
+  const hedef=!isNaN(savedH)&&savedH>0?Math.min(maxN,savedH):Math.min(maxN,Math.ceil((g.enIyi||sonNet)+Math.min(8,Math.max(2,Math.round(maxN*0.15)))));
+  const res=brEt?{etiket:'DERS NETİ GELİŞİMİ ('+brEt.slice(0,2).join(', ')+')',deger:fmt(sonNet)+' / '+maxN+' net',alt:'Başarı oranı: %'+Math.round((sonNet/Math.max(1,maxN))*100)} : v18SimHesap(tur,sonNet,maxN);
   const kalan=Math.max(0,Math.round((hedef-sonNet)*100)/100);
   const pct=Math.min(100,Math.round((sonNet/Math.max(1,hedef))*100));
-  return '<div class="card" id="sim18-card" data-tur="'+e15(tur)+'" data-max="'+maxN+'"><div class="h2">🎯 Puan / Sıralama & Hedef Net Simülatörü</div>'
+  return '<div class="card" id="sim18-card" data-tur="'+e15(tur)+'" data-max="'+maxN+'" data-brans="'+(brEt?'1':'0')+'"><div class="h2">'+(brEt?'📈 Ders Neti Gelişimi & Hedef Net':'🎯 Puan / Sıralama & Hedef Net Simülatörü')+'</div>'
     +'<div class="formrow" style="grid-template-columns:1fr 1fr auto;align-items:end">'
       +'<div><label class="f" style="margin-top:0">Simülasyon Neti (max '+maxN+')</label><input type="number" step="0.25" min="0" max="'+maxN+'" class="inp" id="sim18-net" value="'+sonNet+'"></div>'
       +'<div><label class="f" style="margin-top:0">Hedef Net</label><input type="number" step="0.5" min="1" max="'+maxN+'" class="inp" id="sim18-hedef" value="'+hedef+'"></div>'
@@ -9149,10 +9218,11 @@ function v18SimKart(s,g){
 document.addEventListener('input',e=>{
   if(!e.target||(e.target.id!=='sim18-net'&&e.target.id!=='sim18-hedef')) return;
   const card=$('#sim18-card'); if(!card) return;
-  const tur=card.dataset.tur||'LGS', maxN=+card.dataset.max||90;
+  const tur=card.dataset.tur||'LGS', maxN=+card.dataset.max||90, isBr=card.dataset.brans==='1';
   const net=Math.max(0,Math.min(maxN,parseFloat($('#sim18-net').value)||0));
   const hedef=Math.max(1,Math.min(maxN,parseFloat($('#sim18-hedef').value)||1));
-  const r=v18SimHesap(tur,net,maxN), kalan=Math.max(0,Math.round((hedef-net)*100)/100), pct=Math.min(100,Math.round((net/hedef)*100));
+  const r=isBr?{deger:fmt(net)+' / '+maxN+' net',alt:'Başarı oranı: %'+Math.round((net/Math.max(1,maxN))*100)}:v18SimHesap(tur,net,maxN);
+  const kalan=Math.max(0,Math.round((hedef-net)*100)/100), pct=Math.min(100,Math.round((net/Math.max(1,hedef))*100));
   if($('#sim18-val')) $('#sim18-val').textContent=r.deger;
   if($('#sim18-sub')) $('#sim18-sub').textContent=r.alt;
   if($('#sim18-kal')) $('#sim18-kal').textContent=kalan>0?'+'+kalan+' net':'🎉 Hedef Tamam!';
@@ -9182,16 +9252,22 @@ function v18IsiHaritasi(s,V){
       byDay[iso].t+=done;
     });
   });
-  let cells='', aktif=0, topSoru=0, curStreak=0, maxStreak=0;
+  const cal90=(D&&D.v21&&D.v21.calisma&&D.v21.calisma[s.id]&&D.v21.calisma[s.id].gun90)||{};
+  Object.keys(cal90).forEach(iso=>{
+    const dk=+cal90[iso]||0; if(!dk) return;
+    if(!byDay[iso]) byDay[iso]={q:0,t:0,m:0};
+    byDay[iso].m=(byDay[iso].m||0)+dk;
+  });
+  let cells='', aktif=0, topSoru=0, topDk=0, curStreak=0, maxStreak=0;
   for(let i=89;i>=0;i--){
     const d=new Date(today); d.setDate(today.getDate()-i);
     const iso=yerelTarih(d);
-    const rec=byDay[iso]||{q:0,t:0};
-    const score=rec.q+rec.t*15;
-    topSoru+=rec.q;
+    const rec=byDay[iso]||{q:0,t:0,m:0};
+    const score=rec.q+rec.t*15+(rec.m||0);
+    topSoru+=rec.q; topDk+=(rec.m||0);
     if(score>0){ aktif++; curStreak++; if(curStreak>maxStreak) maxStreak=curStreak; } else curStreak=0;
     const lvl=score===0?'':score<30?'l1':score<80?'l2':score<150?'l3':'l4';
-    const tip=trD15(iso)+': '+(rec.q?rec.q+' soru':'0 soru')+(rec.t?' · '+rec.t+' görev':'');
+    const tip=trD15(iso)+': '+(rec.q?rec.q+' soru':'0 soru')+(rec.t?' · '+rec.t+' görev':'')+(rec.m?' · '+rec.m+' dk Pomodoro':'');
     cells+='<div class="hm18-c '+lvl+'" title="'+e15(tip)+'"></div>';
   }
   return '<div class="card" style="margin-bottom:14px"><div class="h2">🔥 90 Günlük "Zinciri Kırma" Çalışma Isı Haritası <span class="badge green">'+aktif+' / 90 aktif gün</span></div>'
@@ -9353,13 +9429,26 @@ function v18IsKopma(s,w){
   return null;
 }
 function v18KopmaBadge(s,w){
+  const srv=(D&&D.v21&&D.v21.riskler&&D.v21.riskler[s.id])||[];
+  if(srv.length){
+    return '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">'
+      +srv.map(r=>'<span class="badge '+esc(r.renk||'orange')+'" title="'+esc(r.sebep)+'">'+esc(r.etiket)+'</span>').join('')+'</div>';
+  }
   const r=v18IsKopma(s,w);
-  return r?'<div style="margin-top:6px"><span class="badge red">🚨 Erken Kopma Riski · '+esc(r)+'</span></div>':'';
+  return r?'<div style="margin-top:6px"><span class="badge red" title="'+esc(r)+'">🚨 Erken Kopma Riski · '+esc(r)+'</span></div>':'';
 }
 function v18KopmaPanel(wa){
+  const srvList=(D&&D.v21&&Array.isArray(D.v21.riskListe))?D.v21.riskListe:[];
+  if(srvList.length){
+    return '<div class="card kopma18-bar"><div class="h2" style="margin-bottom:4px">⚠️ Dikkat Gerektirenler <span class="badge red">'+srvList.length+' öğrenci</span></div>'
+      +'<p style="margin:0 0 8px;font-size:12.5px;color:var(--mute)">Hareketsizlik (3+ gün), son 2 denemede net düşüşü, hafta ortası %40 altı görev veya 2 hafta üst üste motivasyon düşüşü olan öğrenciler:</p>'
+      +srvList.map(item=>'<div class="kopma18-row" style="flex-wrap:wrap;gap:6px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>'+esc(item.ad)+'</b>'
+        +item.riskler.map(r=>'<span class="badge '+esc(r.renk||'orange')+'" title="'+esc(r.sebep)+'">'+esc(r.etiket)+' <button type="button" data-action="risk21gor" data-s="'+esc(item.sid)+'" data-k="'+esc(r.kod)+'" title="7 gün gizle" style="background:none;border:none;color:inherit;cursor:pointer;font-weight:900;padding:0 2px">✓</button></span>').join('')
+        +'</div><div style="display:flex;gap:6px"><button class="btn ghost xs" data-action="open" data-id="'+esc(item.sid)+'">Aç</button><button class="btn wa xs" data-action="wa" data-id="'+esc(item.sid)+'">📲 Hatırlat</button></div></div>').join('')+'</div>';
+  }
   const risk=wa.map(x=>({s:x.s,w:x.w,sebep:v18IsKopma(x.s,x.w)})).filter(x=>x.sebep);
   if(!risk.length) return '';
-  return '<div class="card kopma18-bar"><div class="h2" style="margin-bottom:4px">🚨 Erken Kopma Uyarısı <span class="badge red">'+risk.length+' öğrenci</span></div>'
+  return '<div class="card kopma18-bar"><div class="h2" style="margin-bottom:4px">⚠️ Dikkat Gerektirenler <span class="badge red">'+risk.length+' öğrenci</span></div>'
     +'<p style="margin:0 0 6px;font-size:12.5px;color:var(--mute)">3+ geciken görevi olan veya hafta ortasına kadar hiç görev tamamlamayan öğrenciler:</p>'
     +risk.map(x=>'<div class="kopma18-row"><div><b>'+esc(x.s.ad)+'</b> <span class="badge">'+esc(x.s.tur)+'</span> <small style="color:#B91C1C;font-weight:700">'+esc(x.sebep)+'</small></div><div style="display:flex;gap:6px"><button class="btn ghost xs" data-action="open" data-id="'+esc(x.s.id)+'">Aç</button><button class="btn wa xs" data-action="wa" data-id="'+esc(x.s.id)+'">📲 Hatırlat</button></div></div>').join('')+'</div>';
 }
@@ -9611,13 +9700,77 @@ function v18TamYedek(fmt){
   toast('✅ Yedek indirildi: '+name);
 }
 
-/* 26. Branş Öğretmeni / Etüt Öğretmeni Görünümü */
+/* 26. Faz 3: Gerçek Sunucu Yetkili Branş Modu */
+const BRANS_SYN21={fen:'fen_bilimleri',fenbilimleri:'fen_bilimleri',inkilap:'inkilap_tarihi',inkilaptarihi:'inkilap_tarihi',tcinkilaptarihi:'inkilap_tarihi',din:'din_kulturu',dinkulturu:'din_kulturu',dinkulturuveahlakbilgisi:'din_kulturu',edebiyat:'edebiyat',turkdiliveedebiyati:'edebiyat',sosyal:'sosyal_bilgiler',sosyalbilgiler:'sosyal_bilgiler',ingilizce:'ingilizce',yabancidilingilizce:'ingilizce',felsefe:'felsefe',felsefegrubu:'felsefe'};
+function bransSlug21(v){return String(v||'').replace(/[İIıĞğÜüŞşÖöÇç]/g,c=>({'İ':'i','I':'i','ı':'i','Ğ':'g','ğ':'g','Ü':'u','ü':'u','Ş':'s','ş':'s','Ö':'o','ö':'o','Ç':'c','ç':'c'}[c])).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function bransCanon(d){const s=bransSlug21(d);return BRANS_SYN21[s]||s}
+function bransEtkin(s){
+  if(s&&Array.isArray(s.etkinDersler)&&s.etkinDersler.length) return s.etkinDersler;
+  if(D&&D.brans&&Array.isArray(D.brans.etkin)&&D.brans.etkin.length) return D.brans.etkin;
+  return null;
+}
+function bransOk(s,ders,examHint){
+  const al=bransEtkin(s); if(!al||!al.length) return true;
+  const c=bransCanon(ders); if(!c) return true;
+  return al.some(x=>{
+    const ac=bransCanon(x);
+    if(ac===c) return true;
+    if(examHint&&String(examHint).toUpperCase().indexOf('TYT')===0&&((c==='matematik'&&ac==='temelmatematik')||(c==='temelmatematik'&&ac==='matematik'))) return true;
+    if((c==='tarih1'||c==='tarih2')&&ac==='tarih') return true;
+    if((c==='cografya1'||c==='cografya2')&&ac==='cografya') return true;
+    return false;
+  });
+}
+function bransSubj(s,k){
+  const list=ex(k).subj;
+  const al=bransEtkin(s); if(!al||!al.length) return list;
+  const f=list.filter(x=>bransOk(s,x[0],k));
+  return f.length?f:list;
+}
+function bransBadgeHTML(s){
+  const al=bransEtkin(s); if(!al||!al.length) return '';
+  const txt=al.slice(0,2).join(', ')+(al.length>2?' +'+(al.length-2):'');
+  return '<span class="badge blue" title="Etkin ders filtresi: '+esc(al.join(', '))+'" style="font-size:11.5px;vertical-align:middle">🏷️ Branş: '+esc(txt)+'</span>';
+}
 function v18BransBar(){
-  const cur=v18LsGet('kh_brans18')||'';
-  const branslar=['','Matematik','Türkçe','Fen Bilimleri','Fizik','Kimya','Biyoloji','İngilizce','Tarih'];
-  return '<div class="brans18"><span style="font-size:12px;font-weight:800;color:var(--mute)">👩‍🏫 Branş / Etüt Odak Modu:</span>'
-    +branslar.map(b=>'<button type="button" class="chip sm '+(cur===b?'on':'')+'" data-action="brans18set" data-b="'+b+'">'+(b||'Tüm Branşlar (Koç)')+'</button>').join('')
-    +(cur?'<span class="badge blue">Sadece '+esc(cur)+' odaklı görünüm aktif</span>':'')+'</div>';
+  if(S.role!=='koc') return '';
+  const al=bransEtkin(null);
+  if(!al||!al.length) return '';
+  return '<div class="card" style="padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-left:4px solid var(--role-accent,#2563EB)"><div><b>🏷️ Branş Modu Aktif:</b> <span>'+esc(al.join(', '))+'</span> <small style="color:var(--mute)">(Yalnız bu derslerin görev, konu, deneme ve raporları görünür.)</small></div><button type="button" class="btn ghost sm" data-action="brans21ayar">⚙️ Dersleri Düzenle</button></div>';
+}
+function bransDersSecimModal(mod,cid){
+  const kat=(D&&D.brans&&D.brans.katalog)||[];
+  const isAta=mod==='ata';
+  const targetCoach=isAta?(D.coaches||[]).find(c=>c.id===cid):null;
+  const lockedByAdmin=(!isAta&&D&&D.brans&&Array.isArray(D.brans.atananDersler)&&D.brans.atananDersler.length)?D.brans.atananDersler:null;
+  const current=isAta?((targetCoach&&targetCoach.atananDersler)||[]):((D&&D.brans&&D.brans.kocDersler&&D.brans.kocDersler.length)?D.brans.kocDersler:(lockedByAdmin||[]));
+  const allByDef=!current.length&&!lockedByAdmin;
+  const body=kat.map(g=>{
+    const items=g.dersler.map(d=>{
+      const allowedByAdmin=!lockedByAdmin||lockedByAdmin.some(a=>bransCanon(a)===bransCanon(d));
+      const chk=allByDef?true:(current.some(x=>bransCanon(x)===bransCanon(d))&&allowedByAdmin);
+      return '<label class="chk" style="margin:3px 0;font-size:13px;opacity:'+(allowedByAdmin?'1':'.45')+'"><input type="checkbox" class="br21-cb" value="'+esc(d)+'" '+(chk?'checked':'')+' '+(allowedByAdmin?'':'disabled')+'> '+esc(d)+'</label>';
+    }).join('');
+    return '<div style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)"><div style="font-weight:800;font-size:12.5px;margin-bottom:6px;color:var(--navy)">'+esc(g.ad)+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px">'+items+'</div></div>';
+  }).join('');
+  modal('<h3>'+(isAta?'🏷️ Ders Ataması · '+esc(targetCoach?targetCoach.ad:'Koç'):'🏷️ Verdiğim Dersler (Branş Modu)')+'</h3>'
+    +'<p class="sub">'+(isAta?'Bu koçun görebileceği ve düzenleyebileceği dersleri sınırla (tümünü temizlersen tüm dersler açılır).':'Yalnız seçtiğin derslerin görev, konu, deneme ve raporları görünür. Seçmediğin derslerin verisi silinmez, tekrar açınca geri gelir.')+'</p>'
+    +(lockedByAdmin?'<div class="note" style="margin-bottom:8px">🔒 Yönetici sana şu dersleri atadı: <b>'+esc(lockedByAdmin.join(', '))+'</b>. Bu listenin dışına çıkamazsın.</div>':'')
+    +'<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="btn ghost sm" data-action="brans21all">✓ Tümünü Seç</button><button type="button" class="btn ghost sm" data-action="brans21clr">✕ Temizle</button></div>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding-right:4px">'+body+'</div>'
+    +'<div class="btns" style="margin-top:12px"><button type="button" class="btn ghost" data-action="ovclose">Vazgeç</button><button type="button" class="btn" data-action="brans21save" data-m="'+mod+'" data-id="'+esc(cid||'')+'">Kaydet</button></div>');
+}
+function bransStuCheckboxes(s){
+  const kat=(D&&D.brans&&D.brans.katalog)||[];
+  const kocAllow=bransEtkin(null);
+  const allUniq=[];
+  kat.forEach(g=>g.dersler.forEach(d=>{ if(!allUniq.includes(d)&&(!kocAllow||kocAllow.some(a=>bransCanon(a)===bransCanon(d)))) allUniq.push(d); }));
+  if(!allUniq.length) return '';
+  const cur=Array.isArray(s.takipDersleri)?s.takipDersleri:[];
+  return '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)"><div style="font-size:12.5px;font-weight:800;margin-bottom:6px">🏷️ Bu Öğrencide Takip Edilen Dersler <small style="font-weight:600;color:var(--mute)">(boş = koçun seçimi geçerli)</small></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px 12px;max-height:130px;overflow:auto">'
+    +allUniq.map(d=>'<label class="chk" style="margin:0;font-size:12.5px"><input type="checkbox" class="es-td21" value="'+esc(d)+'" '+(cur.some(x=>bransCanon(x)===bransCanon(d))?'checked':'')+'> '+esc(d)+'</label>').join('')
+    +'</div></div>';
 }
 
 /* 28. Kardeş Hesabı Tek Giriş (sunucu eşleştirmeli — şifre sormadan geçiş) */
@@ -10009,7 +10162,8 @@ function calcGamify(s){
       kitap=s.kitaplar.filter(b=>b&&(b.bitti||b.durum==='bitti'||b.tamam||b.bitis)).length;
     }
   }catch(e){}
-  const xp=(done*15)+(Math.floor(soru/10)*5)+(deneme*40)+(kitap*60);
+  const calXp=(D&&D.v21&&D.v21.calisma&&D.v21.calisma[s.id]&&D.v21.calisma[s.id].toplamXp)||0;
+  const xp=(done*15)+(Math.floor(soru/10)*5)+(deneme*40)+(kitap*60)+calXp;
   const lvl=Math.floor(xp/150)+1;
   const into=xp%150, next=150, pct=Math.round((into/next)*100);
   const title=lvl>=13?'Sınav Şampiyonu':lvl>=8?'Odak Ustası':lvl>=4?'Kaşif':'Çırak';
