@@ -1,10 +1,10 @@
-/* Kukul Hoca Koçluk — service worker (kh-pwa-v16)
+/* Kukul Hoca Koçluk — service worker (kh-pwa-v21a)
    Navigasyon (HTML): önce ağ; ağ 3,5 sn içinde yanıt vermezse son kayıtlı sayfa hemen açılır (arkada güncellenir); hiç yoksa offline.html.
-   Çekirdek dosyalar kurulumda önbelleğe alınır. Sürüm adlı büyük dosyalar (SheetJS xlsx-0.20.3, Chart.js 4.4.1) ilk kullanımda
-   önbelleğe alınır ve sonra önbellekten açılır (ad değişmedikçe içerik değişmez). Diğer statik dosyalar: önbellek + arkada tazele.
+   Çekirdek dosyalar kurulumda önbelleğe alınır. Sürüm adlı büyük dosyalar (SheetJS xlsx-0.20.3, Chart.js 4.4.1) ve Hedef küçük önizlemeleri
+   (img/hedef/thumb/) ilk kullanımda önbelleğe alınır ve sonra önbellekten açılır. Diğer statik dosyalar: önbellek + arkada tazele.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz. Yalnızca aynı kökendeki dosyalar önbelleğe alınır.
-   v14: bildirime dokununca uygulama açılır / öne gelir. */
-var CACHE = 'kh-pwa-v20m';
+   v21a: kontrollü güncelleme (SKIP_WAITING mesajı ile) + thumb runtime önbelleği. */
+var CACHE = 'kh-pwa-v21a';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
@@ -39,8 +39,13 @@ function isGoogleApi(url) {
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) { return cache.addAll(PRECACHE); })
-      .then(function () { return self.skipWaiting(); })
   );
+});
+
+self.addEventListener('message', function (event) {
+  if (event && event.data && (event.data === 'SKIP_WAITING' || event.data.type === 'SKIP_WAITING')) {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', function (event) {
@@ -108,8 +113,8 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  /* sürüm adlı büyük dosyalar: önbellekte varsa oradan, yoksa ağdan alıp sakla */
-  if (VERSIONED.test(url.pathname)) {
+  /* sürüm adlı büyük dosyalar ve Hedef küçük önizlemeleri: önbellekte varsa oradan, yoksa ağdan alıp sakla */
+  if (VERSIONED.test(url.pathname) || url.pathname.indexOf('/img/hedef/thumb/') === 0) {
     event.respondWith(
       caches.match(req).then(function (cached) {
         if (cached) return cached;

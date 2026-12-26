@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://kukulhoca.com/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<script>(function(){try{if(window.top!==window.self){window.top.location.replace(window.location.href);}}catch(e){try{document.documentElement.style.display='none';}catch(_){}try{window.top.location=window.location.href;}catch(_){}}})();</script>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>Kukul Hoca Koçluk</title>
@@ -2852,7 +2853,7 @@ body:has(.v19-shell[data-v19="radar"]) .toast{background:#16241D!important;color
 .brans18,.odak18,.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
 
-/* ========== v20 Paket 5: 🎯 Hedef & Şehir Teması (24 Şehir + Lise/Üniversite) ========== */
+/* ========== v20 Paket 5: 🎯 Hedef & Şehir Teması (Şehirler + Lise/Üniversite) ========== */
 .v19-app[data-v19="hedef"],.v19-shell[data-v19="hedef"]{
   --role-accent:var(--hedef-r1,#6B1D2A);
   --role-accent2:var(--hedef-r2,#B4823A);
@@ -2958,6 +2959,13 @@ html[data-theme="dark"] .v20-hf-cardwrap .v19-card{
   background:rgba(18,20,26,.92)!important;color:#F3F4F6!important;
   border-color:var(--hedef-r2,#B4823A)!important;outline-color:rgba(255,255,255,.16);
 }
+html[data-theme="dark"] .v20-hf-cardwrap .v19-rolepill,
+html[data-theme="dark"] .v19-shell[data-v19="hedef"] .v19-rolepill{background:rgba(248,243,234,.14)!important;color:#FDE68A!important;border:1px solid rgba(253,230,138,.42)!important}
+html[data-theme="dark"] .v19-shell:not([data-v19="radar"]):not([data-v19="hedef"]) .v19-rolepill{background:rgba(255,255,255,.12)!important;color:#F8FAFC!important;border:1px solid rgba(255,255,255,.22)!important}
+@media (prefers-reduced-motion:reduce){.v20-hf-img{transition:none!important}}
+.sw-upd-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#111827;color:#F9FAFB;font-size:13.5px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.16);max-width:calc(100vw - 24px)}
+.sw-upd-bar button.sw-go{padding:6px 12px;border-radius:9px;background:#2563EB;color:#fff;font-weight:800;font-size:12.5px;min-height:32px;cursor:pointer;border:none}
+.sw-upd-bar button.sw-x{padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.12);color:#E5E7EB;font-weight:800;font-size:12px;min-height:28px;cursor:pointer;border:none}
 .v20-hf-cardwrap .v19-btn{background:linear-gradient(90deg,var(--hedef-r1,#6B1D2A),var(--hedef-r2,#B4823A))!important;color:#fff!important}
 .v20-hf-cardwrap .v19-seg button.on{background:var(--hedef-r1,#6B1D2A)!important;color:#fff!important}
 @media (max-width:760px){
@@ -3012,7 +3020,7 @@ window.KH_CONFIG = {
           var j = null;
           try { j = JSON.parse(t); } catch (x) { j = null; }
           if (!j || typeof j !== 'object' || (!('ok' in j) && !('err' in j))) {
-            throw new Error('Sunucudan beklenmeyen yanıt geldi (HTTP ' + r.status + '). Biraz sonra tekrar dene.');
+            throw new Error('Sunucu şu an yanıt veremiyor. Lütfen birkaç saniye sonra tekrar dene.');
           }
           if ('err' in j) throw new Error(String(j.err));
           return j.ok;
@@ -3115,7 +3123,31 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toString().replace('.',',');
 const hourOf=t=>+String(t).split(':')[0];
-const msgOf=e=>String((e&&e.message)||e||'Bir hata oluştu').replace(/^(Exception|Error|ScriptError):\s*/,'').replace(/^OTURUM:\s*/,'');
+const safeHref=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||''))?String(u):'';
+function normYoutubeUrl(raw){
+  const u=String(raw||'').trim();
+  if(!/^https:\/\//i.test(u)) return '';
+  const m=u.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]{11})(?=&|#|$)|(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})(?=[/?#]|$))|youtu\.be\/([A-Za-z0-9_-]{11})(?=[/?#]|$))/i);
+  if(!m) return '';
+  const vid=m[1]||m[2]||m[3]||'';
+  let tSec=0;
+  const tm=u.match(/[?&](?:t|start)=([0-9hms]+)(?=&|#|$)/i);
+  if(tm){
+    const rt=tm[1].toLowerCase();
+    if(/^\d+s?$/.test(rt)) tSec=parseInt(rt,10)||0;
+    else { const hm=rt.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/); if(hm) tSec=(parseInt(hm[1]||'0',10)*3600)+(parseInt(hm[2]||'0',10)*60)+parseInt(hm[3]||'0',10); }
+    if(tSec<0||tSec>86400) tSec=0;
+  }
+  return 'https://www.youtube.com/watch?v='+vid+(tSec>0?'&t='+tSec+'s':'');
+}
+const yerelTarih=d=>{const x=d instanceof Date?d:new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const msgOf=e=>{
+  const s=String((e&&e.message)||e||'Bir hata oluştu').replace(/^(Exception|Error|ScriptError):\s*/,'').replace(/^OTURUM:\s*/,'').trim();
+  if(!s||/^(?:TypeError|ReferenceError|SyntaxError|RangeError|URIError|InternalError)\b|Cannot read propert|is not a function|is not defined|GoogleJsonResponseException|Exceeded maximum|Service invoked|Unexpected token|JSON\.parse|\bat\s+[A-Za-z_$][\w$]*\s*\(|HTTP\s*5\d\d/i.test(s)){
+    return 'İşlem şu an tamamlanamadı. Lütfen birkaç saniye sonra tekrar deneyin.';
+  }
+  return s;
+};
 
 /* ---------- sunucu çağrısı ---------- */
 /* v12: aynı anda yapılan çağrılar TEK istekte (batch) gider; okuma çağrıları bağlantı yavaşsa kendiliğinden tekrar denenir. */
@@ -3204,7 +3236,7 @@ function applyData(){
   EXAMS=D.exams; STUDENTS=D.students; S.role=D.role; TODAY_IDX=D.today.idx;
   const p=D.today.monday.split('-').map(Number); MONDAY=new Date(p[0],p[1]-1,p[2]);
   if(S.role!=='koc'){ S.sid=STUDENTS[0]&&STUDENTS[0].id; if(S.role==='veli'){ if(!((S.view==='mesaj'&&+D.apiV>=11)||(['netanaliz','yanlis','hedef'].includes(S.view)&&+D.apiV>=15))) S.view='veli'; } else if(!VIEWS.includes(S.view)||(['mesaj','evde','katalog'].includes(S.view)&&!(+D.apiV>=11))||(['netanaliz','yanlis','hedef'].includes(S.view)&&!(+D.apiV>=15))||(['akilli','ipucu'].includes(S.view)&&!(+D.apiV>=16))) S.view='anasayfa'; }
-  else if(!S.sid||!stu()){ S.sid=null; if(!((S.view==='koclar'&&isAdmin())||(S.view==='bildirim'&&+D.apiV>=10)||(V11_KOC_VIEWS.includes(S.view)&&+D.apiV>=11)||(typeof V16_KOC_VIEWS!=='undefined'&&V16_KOC_VIEWS.includes(S.view)&&+D.apiV>=16&&(S.view!=='kurum'||isAdmin())))) S.view='panel'; }
+  else if(!S.sid||!stu()){ S.sid=null; if(!((S.view==='koclar'&&isAdmin())||(S.view==='bildirim'&&+D.apiV>=10)||(V11_KOC_VIEWS.includes(S.view)&&+D.apiV>=11)||(typeof V16_KOC_VIEWS!=='undefined'&&V16_KOC_VIEWS.includes(S.view)&&+D.apiV>=16&&((S.view!=='kurum'&&S.view!=='onkayit')||isAdmin())))) S.view='panel'; }
   S.bl=null; /* v10: hatırlatma listesi her veri yenilemesinde yeniden hazırlanır */
   if(S.kocF&&!(D.coaches||[]).some(c=>c.id===S.kocF)) S.kocF='';
   S.day=TODAY_IDX; if(!S.week) S.week=D.today.monday;
@@ -3243,7 +3275,8 @@ const avatar=s=>`<div class="avatar" style="background:${DAYCOL[s.color%7]}">${e
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
 let modalLocked=false;
 function modal(html,locked){modalLocked=!!locked;$('#layer').innerHTML=`<div class="ov" data-action="ovclose"><div class="modal">${html}</div></div>`}
-function closeModal(){modalLocked=false;$('#layer').innerHTML='';if(typeof dcPending==='function')dcPending()}
+let _credCopy=[];
+function closeModal(){modalLocked=false;_credCopy=[];$('#layer').innerHTML='';if(typeof dcPending==='function')dcPending()}
 
 /* ---------- render ---------- */
 function v19Lang(){
@@ -3270,17 +3303,25 @@ const V19_LANGS=[
   ['yolculuk','🛣','Yolculuk','Eylül’den sınava zaman çizelgesi akışı'],
   ['hikaye','📱','Hikaye','Üstte hikaye halkaları ve kart akışı'],
   ['radar','📡','Radar','Koyu topografik teknik komuta arayüzü'],
-  ['hedef','🎯','Hedef & Şehir','24 Şehir + Lise ve Üniversite panoramaları']
+  ['hedef','🎯','Hedef & Şehir','']
 ];
+function v19HedefDesc(){
+  const list=typeof V20_HEDEFLER!=='undefined'&&Array.isArray(V20_HEDEFLER)?V20_HEDEFLER:[];
+  if(!list.length) return 'Şehir, Lise ve Üniversite panoramaları';
+  const ns=list.filter(x=>x.kat==='sehir').length;
+  const nl=list.filter(x=>x.kat==='lise').length;
+  const nu=list.filter(x=>x.kat==='uni').length;
+  return `${ns} Şehir + ${nl} Lise + ${nu} Üniversite`;
+}
 let __v19LastNav=[];
 function v19SideLangHTML(){
   const cur=v19Lang();
-  return `<div class="v19-sidelang" role="group" aria-label="Tasarım dili">${V19_LANGS.map(x=>`<button type="button" class="${cur===x[0]?'on':''}" data-action="v19lang" data-l="${x[0]}" title="${x[2]}: ${x[3]}">${x[1]}<span>${x[2]}</span></button>`).join('')}</div>`;
+  return `<div class="v19-sidelang" role="group" aria-label="Tasarım dili">${V19_LANGS.map(x=>{const d=x[0]==='hedef'?v19HedefDesc():x[3];return `<button type="button" class="${cur===x[0]?'on':''}" data-action="v19lang" data-l="${x[0]}" title="${x[2]}: ${d}">${x[1]}<span>${x[2]}</span></button>`;}).join('')}</div>`;
 }
 function v19LangModal(){
   const cur=v19Lang();
   modal(`<h3>🎨 Tasarım Dilini Seç</h3><p class="sub">Giriş ve tüm iç paneller seçtiğin dile anında geçer; verilerin aynen korunur.</p>
-    <div class="v19-lgrid">${V19_LANGS.map(x=>`<button type="button" class="v19-lopt ${cur===x[0]?'on':''}" data-action="v19lang" data-l="${x[0]}"><span class="v19-lic">${x[1]}</span><div><b>${x[2]}</b><small>${x[3]}</small></div></button>`).join('')}</div>
+    <div class="v19-lgrid">${V19_LANGS.map(x=>{const d=x[0]==='hedef'?v19HedefDesc():x[3];return `<button type="button" class="v19-lopt ${cur===x[0]?'on':''}" data-action="v19lang" data-l="${x[0]}"><span class="v19-lic">${x[1]}</span><div><b>${x[2]}</b><small>${d}</small></div></button>`;}).join('')}</div>
     <div class="btns" style="margin-top:14px"><button class="btn ghost" data-action="ovclose">Kapat</button></div>`);
 }
 function v19BottomNavHTML(nav){
@@ -3483,6 +3524,8 @@ function v19LoginCardHTML(t,info,pre,pwaOk,lang){
       <span aria-hidden="true">·</span>
       <a href="${esc(guideUrl(t))}" target="_blank" rel="noopener">${t==='koc'?'Koç':t==='veli'?'Veli':'Öğrenci'} Kılavuzu</a>
       ${pwaOk?'<span aria-hidden="true">·</span><button type="button" data-action="pwakur">Uygulamayı Kur</button>':''}
+      <span aria-hidden="true">·</span>
+      <button type="button" data-action="kvkkinfo">KVKK Aydınlatma Metni</button>
     </div>
     <div class="note">Kullanıcı kodu ve şifreni koçun Kukul Hoca verir.</div>
   </form>`;
@@ -3567,9 +3610,9 @@ function loginHTML(){
   }
 
   if(lang==='hedef'){
-    const h=typeof v20GetHedef==='function'?v20GetHedef():{kat:'sehir',ad:'Trabzon',rozet:'TARİHİN VE AZMİN IŞIĞINDA',r1:'#6B1D2A',r2:'#B4823A',img:'img/hedef/trabzon.webp?v=2'};
+    const h=typeof v20GetHedef==='function'?v20GetHedef():{kat:'sehir',ad:'Trabzon',rozet:'TARİHİN VE AZMİN IŞIĞINDA',r1:'#6B1D2A',r2:'#B4823A',img:'img/hedef/trabzon.webp?v=3'};
     return `<div class="v19-shell v20-hedef-full" data-v19="hedef" style="--hedef-r1:${h.r1};--hedef-r2:${h.r2}">
-      <div class="v20-hf-bg" aria-hidden="true"><img class="v20-hf-img on" src="${esc(h.img)}" alt="" loading="eager"><img class="v20-hf-img" src="" alt="" loading="eager"></div>
+      <div class="v20-hf-bg" aria-hidden="true"><img class="v20-hf-img on" src="${esc(h.img)}" alt="" loading="eager"><img class="v20-hf-img" src="${esc(h.img)}" alt="" decoding="async"></div>
       ${topbar}
       <div class="v20-hf-body">
         <main class="v19-stage v20-hf-stage">
@@ -3626,6 +3669,7 @@ async function doLogin(){
   const b=$('#lg-btn');b.disabled=true;b.textContent='Giriş yapılıyor…';
   try{
     const r=await API('login',S.loginTab,kod,pw);
+    if(typeof v20StopHedefRotator==='function') v20StopHedefRotator();
     S.token=r.token;store.set('kh_token',r.token);S.view=S.loginTab==='koc'?'panel':S.loginTab==='ogr'?'anasayfa':'veli';
     store.set('kh_u',S.loginTab+':'+kod.toUpperCase());
     if(typeof dcShow==='function'&&dcShow(S.loginTab+':'+kod.toUpperCase())){ window.scrollTo(0,0); dcRefresh(); if(r.mustChange) pwModal(true); return; }
@@ -3681,7 +3725,7 @@ function panelHTML(){
       ${newApi11()?`<button class="btn ghost sm" data-action="topluac">➕ Toplu Görev</button>`:''}
       ${newApi()?`<button class="btn ghost sm" data-action="nav" data-v="bildirim">🔔 Hatırlatma &amp; Rapor</button>`:''}
       ${typeof newApi14==='function'&&newApi14()?`<button class="btn ghost sm" data-action="nav" data-v="gelir">💳 Gelir Özeti</button>`:''}
-      ${D.dbUrl?`<a class="btn ghost sm desk-only" style="text-decoration:none" href="${esc(D.dbUrl)}" target="_blank" rel="noopener">📊 Tabloyu Aç</a>`:''}
+      ${safeHref(D.dbUrl)?`<a class="btn ghost sm desk-only" style="text-decoration:none" href="${esc(safeHref(D.dbUrl))}" target="_blank" rel="noopener noreferrer">📊 Tabloyu Aç</a>`:''}
       ${typeof bulkBtn==='function'?bulkBtn():''}
     </div>
     ${typeof v18BransBar==='function'?v18BransBar():''}
@@ -4117,13 +4161,27 @@ function editStudentIdentityModal(s){
   if(kd) kd.addEventListener('input',()=>{if(chk&&chk.checked)sync();});
 }
 function credModal(s,items){
-  const blocks=items.map(it=>{
-    const veli=it.which==='veli',phone=veli?s.veli:s.tel,first=String(s.ad).split(' ')[0];
-    const msg=`Merhaba${veli?'':' '+first}, ben ${s.kocAd||D.coachName}. ${veli?first+' için veli takip sayfası':'Koçluk takip sayfan'} hazır 🎉\n\nGiriş: ${siteLink(it.kod,veli?'veli':'ogr')}\nKullanıcı kodu: ${it.kod}\nŞifre: ${it.sifre}\n\nİlk girişten sonra şifreni değiştirebilirsin.\n\n📘 Kullanım kılavuzu: ${guideUrl(veli?'veli':'ogr')}`;
+  _credCopy=[];
+  const blocks=items.map((it,idx)=>{
+    const veli=it.which==='veli',phone=veli?s.veli:s.tel;
+    const msg=`Merhaba, kukulhoca.com giriş bilgileriniz:\nKullanıcı kodu: ${it.kod}\nŞifre: ${it.sifre}\nGiriş: https://kukulhoca.com`;
+    _credCopy[idx]=msg;
     return `<div class="cred"><small>${veli?'VELİ':'ÖĞRENCİ'} GİRİŞİ</small>Kod: <b>${esc(it.kod)}</b> · Şifre: <b>${esc(it.sifre)}</b>
-      <div style="margin-top:8px"><a class="btn sm" style="text-decoration:none;background:#25D366;color:#fff" href="${waUrl(phone,msg)}" target="_blank" rel="noopener">${veli?'Veliye':'Öğrenciye'} WhatsApp’tan gönder</a> <a class="guide-link" href="${guideUrl(veli?'veli':'ogr')}" target="_blank" rel="noopener" style="font-size:13px;margin-left:8px">📘 Kılavuzu aç</a></div><div class="note" style="margin-top:6px;font-size:12px">Mesaja kullanım kılavuzunun linki de eklenir.</div></div>`}).join('');
-  modal(`<h3>Giriş bilgileri</h3><p class="sub">${esc(s.ad)} · Bu şifreler bir daha gösterilmez; şimdi gönder ya da not al.</p>${blocks}
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn ghost sm" data-action="cpcred" data-i="${idx}">📋 Giriş bilgilerini kopyala</button><a class="btn sm" style="text-decoration:none;background:#25D366;color:#fff" href="${waUrl(phone,msg)}" target="_blank" rel="noopener noreferrer">💬 WhatsApp’ta gönder</a><a class="guide-link" href="${guideUrl(veli?'veli':'ogr')}" target="_blank" rel="noopener noreferrer" style="font-size:13px">📘 Kılavuz</a></div></div>`}).join('');
+  modal(`<h3>Giriş bilgileri</h3><p class="sub">${esc(s.ad)} · Bu şifre yalnızca bu pencerede görünür ve hiçbir yere kaydedilmez; şimdi kopyalayın ya da WhatsApp’ta gönderin.</p>${blocks}
    <div class="btns"><button class="btn" data-action="ovclose">Tamam</button></div>`);
+}
+function kvkkInfoModal(){
+  modal(`<h3>🛡️ KVKK Aydınlatma Metni</h3>
+   <div class="note" style="margin-bottom:10px;font-size:12px"><b>Taslak — Hukuki Onay Bekliyor:</b> Bu metin ön bilgilendirme taslağıdır; yayım öncesi hukuki onay için işaretlenmiştir.</div>
+   <div style="font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+     <p style="margin:0"><b>Veri Sorumlusu:</b> Kukul Hoca Koçluk (kukulhoca.com).</p>
+     <p style="margin:0"><b>İşlenen Veriler:</b> Öğrenci ve veli adı soyadı, sınıf/sınav bilgisi, iletişim telefonu, haftalık çalışma planı, soru ve deneme verileri (T.C. kimlik numarası alınmaz).</p>
+     <p style="margin:0"><b>İşleme Amacı:</b> Eğitim koçluğu hizmetinin yürütülmesi, haftalık çalışma ve gelişim takibi, veli bilgilendirmesi ve ders planlaması.</p>
+     <p style="margin:0"><b>Saklama ve Altyapı:</b> Veriler eğitim koçluğu hizmeti kapsamında Google altyapısında (Google E-Tablolar) saklanır; reklam veya pazarlama amacıyla üçüncü kişilerle paylaşılmaz.</p>
+     <p style="margin:0"><b>Haklarınız ve İletişim:</b> 6698 sayılı KVKK’nın 11. maddesi kapsamındaki bilgi talep etme, düzeltme ve silme haklarınız için <b>kukulhoca.com</b> üzerinden koçunuzla iletişime geçebilirsiniz.</p>
+   </div>
+   <div class="btns" style="margin-top:14px"><button class="btn" data-action="ovclose">Kapat</button></div>`);
 }
 
 /* ---------- Koçlar (yalnız yönetici) ---------- */
@@ -5131,7 +5189,8 @@ function evdeOgrHTML(s){
     ${edit&&durum!=='bitti'&&!kapali?`<textarea class="inp" id="ev-plan" rows="4" maxlength="600" placeholder="Örn. Matematik: Üslü ifadeler 2 test (40 soru) · Fen: DNA konu tekrarı · Paragraf 20 soru">${esc(plan||'')}</textarea>
       <div class="btns" style="justify-content:flex-start"><button class="btn" data-action="evplan">Planımı kaydet</button>${plan?'<button class="btn ghost" data-action="evplanvaz">Vazgeç</button>':''}</div><p class="hint">Plan kaydedilmeden derse katılma bağlantısı görünmez.</p>`
      :plan?`<div class="evplan">${esc(plan).replace(/\n/g,'<br>')}</div>${durum!=='bitti'&&!kapali?'<button class="btn ghost sm" data-action="evplanduz">Planı düzenle</button>':''}`:'<div class="empty">Bugün plan yazılmadı.</div>'}</div>`;
-  const join=plan&&!kapali?(ev.link?`<div class="card evjoin"><div class="h2">2 · Derse katıl</div><a class="btn big full" id="ev-join" href="${esc(ev.link)}" target="_blank" rel="noopener" data-action="evkatil">🎥 Derse katıl (Google Meet)</a>
+  const evLink=safeHref(ev.link);
+  const join=plan&&!kapali?(evLink?`<div class="card evjoin"><div class="h2">2 · Derse katıl</div><a class="btn big full" id="ev-join" href="${esc(evLink)}" target="_blank" rel="noopener noreferrer" data-action="evkatil">🎥 Derse katıl (Google Meet)</a>
       <p class="hint">${rec.katildi?'✔ Katılımın kaydedildi. ':''}Kamera açık, mikrofon kapalı çalışılır. Kayıt alınmaz.</p></div>`
      :`<div class="card"><div class="h2">2 · Derse katıl</div><div class="notice">Koçun henüz Meet bağlantısını eklemedi.</div></div>`):'';
   const pomo=plan&&!kapali?`<div class="card"><div class="h2">⏱ Pomodoro <small style="color:var(--mute);font-weight:700">25 dk çalışma · 5 dk mola · ${esc(ev.bas)}’ten itibaren</small></div>
@@ -5979,7 +6038,7 @@ function trPhone(v){
   return '';
 }
 function waLink(phone,msg){ return 'https://wa.me/'+trPhone(phone)+'?text='+encodeURIComponent(String(msg||'')); }
-const safeHref=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||''))?String(u):'';
+/* safeHref üst yardımcı bölümünde tanımlı */
 const hmMin=hm=>{const p=String(hm||'').split(':');return (+p[0]||0)*60+(+p[1]||0)};
 const MONTHS13=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const GUN13=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
@@ -7598,7 +7657,7 @@ function planOku16(rows){return rows.map(x=>({gun:+x.gun,saat:String(x.saat||'')
 function v16Nav(nav,s,coach,parent){
   if(!newApi16()) return;
   const ad=(after,item)=>{const i=nav.findIndex(n=>n[0]===after);nav.splice(i<0?nav.length:i+1,0,item)};
-  if(coach&&!s){ if(isAdmin()) ad('panel',['kurum','Kurum Paneli',ICON.panel]); nav.push(['onkayit','Ön Kayıt & Hikâyeler',ICON.edit],['islem','İşlem Geçmişi',ICON.search]); }
+  if(coach&&!s){ if(isAdmin()){ ad('panel',['kurum','Kurum Paneli',ICON.panel]); nav.push(['onkayit','Ön Kayıt & Hikâyeler',ICON.edit]); } nav.push(['islem','İşlem Geçmişi',ICON.search]); }
   if(coach&&s&&!parent) ad('hafta',['akilli','Akıllı Plan & Veli Mesajı',ICON.target]);
   if(S.role==='ogr'&&s) ad('yanlis',['ipucu','İpucu Asistanı',ICON.q]);
 }
@@ -7608,7 +7667,7 @@ function v16View(){
   if(S.role==='koc'&&!s&&V16_KOC_VIEWS.includes(S.view)){
     if(S.view==='kurum') return isAdmin()?kurumHTML16():null;
     if(S.view==='islem') return islemHTML16();
-    if(S.view==='onkayit') return onKayitHTML16();
+    if(S.view==='onkayit') return isAdmin()?onKayitHTML16():null;
   }
   if(s&&!S.parentPreview&&S.role!=='veli'&&V16_STU_VIEWS.includes(S.view)){
     if(S.view==='akilli'&&S.role==='koc') return studentHead(s)+akilliHTML16(s);
@@ -7910,7 +7969,7 @@ function v17ModModal(){
   const off=v17ModOff();
   const mk=list=>'<div class="mod17grid">'+list.map(m=>'<label class="mod17item"><span>'+esc(m[1])+'</span><input type="checkbox" class="mod17c" value="'+m[0]+'" '+(off.includes(m[0])?'':'checked')+'></label>').join('')+'</div>';
   modal('<h3>⚙️ Modül Görünürlüğü</h3><p class="sub">Kullanmadığın modülleri kapatarak menüyü sadeleştirebilirsin. Veriler silinmez, istediğin zaman geri açabilirsin.</p>'
-    +'<div class="h2" style="margin-top:10px">Koç Paneli Modülleri</div>'+mk(V17_MODS_KOC)
+    +'<div class="h2" style="margin-top:10px">Koç Paneli Modülleri</div>'+mk(V17_MODS_KOC.filter(m=>m[0]!=='onkayit'||isAdmin()))
     +'<div class="h2" style="margin-top:14px">Öğrenci Detay Sekmeleri</div>'+mk(V17_MODS_STU)
     +'<div class="btns" style="margin-top:14px"><button class="btn ghost" data-action="modreset17">Tümünü aç</button><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="modsave17">Kaydet</button></div>');
 }
@@ -8060,6 +8119,9 @@ function v17Action(a,el,s,id,e){
    case 'ytsave17': {
      const p={ders:$('#yt-d').value.trim(),konu:$('#yt-k').value.trim(),baslik:$('#yt-b').value.trim(),url:$('#yt-u').value.trim(),not:$('#yt-n').value.trim()};
      if(!p.ders||!p.url){toast('Ders ve YouTube linki gerekli');return true}
+     const normYt=normYoutubeUrl(p.url);
+     if(!normYt){toast('⚠ Geçerli bir https:// YouTube video bağlantısı girin (youtube.com/watch?v=... veya youtu.be/...)');return true}
+     p.url=normYt;
      btnBusy(el,true);
      call('saveKonuVideo',p).then(v=>{D.konuVideolari=D.konuVideolari||[];D.konuVideolari.push(v);closeModal();render();toast('▶ YouTube konu videosu eklendi')}).catch(()=>btnBusy(el,false));
      return true;
@@ -8127,10 +8189,13 @@ function v17YtAddModal(ders,konu){
 }
 function v17YtPlayModal(id){
   const v=((D&&D.konuVideolari)||[]).find(x=>x.id===id); if(!v) return;
-  const box='<a class="yt17-box" href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer"><span class="yic">▶</span><div><b style="font-size:16px">'+esc(v.baslik)+'</b><div style="font-size:13px;opacity:.9;margin-top:2px">YouTube’da konu anlatımını açmak için tıklayın</div></div></a>';
+  const ytHref=normYoutubeUrl(v.url)||'';
+  const box=ytHref
+    ?'<a class="yt17-box" href="'+esc(ytHref)+'" target="_blank" rel="noopener noreferrer"><span class="yic">▶</span><div><b style="font-size:16px">'+esc(v.baslik)+'</b><div style="font-size:13px;opacity:.9;margin-top:2px">YouTube’da konu anlatımını açmak için tıklayın</div></div></a>'
+    :'<div class="notice">⚠ Bu video bağlantısı geçerli bir YouTube adresi değil.</div>';
   modal('<h3>▶ '+esc(v.baslik)+'</h3><p class="sub">'+esc(v.ders)+(v.konu?' · '+esc(v.konu):' · Ders geneli')+'</p>'
     +box+(v.not?'<div class="note">📝 '+esc(v.not)+'</div>':'')
-    +'<div class="btns">'+(S.role==='koc'?'<button class="btn red" data-action="ytdel17" data-id="'+esc(v.id)+'" style="flex:0 0 auto">Sil</button>':'')+'<button class="btn ghost" data-action="ovclose">Kapat</button><a class="btn" href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">▶ YouTube’da İzle</a></div>');
+    +'<div class="btns">'+(S.role==='koc'?'<button class="btn red" data-action="ytdel17" data-id="'+esc(v.id)+'" style="flex:0 0 auto">Sil</button>':'')+'<button class="btn ghost" data-action="ovclose">Kapat</button>'+(ytHref?'<a class="btn" href="'+esc(ytHref)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">▶ YouTube’da İzle</a>':'')+'</div>');
 }
 function v17MufModal(sid){
   const st=STUDENTS.find(x=>x.id===sid)||stu(); if(!st) return;
@@ -8389,6 +8454,13 @@ document.addEventListener('click',e=>{
    case 'resetpw': {
      const st=STUDENTS.find(x=>x.id===id);btnBusy(el,true);
      call('resetPassword',id,el.dataset.w).then(r=>credModal(st,[r])).catch(()=>btnBusy(el,false));break;}
+   case 'cpcred': {
+     const txt=_credCopy[+el.dataset.i]||'';
+     if(!txt) break;
+     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('📋 Giriş bilgileri kopyalandı')).catch(()=>{
+       try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('📋 Giriş bilgileri kopyalandı');}catch(_){toast('⚠ Kopyalanamadı, metni elle seçebilirsiniz.');}
+     });break;}
+   case 'kvkkinfo': kvkkInfoModal();break;
    case 'addcoach': addCoachModal();break;
    case 'savecoach': {
      const ad=$('#nc-ad').value.trim(),kod=$('#nc-k').value.trim();
@@ -8827,7 +8899,7 @@ document.addEventListener('change',e=>{
 /* ===== v18 PAKET 3: Akademik Koçluk, Tekrar ve Analiz (12-16) ===== */
 function v18LsGet(k){ try{return localStorage.getItem(k)}catch(e){return null} }
 function v18LsSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
-function v18TodayIso(){ return (D&&D.today&&D.today.iso)||new Date().toISOString().slice(0,10); }
+function v18TodayIso(){ return (D&&D.today&&D.today.iso)||yerelTarih(new Date()); }
 function v18DaysDiff(isoA,isoB){
   if(!isoA||!isoB) return 0;
   const a=new Date(isoA+'T00:00:00'), b=new Date(isoB+'T00:00:00');
@@ -8969,7 +9041,7 @@ function v18IsiHaritasi(s,V){
       const done=(list||[]).filter(t=>t.done).length;
       if(!done) return;
       const d=new Date(wk+'T00:00:00'); d.setDate(d.getDate()+di);
-      const iso=d.toISOString().slice(0,10);
+      const iso=yerelTarih(d);
       if(!byDay[iso]) byDay[iso]={q:0,t:0};
       byDay[iso].t+=done;
     });
@@ -8977,7 +9049,7 @@ function v18IsiHaritasi(s,V){
   let cells='', aktif=0, topSoru=0, curStreak=0, maxStreak=0;
   for(let i=89;i>=0;i--){
     const d=new Date(today); d.setDate(today.getDate()-i);
-    const iso=d.toISOString().slice(0,10);
+    const iso=yerelTarih(d);
     const rec=byDay[iso]||{q:0,t:0};
     const score=rec.q+rec.t*15;
     topSoru+=rec.q;
@@ -9446,11 +9518,45 @@ function v18SesNotKaydet(s,mon,btn){
 }
 </script>
 <script>
-/* v14: service worker kaydı + kurulum isteğini yakala. Kurulum düğmesi/afişi ve iPhone yönergesi uygulamanın içinde (client11.js: v14Banner / v14SideExtra). */
+/* v21a: service worker kaydı + "Yeni sürüm hazır [Yenile]" bandı + kurulum isteğini yakala */
 (function(){
   if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+  let swReloaded = false;
+  function showSwUpdateBar(waitingWorker){
+    try{ if(sessionStorage.getItem('kh_sw_dismiss')==='1') return; }catch(e){}
+    if(!waitingWorker || document.getElementById('sw-upd-bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'sw-upd-bar';
+    bar.className = 'sw-upd-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>✨ Yeni sürüm hazır.</span><button type="button" class="sw-go">Yenile</button><button type="button" class="sw-x" aria-label="Kapat">✕</button>';
+    bar.querySelector('.sw-go').addEventListener('click', function(){
+      this.disabled = true; this.textContent = 'Yenileniyor…';
+      try{ waitingWorker.postMessage({ type: 'SKIP_WAITING' }); }catch(e){ location.reload(); }
+    });
+    bar.querySelector('.sw-x').addEventListener('click', function(){
+      try{ sessionStorage.setItem('kh_sw_dismiss', '1'); }catch(e){}
+      bar.remove();
+    });
+    document.body.appendChild(bar);
+  }
+  window.__khShowSwUpdateBar = showSwUpdateBar;
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(function(){});
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (swReloaded) return;
+      swReloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('/sw.js').then(function(reg){
+      if (reg.waiting && navigator.serviceWorker.controller) showSwUpdateBar(reg.waiting);
+      reg.addEventListener('updatefound', function(){
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function(){
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showSwUpdateBar(reg.waiting || nw);
+        });
+      });
+    }).catch(function(){});
   }
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__khBip = e; });
   window.addEventListener('appinstalled', function(){ window.__khBip = null; });
@@ -9782,91 +9888,91 @@ function v20Confetti(){
 /* ========== v20 Paket 5: 5. Tasarım Dili — Hedef & Şehir (79 Şehir/Doğa + Lise/Üniversite) (v20Paket5Hedef) ========== */
 const V20_HEDEFLER = [
   /* 79 Şehir & Doğa Duvar Kâğıdı */
-  {id:'trabzon',kat:'sehir',ad:'Trabzon',rozet:'TARİHİN VE AZMİN IŞIĞINDA',r1:'#6B1D2A',r2:'#B4823A',img:'img/hedef/trabzon.webp?v=2'},
-  {id:'adana',kat:'sehir',ad:'Adana',rozet:'ÇUKUROVA’NIN KALBİ',r1:'#B44614',r2:'#D97706',img:'img/hedef/adana.webp?v=2'},
-  {id:'adiyaman_nemrut',kat:'sehir',ad:'Adıyaman / Nemrut',rozet:'GÜNDOĞUMUNUN ZİRVESİ',r1:'#74542F',r2:'#AB8636',img:'img/hedef/adiyaman_nemrut.webp?v=2'},
-  {id:'afyonkarahisar',kat:'sehir',ad:'Afyonkarahisar',rozet:'ZAFERİN VE KALENİN ŞEHRİ',r1:'#815422',r2:'#AB8636',img:'img/hedef/afyonkarahisar.webp?v=2'},
-  {id:'agri',kat:'sehir',ad:'Ağrı',rozet:'TÜRKİYE’NİN ZİRVESİ',r1:'#1F3B5C',r2:'#C07E35',img:'img/hedef/agri.webp?v=2'},
-  {id:'aksaray_ihlara',kat:'sehir',ad:'Aksaray / Ihlara',rozet:'KADİM VADİDE YÜRÜYÜŞ',r1:'#815922',r2:'#AB8636',img:'img/hedef/aksaray_ihlara.webp?v=2'},
-  {id:'amasya',kat:'sehir',ad:'Amasya',rozet:'ŞEHZADELER VE YEŞİLIRMAK',r1:'#816322',r2:'#AB8636',img:'img/hedef/amasya.webp?v=2'},
-  {id:'ankara',kat:'sehir',ad:'Ankara',rozet:'BAŞKENT KARARLILIĞI',r1:'#8B1E24',r2:'#B86B2E',img:'img/hedef/ankara.webp?v=2'},
-  {id:'antalya',kat:'sehir',ad:'Antalya',rozet:'AKDENİZ’İN İNCİSİ',r1:'#0F6B6E',r2:'#1B9AAA',img:'img/hedef/antalya.webp?v=2'},
-  {id:'ardahan_cildir',kat:'sehir',ad:'Ardahan / Çıldır',rozet:'KRİSTAL GÖLÜN SESSİZLİĞİ',r1:'#6C5437',r2:'#AB8636',img:'img/hedef/ardahan_cildir.webp?v=2'},
-  {id:'artvin',kat:'sehir',ad:'Artvin',rozet:'DOĞANIN VE ZİRVELERİN ŞEHRİ',r1:'#165B43',r2:'#2E8B6E',img:'img/hedef/artvin.webp?v=2'},
-  {id:'aydin_afrodisias',kat:'sehir',ad:'Aydın / Afrodisias',rozet:'EGE’NİN ANTİK IŞIĞI',r1:'#816322',r2:'#AB8636',img:'img/hedef/aydin_afrodisias.webp?v=2'},
-  {id:'balikesir',kat:'sehir',ad:'Balıkesir',rozet:'KAZDAĞLARI’NDAN MARMARA’YA',r1:'#816222',r2:'#AB8636',img:'img/hedef/balikesir.webp?v=2'},
-  {id:'bartin_amasra',kat:'sehir',ad:'Bartın / Amasra',rozet:'ÇEŞM-İ CİHAN’DA UFUK',r1:'#6C5337',r2:'#AB8636',img:'img/hedef/bartin_amasra.webp?v=2'},
-  {id:'batman_hasankeyf',kat:'sehir',ad:'Batman / Hasankeyf',rozet:'DİCLE’NİN KADİM MİRASI',r1:'#7C5828',r2:'#AB8636',img:'img/hedef/batman_hasankeyf.webp?v=2'},
-  {id:'bayburt',kat:'sehir',ad:'Bayburt',rozet:'ÇORUH’UN BEKÇİSİ',r1:'#1E4D6B',r2:'#A67C37',img:'img/hedef/bayburt.webp?v=2'},
-  {id:'bilecik_sogut',kat:'sehir',ad:'Bilecik / Söğüt',rozet:'KÖKLERDEN GELECEĞE',r1:'#816322',r2:'#AB8636',img:'img/hedef/bilecik_sogut.webp?v=2'},
-  {id:'bingol',kat:'sehir',ad:'Bingöl',rozet:'DOĞANIN VE YAYLALARIN KALBİ',r1:'#1B5E7A',r2:'#2E7D52',img:'img/hedef/bingol.webp?v=2'},
-  {id:'bitlis',kat:'sehir',ad:'Bitlis',rozet:'AHLAT VE NEMRUT’UN ŞEHRİ',r1:'#8F531B',r2:'#1B6B7A',img:'img/hedef/bitlis.webp?v=2'},
-  {id:'bolu_abant_yedigoller',kat:'sehir',ad:'Bolu / Abant & Yedigöller',rozet:'ORMANIN VE GÖLLERİN HUZURU',r1:'#79582A',r2:'#AB8636',img:'img/hedef/bolu_abant_yedigoller.webp?v=2'},
-  {id:'burdur_salda_sagalassos',kat:'sehir',ad:'Burdur / Salda & Sagalassos',rozet:'TURKUAZ VE TARİHİN BULUŞMASI',r1:'#1B6B7A',r2:'#C48A3A',img:'img/hedef/burdur_salda_sagalassos.webp?v=2'},
-  {id:'bursa',kat:'sehir',ad:'Bursa',rozet:'PAYİTAHTIN KÖKLERİ',r1:'#0F5C4A',r2:'#2D8A6E',img:'img/hedef/bursa.webp?v=2'},
-  {id:'canakkale',kat:'sehir',ad:'Çanakkale',rozet:'GEÇİLMEZ AZMİN ŞEHRİ',r1:'#7A2424',r2:'#B8843B',img:'img/hedef/canakkale.webp?v=2'},
-  {id:'cankiri_tuz_magarasi',kat:'sehir',ad:'Çankırı / Tuz Mağarası',rozet:'ANADOLU’NUN SAKLI HAZİNESİ',r1:'#5D422E',r2:'#AB8636',img:'img/hedef/cankiri_tuz_magarasi.webp?v=2'},
-  {id:'corum_hattusa',kat:'sehir',ad:'Çorum / Hattuşa',rozet:'BİN YILLIK MEDENİYET',r1:'#815E22',r2:'#AB8636',img:'img/hedef/corum_hattusa.webp?v=2'},
-  {id:'denizli_pamukkale',kat:'sehir',ad:'Denizli / Pamukkale',rozet:'BEYAZ TRAVERTENLERİN IŞIĞI',r1:'#1E627A',r2:'#B8864B',img:'img/hedef/denizli_pamukkale.webp?v=2'},
-  {id:'diyarbakir',kat:'sehir',ad:'Diyarbakır',rozet:'KADİM SURLARIN ŞEHRİ',r1:'#3B3A42',r2:'#B07D3B',img:'img/hedef/diyarbakir.webp?v=2'},
-  {id:'duzce',kat:'sehir',ad:'Düzce',rozet:'ŞELALELER VE YEŞİLİN YURDU',r1:'#706233',r2:'#AB8636',img:'img/hedef/duzce.webp?v=2'},
-  {id:'edirne',kat:'sehir',ad:'Edirne',rozet:'SERHAT ŞEHRİ',r1:'#7A1C28',r2:'#B47A35',img:'img/hedef/edirne.webp?v=2'},
-  {id:'elazig',kat:'sehir',ad:'Elazığ',rozet:'HARPUT’UN KADİM SESİ',r1:'#816222',r2:'#AB8636',img:'img/hedef/elazig.webp?v=2'},
-  {id:'erzincan',kat:'sehir',ad:'Erzincan',rozet:'FIRAT VE MUNZUR’UN DİYARI',r1:'#815722',r2:'#AB8636',img:'img/hedef/erzincan.webp?v=2'},
-  {id:'erzurum',kat:'sehir',ad:'Erzurum',rozet:'DADAŞ DİSİPLİNİ',r1:'#1E3A5F',r2:'#B47B2B',img:'img/hedef/erzurum.webp?v=2'},
-  {id:'eskisehir',kat:'sehir',ad:'Eskişehir',rozet:'PORSUK’UN GENÇLİK ENERJİSİ',r1:'#816422',r2:'#AB8636',img:'img/hedef/eskisehir.webp?v=2'},
-  {id:'gaziantep',kat:'sehir',ad:'Gaziantep',rozet:'GAZİLER DİYARI',r1:'#556B2F',r2:'#B4641D',img:'img/hedef/gaziantep.webp?v=2'},
-  {id:'giresun',kat:'sehir',ad:'Giresun',rozet:'FINDIK VE KALE ŞEHRİ',r1:'#1E543D',r2:'#2E7A6E',img:'img/hedef/giresun.webp?v=2'},
-  {id:'gumushane',kat:'sehir',ad:'Gümüşhane',rozet:'MAĞARALARIN VE KALELERİN ŞEHRİ',r1:'#1E5B3E',r2:'#C4832B',img:'img/hedef/gumushane.webp?v=2'},
-  {id:'hatay',kat:'sehir',ad:'Hatay',rozet:'MEDENİYETLER SOFRASI',r1:'#815A22',r2:'#AB8636',img:'img/hedef/hatay.webp?v=2'},
-  {id:'igdir',kat:'sehir',ad:'Iğdır',rozet:'DOĞU’NUN GÜNEŞ KAPISI',r1:'#814F22',r2:'#AB8636',img:'img/hedef/igdir.webp?v=2'},
-  {id:'isparta',kat:'sehir',ad:'Isparta',rozet:'GÜLLER VE GÖLLER DİYARI',r1:'#8C2D4F',r2:'#C47D3B',img:'img/hedef/isparta.webp?v=2'},
-  {id:'istanbul',kat:'sehir',ad:'İstanbul',rozet:'İKİ KITANIN BULUŞTUĞU YERDE',r1:'#1E3A5F',r2:'#2B6CB0',img:'img/hedef/istanbul.webp?v=2'},
-  {id:'izmir',kat:'sehir',ad:'İzmir',rozet:'EGE’NİN İNCİSİ',r1:'#0B5B8A',r2:'#2589BD',img:'img/hedef/izmir.webp?v=2'},
-  {id:'kahramanmaras',kat:'sehir',ad:'Kahramanmaraş',rozet:'İSTİKLAL VE ŞİİRİN ŞEHRİ',r1:'#805824',r2:'#AB8636',img:'img/hedef/kahramanmaras.webp?v=2'},
-  {id:'kapadokya',kat:'sehir',ad:'Kapadokya',rozet:'ZİRVEYE YÜKSELİŞ',r1:'#9E4B1B',r2:'#D18634',img:'img/hedef/kapadokya.webp?v=2'},
-  {id:'safranbolu',kat:'sehir',ad:'Karabük / Safranbolu',rozet:'MİRAS EVLERİN ZARAFETİ',r1:'#7A4624',r2:'#C28B37',img:'img/hedef/safranbolu.webp?v=2'},
-  {id:'karaman',kat:'sehir',ad:'Karaman',rozet:'TÜRKÇENİN BAŞKENTİ',r1:'#6A4B31',r2:'#AB8636',img:'img/hedef/karaman.webp?v=2'},
-  {id:'kars',kat:'sehir',ad:'Kars',rozet:'ANİ’DEN DOĞU EKSPRESİNE',r1:'#7A5B2A',r2:'#AB8636',img:'img/hedef/kars.webp?v=2'},
-  {id:'kastamonu',kat:'sehir',ad:'Kastamonu',rozet:'KANYONLAR VE TARİHİN YURDU',r1:'#816322',r2:'#AB8636',img:'img/hedef/kastamonu.webp?v=2'},
-  {id:'kayseri',kat:'sehir',ad:'Kayseri',rozet:'ERCİYES’İN GÖLGESİNDE AZİM',r1:'#715432',r2:'#AB8636',img:'img/hedef/kayseri.webp?v=2'},
-  {id:'kirklareli_igneada',kat:'sehir',ad:'Kırklareli / İğneada',rozet:'LONGOZ ORMANLARININ NEFESİ',r1:'#816122',r2:'#AB8636',img:'img/hedef/kirklareli_igneada.webp?v=2'},
-  {id:'kirsehir',kat:'sehir',ad:'Kırşehir',rozet:'AHİLİK VE BOZKIRIN BİLGELİĞİ',r1:'#815222',r2:'#AB8636',img:'img/hedef/kirsehir.webp?v=2'},
-  {id:'kocaeli',kat:'sehir',ad:'Kocaeli',rozet:'KÖRFEZDE ÜRETİM VE KARARLILIK',r1:'#815E22',r2:'#AB8636',img:'img/hedef/kocaeli.webp?v=2'},
-  {id:'konya',kat:'sehir',ad:'Konya',rozet:'HOŞGÖRÜ VE İLİM ŞEHRİ',r1:'#1B5E63',r2:'#B8843B',img:'img/hedef/konya.webp?v=2'},
-  {id:'kutahya',kat:'sehir',ad:'Kütahya',rozet:'ÇİNİ VE ZANAATIN BAŞKENTİ',r1:'#1B527A',r2:'#2E8B99',img:'img/hedef/kutahya.webp?v=2'},
-  {id:'malatya',kat:'sehir',ad:'Malatya',rozet:'ARSLANTEPE’DEN GELECEĞE',r1:'#815722',r2:'#AB8636',img:'img/hedef/malatya.webp?v=2'},
-  {id:'manisa',kat:'sehir',ad:'Manisa',rozet:'ŞEHZADELER ŞEHRİ',r1:'#1F4E32',r2:'#3A7D54',img:'img/hedef/manisa.webp?v=2'},
-  {id:'mardin',kat:'sehir',ad:'Mardin',rozet:'TAŞIN VE GÜNEŞİN ŞEHRİ',r1:'#7C522E',r2:'#B8864B',img:'img/hedef/mardin.webp?v=2'},
-  {id:'mersin',kat:'sehir',ad:'Mersin',rozet:'AKDENİZ’İN MAVİ UFUKLARI',r1:'#6C5837',r2:'#438E8C',img:'img/hedef/mersin.webp?v=2'},
-  {id:'mugla',kat:'sehir',ad:'Muğla',rozet:'TURKUAZ KOYLARIN HUZURU',r1:'#346A6F',r2:'#997A48',img:'img/hedef/mugla.webp?v=2'},
-  {id:'mus',kat:'sehir',ad:'Muş',rozet:'MALAZGİRT’İN KADİM OVASI',r1:'#76522D',r2:'#AB8636',img:'img/hedef/mus.webp?v=2'},
-  {id:'nigde_aladaglar',kat:'sehir',ad:'Niğde / Aladağlar',rozet:'ZİRVELERE TIRMANAN İRADE',r1:'#74552F',r2:'#AB8636',img:'img/hedef/nigde_aladaglar.webp?v=2'},
-  {id:'ordu',kat:'sehir',ad:'Ordu',rozet:'BOZTEPE’DEN KARADENİZ’E',r1:'#726531',r2:'#438E8C',img:'img/hedef/ordu.webp?v=2'},
-  {id:'osmaniye_kilis',kat:'sehir',ad:'Osmaniye & Kilis',rozet:'AKDENİZ’İN VE GÜNEYİN SICAKLIĞI',r1:'#815F22',r2:'#AB8636',img:'img/hedef/osmaniye_kilis.webp?v=2'},
-  {id:'rize',kat:'sehir',ad:'Rize / Kaçkar',rozet:'ZİRVEDE BAŞARI',r1:'#1E5631',r2:'#3A8756',img:'img/hedef/rize.webp?v=2'},
-  {id:'sakarya_sapanca',kat:'sehir',ad:'Sakarya / Sapanca',rozet:'GÖL KIYISINDA DİNGİN ODAK',r1:'#6C6237',r2:'#AB8636',img:'img/hedef/sakarya_sapanca.webp?v=2'},
-  {id:'samsun',kat:'sehir',ad:'Samsun',rozet:'İLK ADIMIN VE KARARLILIĞIN ŞEHRİ',r1:'#366569',r2:'#998648',img:'img/hedef/samsun.webp?v=2'},
-  {id:'siirt_botan',kat:'sehir',ad:'Siirt / Botan',rozet:'BOTAN VADİSİ’NDE YÜKSELİŞ',r1:'#815822',r2:'#AB8636',img:'img/hedef/siirt_botan.webp?v=2'},
-  {id:'sinop',kat:'sehir',ad:'Sinop',rozet:'KUZEYİN SAKİN LİMANI',r1:'#37676C',r2:'#997C48',img:'img/hedef/sinop.webp?v=2'},
-  {id:'sivas',kat:'sehir',ad:'Sivas',rozet:'CUMHURİYETİN TEMEL TAŞI',r1:'#6C5237',r2:'#AB8636',img:'img/hedef/sivas.webp?v=2'},
-  {id:'urfa',kat:'sehir',ad:'Şanlıurfa',rozet:'KADİM MEDENİYETİN KALBİ',r1:'#8F571B',r2:'#C98A32',img:'img/hedef/urfa.webp?v=2'},
-  {id:'sirnak_hakkari_cilo',kat:'sehir',ad:'Şırnak & Hakkari / Cilo',rozet:'BUZUL DAĞLARININ HEYBETİ',r1:'#7B6028',r2:'#AB8636',img:'img/hedef/sirnak_hakkari_cilo.webp?v=2'},
-  {id:'tekirdag',kat:'sehir',ad:'Tekirdağ',rozet:'TRAKYA’NIN RÜZGARI VE EMEĞİ',r1:'#816922',r2:'#AB8636',img:'img/hedef/tekirdag.webp?v=2'},
-  {id:'tokat',kat:'sehir',ad:'Tokat',rozet:'YEŞİL VADİNİN KADİM KÜLTÜRÜ',r1:'#816222',r2:'#AB8636',img:'img/hedef/tokat.webp?v=2'},
-  {id:'tunceli_munzur',kat:'sehir',ad:'Tunceli / Munzur',rozet:'DURU SULARIN VE DAĞLARIN SESİ',r1:'#7D5B26',r2:'#AB8636',img:'img/hedef/tunceli_munzur.webp?v=2'},
-  {id:'turkiyenin_daglari',kat:'sehir',ad:'Türkiye’nin Dağları',rozet:'ZİRVEYE YÜRÜYENLERİN ROTASI',r1:'#2C4A34',r2:'#B4823A',img:'img/hedef/turkiyenin_daglari.webp?v=2'},
-  {id:'usak_ulubey',kat:'sehir',ad:'Uşak / Ulubey',rozet:'KANYONUN UFUK ÇİZGİSİ',r1:'#76552D',r2:'#AB8636',img:'img/hedef/usak_ulubey.webp?v=2'},
-  {id:'van',kat:'sehir',ad:'Van',rozet:'DOĞU’NUN İNCİSİ',r1:'#1B4E6B',r2:'#3A7CA5',img:'img/hedef/van.webp?v=2'},
-  {id:'yalova',kat:'sehir',ad:'Yalova',rozet:'MARMARA’NIN YEŞİL KIYISI',r1:'#815722',r2:'#AB8636',img:'img/hedef/yalova.webp?v=2'},
-  {id:'yozgat',kat:'sehir',ad:'Yozgat',rozet:'ÇAMLIK’TAN ANADOLU’YA',r1:'#816022',r2:'#AB8636',img:'img/hedef/yozgat.webp?v=2'},
-  {id:'zonguldak',kat:'sehir',ad:'Zonguldak',rozet:'EMEĞİN VE KARADENİZ’İN ŞEHRİ',r1:'#5F4831',r2:'#AB8636',img:'img/hedef/zonguldak.webp?v=2'},
+  {id:'trabzon',kat:'sehir',ad:'Trabzon',rozet:'TARİHİN VE AZMİN IŞIĞINDA',r1:'#6B1D2A',r2:'#B4823A',img:'img/hedef/trabzon.webp?v=3'},
+  {id:'adana',kat:'sehir',ad:'Adana',rozet:'ÇUKUROVA’NIN KALBİ',r1:'#B44614',r2:'#D97706',img:'img/hedef/adana.webp?v=3'},
+  {id:'adiyaman_nemrut',kat:'sehir',ad:'Adıyaman / Nemrut',rozet:'GÜNDOĞUMUNUN ZİRVESİ',r1:'#74542F',r2:'#AB8636',img:'img/hedef/adiyaman_nemrut.webp?v=3'},
+  {id:'afyonkarahisar',kat:'sehir',ad:'Afyonkarahisar',rozet:'ZAFERİN VE KALENİN ŞEHRİ',r1:'#815422',r2:'#AB8636',img:'img/hedef/afyonkarahisar.webp?v=3'},
+  {id:'agri',kat:'sehir',ad:'Ağrı',rozet:'TÜRKİYE’NİN ZİRVESİ',r1:'#1F3B5C',r2:'#C07E35',img:'img/hedef/agri.webp?v=3'},
+  {id:'aksaray_ihlara',kat:'sehir',ad:'Aksaray / Ihlara',rozet:'KADİM VADİDE YÜRÜYÜŞ',r1:'#815922',r2:'#AB8636',img:'img/hedef/aksaray_ihlara.webp?v=3'},
+  {id:'amasya',kat:'sehir',ad:'Amasya',rozet:'ŞEHZADELER VE YEŞİLIRMAK',r1:'#816322',r2:'#AB8636',img:'img/hedef/amasya.webp?v=3'},
+  {id:'ankara',kat:'sehir',ad:'Ankara',rozet:'BAŞKENT KARARLILIĞI',r1:'#8B1E24',r2:'#B86B2E',img:'img/hedef/ankara.webp?v=3'},
+  {id:'antalya',kat:'sehir',ad:'Antalya',rozet:'AKDENİZ’İN İNCİSİ',r1:'#0F6B6E',r2:'#1B9AAA',img:'img/hedef/antalya.webp?v=3'},
+  {id:'ardahan_cildir',kat:'sehir',ad:'Ardahan / Çıldır',rozet:'KRİSTAL GÖLÜN SESSİZLİĞİ',r1:'#6C5437',r2:'#AB8636',img:'img/hedef/ardahan_cildir.webp?v=3'},
+  {id:'artvin',kat:'sehir',ad:'Artvin',rozet:'DOĞANIN VE ZİRVELERİN ŞEHRİ',r1:'#165B43',r2:'#2E8B6E',img:'img/hedef/artvin.webp?v=3'},
+  {id:'aydin_afrodisias',kat:'sehir',ad:'Aydın / Afrodisias',rozet:'EGE’NİN ANTİK IŞIĞI',r1:'#816322',r2:'#AB8636',img:'img/hedef/aydin_afrodisias.webp?v=3'},
+  {id:'balikesir',kat:'sehir',ad:'Balıkesir',rozet:'KAZDAĞLARI’NDAN MARMARA’YA',r1:'#816222',r2:'#AB8636',img:'img/hedef/balikesir.webp?v=3'},
+  {id:'bartin_amasra',kat:'sehir',ad:'Bartın / Amasra',rozet:'ÇEŞM-İ CİHAN’DA UFUK',r1:'#6C5337',r2:'#AB8636',img:'img/hedef/bartin_amasra.webp?v=3'},
+  {id:'batman_hasankeyf',kat:'sehir',ad:'Batman / Hasankeyf',rozet:'DİCLE’NİN KADİM MİRASI',r1:'#7C5828',r2:'#AB8636',img:'img/hedef/batman_hasankeyf.webp?v=3'},
+  {id:'bayburt',kat:'sehir',ad:'Bayburt',rozet:'ÇORUH’UN BEKÇİSİ',r1:'#1E4D6B',r2:'#A67C37',img:'img/hedef/bayburt.webp?v=3'},
+  {id:'bilecik_sogut',kat:'sehir',ad:'Bilecik / Söğüt',rozet:'KÖKLERDEN GELECEĞE',r1:'#816322',r2:'#AB8636',img:'img/hedef/bilecik_sogut.webp?v=3'},
+  {id:'bingol',kat:'sehir',ad:'Bingöl',rozet:'DOĞANIN VE YAYLALARIN KALBİ',r1:'#1B5E7A',r2:'#2E7D52',img:'img/hedef/bingol.webp?v=3'},
+  {id:'bitlis',kat:'sehir',ad:'Bitlis',rozet:'AHLAT VE NEMRUT’UN ŞEHRİ',r1:'#8F531B',r2:'#1B6B7A',img:'img/hedef/bitlis.webp?v=3'},
+  {id:'bolu_abant_yedigoller',kat:'sehir',ad:'Bolu / Abant & Yedigöller',rozet:'ORMANIN VE GÖLLERİN HUZURU',r1:'#79582A',r2:'#AB8636',img:'img/hedef/bolu_abant_yedigoller.webp?v=3'},
+  {id:'burdur_salda_sagalassos',kat:'sehir',ad:'Burdur / Salda & Sagalassos',rozet:'TURKUAZ VE TARİHİN BULUŞMASI',r1:'#1B6B7A',r2:'#C48A3A',img:'img/hedef/burdur_salda_sagalassos.webp?v=3'},
+  {id:'bursa',kat:'sehir',ad:'Bursa',rozet:'PAYİTAHTIN KÖKLERİ',r1:'#0F5C4A',r2:'#2D8A6E',img:'img/hedef/bursa.webp?v=3'},
+  {id:'canakkale',kat:'sehir',ad:'Çanakkale',rozet:'GEÇİLMEZ AZMİN ŞEHRİ',r1:'#7A2424',r2:'#B8843B',img:'img/hedef/canakkale.webp?v=3'},
+  {id:'cankiri_tuz_magarasi',kat:'sehir',ad:'Çankırı / Tuz Mağarası',rozet:'ANADOLU’NUN SAKLI HAZİNESİ',r1:'#5D422E',r2:'#AB8636',img:'img/hedef/cankiri_tuz_magarasi.webp?v=3'},
+  {id:'corum_hattusa',kat:'sehir',ad:'Çorum / Hattuşa',rozet:'BİN YILLIK MEDENİYET',r1:'#815E22',r2:'#AB8636',img:'img/hedef/corum_hattusa.webp?v=3'},
+  {id:'denizli_pamukkale',kat:'sehir',ad:'Denizli / Pamukkale',rozet:'BEYAZ TRAVERTENLERİN IŞIĞI',r1:'#1E627A',r2:'#B8864B',img:'img/hedef/denizli_pamukkale.webp?v=3'},
+  {id:'diyarbakir',kat:'sehir',ad:'Diyarbakır',rozet:'KADİM SURLARIN ŞEHRİ',r1:'#3B3A42',r2:'#B07D3B',img:'img/hedef/diyarbakir.webp?v=3'},
+  {id:'duzce',kat:'sehir',ad:'Düzce',rozet:'ŞELALELER VE YEŞİLİN YURDU',r1:'#706233',r2:'#AB8636',img:'img/hedef/duzce.webp?v=3'},
+  {id:'edirne',kat:'sehir',ad:'Edirne',rozet:'SERHAT ŞEHRİ',r1:'#7A1C28',r2:'#B47A35',img:'img/hedef/edirne.webp?v=3'},
+  {id:'elazig',kat:'sehir',ad:'Elazığ',rozet:'HARPUT’UN KADİM SESİ',r1:'#816222',r2:'#AB8636',img:'img/hedef/elazig.webp?v=3'},
+  {id:'erzincan',kat:'sehir',ad:'Erzincan',rozet:'FIRAT VE MUNZUR’UN DİYARI',r1:'#815722',r2:'#AB8636',img:'img/hedef/erzincan.webp?v=3'},
+  {id:'erzurum',kat:'sehir',ad:'Erzurum',rozet:'DADAŞ DİSİPLİNİ',r1:'#1E3A5F',r2:'#B47B2B',img:'img/hedef/erzurum.webp?v=3'},
+  {id:'eskisehir',kat:'sehir',ad:'Eskişehir',rozet:'PORSUK’UN GENÇLİK ENERJİSİ',r1:'#816422',r2:'#AB8636',img:'img/hedef/eskisehir.webp?v=3'},
+  {id:'gaziantep',kat:'sehir',ad:'Gaziantep',rozet:'GAZİLER DİYARI',r1:'#556B2F',r2:'#B4641D',img:'img/hedef/gaziantep.webp?v=3'},
+  {id:'giresun',kat:'sehir',ad:'Giresun',rozet:'FINDIK VE KALE ŞEHRİ',r1:'#1E543D',r2:'#2E7A6E',img:'img/hedef/giresun.webp?v=3'},
+  {id:'gumushane',kat:'sehir',ad:'Gümüşhane',rozet:'MAĞARALARIN VE KALELERİN ŞEHRİ',r1:'#1E5B3E',r2:'#C4832B',img:'img/hedef/gumushane.webp?v=3'},
+  {id:'hatay',kat:'sehir',ad:'Hatay',rozet:'MEDENİYETLER SOFRASI',r1:'#815A22',r2:'#AB8636',img:'img/hedef/hatay.webp?v=3'},
+  {id:'igdir',kat:'sehir',ad:'Iğdır',rozet:'DOĞU’NUN GÜNEŞ KAPISI',r1:'#814F22',r2:'#AB8636',img:'img/hedef/igdir.webp?v=3'},
+  {id:'isparta',kat:'sehir',ad:'Isparta',rozet:'GÜLLER VE GÖLLER DİYARI',r1:'#8C2D4F',r2:'#C47D3B',img:'img/hedef/isparta.webp?v=3'},
+  {id:'istanbul',kat:'sehir',ad:'İstanbul',rozet:'İKİ KITANIN BULUŞTUĞU YERDE',r1:'#1E3A5F',r2:'#2B6CB0',img:'img/hedef/istanbul.webp?v=3'},
+  {id:'izmir',kat:'sehir',ad:'İzmir',rozet:'EGE’NİN İNCİSİ',r1:'#0B5B8A',r2:'#2589BD',img:'img/hedef/izmir.webp?v=3'},
+  {id:'kahramanmaras',kat:'sehir',ad:'Kahramanmaraş',rozet:'İSTİKLAL VE ŞİİRİN ŞEHRİ',r1:'#805824',r2:'#AB8636',img:'img/hedef/kahramanmaras.webp?v=3'},
+  {id:'kapadokya',kat:'sehir',ad:'Kapadokya',rozet:'ZİRVEYE YÜKSELİŞ',r1:'#9E4B1B',r2:'#D18634',img:'img/hedef/kapadokya.webp?v=3'},
+  {id:'safranbolu',kat:'sehir',ad:'Karabük / Safranbolu',rozet:'MİRAS EVLERİN ZARAFETİ',r1:'#7A4624',r2:'#C28B37',img:'img/hedef/safranbolu.webp?v=3'},
+  {id:'karaman',kat:'sehir',ad:'Karaman',rozet:'TÜRKÇENİN BAŞKENTİ',r1:'#6A4B31',r2:'#AB8636',img:'img/hedef/karaman.webp?v=3'},
+  {id:'kars',kat:'sehir',ad:'Kars',rozet:'ANİ’DEN DOĞU EKSPRESİNE',r1:'#7A5B2A',r2:'#AB8636',img:'img/hedef/kars.webp?v=3'},
+  {id:'kastamonu',kat:'sehir',ad:'Kastamonu',rozet:'KANYONLAR VE TARİHİN YURDU',r1:'#816322',r2:'#AB8636',img:'img/hedef/kastamonu.webp?v=3'},
+  {id:'kayseri',kat:'sehir',ad:'Kayseri',rozet:'ERCİYES’İN GÖLGESİNDE AZİM',r1:'#715432',r2:'#AB8636',img:'img/hedef/kayseri.webp?v=3'},
+  {id:'kirklareli_igneada',kat:'sehir',ad:'Kırklareli / İğneada',rozet:'LONGOZ ORMANLARININ NEFESİ',r1:'#816122',r2:'#AB8636',img:'img/hedef/kirklareli_igneada.webp?v=3'},
+  {id:'kirsehir',kat:'sehir',ad:'Kırşehir',rozet:'AHİLİK VE BOZKIRIN BİLGELİĞİ',r1:'#815222',r2:'#AB8636',img:'img/hedef/kirsehir.webp?v=3'},
+  {id:'kocaeli',kat:'sehir',ad:'Kocaeli',rozet:'KÖRFEZDE ÜRETİM VE KARARLILIK',r1:'#815E22',r2:'#AB8636',img:'img/hedef/kocaeli.webp?v=3'},
+  {id:'konya',kat:'sehir',ad:'Konya',rozet:'HOŞGÖRÜ VE İLİM ŞEHRİ',r1:'#1B5E63',r2:'#B8843B',img:'img/hedef/konya.webp?v=3'},
+  {id:'kutahya',kat:'sehir',ad:'Kütahya',rozet:'ÇİNİ VE ZANAATIN BAŞKENTİ',r1:'#1B527A',r2:'#2E8B99',img:'img/hedef/kutahya.webp?v=3'},
+  {id:'malatya',kat:'sehir',ad:'Malatya',rozet:'ARSLANTEPE’DEN GELECEĞE',r1:'#815722',r2:'#AB8636',img:'img/hedef/malatya.webp?v=3'},
+  {id:'manisa',kat:'sehir',ad:'Manisa',rozet:'ŞEHZADELER ŞEHRİ',r1:'#1F4E32',r2:'#3A7D54',img:'img/hedef/manisa.webp?v=3'},
+  {id:'mardin',kat:'sehir',ad:'Mardin',rozet:'TAŞIN VE GÜNEŞİN ŞEHRİ',r1:'#7C522E',r2:'#B8864B',img:'img/hedef/mardin.webp?v=3'},
+  {id:'mersin',kat:'sehir',ad:'Mersin',rozet:'AKDENİZ’İN MAVİ UFUKLARI',r1:'#6C5837',r2:'#438E8C',img:'img/hedef/mersin.webp?v=3'},
+  {id:'mugla',kat:'sehir',ad:'Muğla',rozet:'TURKUAZ KOYLARIN HUZURU',r1:'#346A6F',r2:'#997A48',img:'img/hedef/mugla.webp?v=3'},
+  {id:'mus',kat:'sehir',ad:'Muş',rozet:'MALAZGİRT’İN KADİM OVASI',r1:'#76522D',r2:'#AB8636',img:'img/hedef/mus.webp?v=3'},
+  {id:'nigde_aladaglar',kat:'sehir',ad:'Niğde / Aladağlar',rozet:'ZİRVELERE TIRMANAN İRADE',r1:'#74552F',r2:'#AB8636',img:'img/hedef/nigde_aladaglar.webp?v=3'},
+  {id:'ordu',kat:'sehir',ad:'Ordu',rozet:'BOZTEPE’DEN KARADENİZ’E',r1:'#726531',r2:'#438E8C',img:'img/hedef/ordu.webp?v=3'},
+  {id:'osmaniye_kilis',kat:'sehir',ad:'Osmaniye & Kilis',rozet:'AKDENİZ’İN VE GÜNEYİN SICAKLIĞI',r1:'#815F22',r2:'#AB8636',img:'img/hedef/osmaniye_kilis.webp?v=3'},
+  {id:'rize',kat:'sehir',ad:'Rize / Kaçkar',rozet:'ZİRVEDE BAŞARI',r1:'#1E5631',r2:'#3A8756',img:'img/hedef/rize.webp?v=3'},
+  {id:'sakarya_sapanca',kat:'sehir',ad:'Sakarya / Sapanca',rozet:'GÖL KIYISINDA DİNGİN ODAK',r1:'#6C6237',r2:'#AB8636',img:'img/hedef/sakarya_sapanca.webp?v=3'},
+  {id:'samsun',kat:'sehir',ad:'Samsun',rozet:'İLK ADIMIN VE KARARLILIĞIN ŞEHRİ',r1:'#366569',r2:'#998648',img:'img/hedef/samsun.webp?v=3'},
+  {id:'siirt_botan',kat:'sehir',ad:'Siirt / Botan',rozet:'BOTAN VADİSİ’NDE YÜKSELİŞ',r1:'#815822',r2:'#AB8636',img:'img/hedef/siirt_botan.webp?v=3'},
+  {id:'sinop',kat:'sehir',ad:'Sinop',rozet:'KUZEYİN SAKİN LİMANI',r1:'#37676C',r2:'#997C48',img:'img/hedef/sinop.webp?v=3'},
+  {id:'sivas',kat:'sehir',ad:'Sivas',rozet:'CUMHURİYETİN TEMEL TAŞI',r1:'#6C5237',r2:'#AB8636',img:'img/hedef/sivas.webp?v=3'},
+  {id:'urfa',kat:'sehir',ad:'Şanlıurfa',rozet:'KADİM MEDENİYETİN KALBİ',r1:'#8F571B',r2:'#C98A32',img:'img/hedef/urfa.webp?v=3'},
+  {id:'sirnak_hakkari_cilo',kat:'sehir',ad:'Şırnak & Hakkari / Cilo',rozet:'BUZUL DAĞLARININ HEYBETİ',r1:'#7B6028',r2:'#AB8636',img:'img/hedef/sirnak_hakkari_cilo.webp?v=3'},
+  {id:'tekirdag',kat:'sehir',ad:'Tekirdağ',rozet:'TRAKYA’NIN RÜZGARI VE EMEĞİ',r1:'#816922',r2:'#AB8636',img:'img/hedef/tekirdag.webp?v=3'},
+  {id:'tokat',kat:'sehir',ad:'Tokat',rozet:'YEŞİL VADİNİN KADİM KÜLTÜRÜ',r1:'#816222',r2:'#AB8636',img:'img/hedef/tokat.webp?v=3'},
+  {id:'tunceli_munzur',kat:'sehir',ad:'Tunceli / Munzur',rozet:'DURU SULARIN VE DAĞLARIN SESİ',r1:'#7D5B26',r2:'#AB8636',img:'img/hedef/tunceli_munzur.webp?v=3'},
+  {id:'turkiyenin_daglari',kat:'sehir',ad:'Türkiye’nin Dağları',rozet:'ZİRVEYE YÜRÜYENLERİN ROTASI',r1:'#2C4A34',r2:'#B4823A',img:'img/hedef/turkiyenin_daglari.webp?v=3'},
+  {id:'usak_ulubey',kat:'sehir',ad:'Uşak / Ulubey',rozet:'KANYONUN UFUK ÇİZGİSİ',r1:'#76552D',r2:'#AB8636',img:'img/hedef/usak_ulubey.webp?v=3'},
+  {id:'van',kat:'sehir',ad:'Van',rozet:'DOĞU’NUN İNCİSİ',r1:'#1B4E6B',r2:'#3A7CA5',img:'img/hedef/van.webp?v=3'},
+  {id:'yalova',kat:'sehir',ad:'Yalova',rozet:'MARMARA’NIN YEŞİL KIYISI',r1:'#815722',r2:'#AB8636',img:'img/hedef/yalova.webp?v=3'},
+  {id:'yozgat',kat:'sehir',ad:'Yozgat',rozet:'ÇAMLIK’TAN ANADOLU’YA',r1:'#816022',r2:'#AB8636',img:'img/hedef/yozgat.webp?v=3'},
+  {id:'zonguldak',kat:'sehir',ad:'Zonguldak',rozet:'EMEĞİN VE KARADENİZ’İN ŞEHRİ',r1:'#5F4831',r2:'#AB8636',img:'img/hedef/zonguldak.webp?v=3'},
   /* Hedef Liseler (LGS) — Yeni okul için 1 satır + img/hedef/<id>.webp eklemeniz yeterli */
-  {id:'ankarafen',kat:'lise',ad:'Ankara Fen Lisesi',rozet:'HEDEF LİSE — LGS',r1:'#1E3A5F',r2:'#C4923D',img:'img/hedef/ankarafen.webp?v=2'},
-  {id:'galatasaray',kat:'lise',ad:'Galatasaray Lisesi',rozet:'HEDEF LİSE — LGS',r1:'#8B1E24',r2:'#D4A017',img:'img/hedef/galatasaray.webp?v=2'},
+  {id:'ankarafen',kat:'lise',ad:'Ankara Fen Lisesi',rozet:'HEDEF LİSE — LGS',r1:'#1E3A5F',r2:'#C4923D',img:'img/hedef/ankarafen.webp?v=3'},
+  {id:'galatasaray',kat:'lise',ad:'Galatasaray Lisesi',rozet:'HEDEF LİSE — LGS',r1:'#8B1E24',r2:'#D4A017',img:'img/hedef/galatasaray.webp?v=3'},
   /* Hedef Üniversiteler (YKS) — Yeni üniversite için 1 satır + img/hedef/<id>.webp eklemeniz yeterli */
-  {id:'odtu',kat:'uni',ad:'ODTÜ',rozet:'HEDEF ÜNİVERSİTE — YKS',r1:'#B91C1C',r2:'#1E5631',img:'img/hedef/odtu.webp?v=2'},
-  {id:'bogazici',kat:'uni',ad:'Boğaziçi Üniversitesi',rozet:'HEDEF ÜNİVERSİTE — YKS',r1:'#1E3A5F',r2:'#0EA5E9',img:'img/hedef/bogazici.webp?v=2'}
+  {id:'odtu',kat:'uni',ad:'ODTÜ',rozet:'HEDEF ÜNİVERSİTE — YKS',r1:'#B91C1C',r2:'#1E5631',img:'img/hedef/odtu.webp?v=3'},
+  {id:'bogazici',kat:'uni',ad:'Boğaziçi Üniversitesi',rozet:'HEDEF ÜNİVERSİTE — YKS',r1:'#1E3A5F',r2:'#0EA5E9',img:'img/hedef/bogazici.webp?v=3'}
 ];
 
 function v20GetHedef(){
@@ -9893,7 +9999,7 @@ function v20ApplyHedefColors(){
   els[0].style.setProperty('--hedef-r2',h.r2);
 }
 function v20SetHedef(id){
-  _v20RotIdx=-1;
+  _v20RotIdx=-1;_v20RotSessionPool=null;
   try{
     localStorage.setItem('kh_hedef_id',id);
     if(typeof ls15!=='undefined') ls15.set('kh_design_lang','hedef');
@@ -9913,8 +10019,9 @@ function v20HedefModal(kat){
   const nUni=V20_HEDEFLER.filter(x=>x.kat==='uni').length;
   const tabs=[['hepsi','Tümü ('+V20_HEDEFLER.length+')'],['sehir','🏙 Şehirler ('+nSehir+')'],['lise','🏫 Liseler ('+nLise+')'],['uni','🎓 Üniversiteler ('+nUni+')']]
     .map(t=>`<button type="button" class="chip sm ${kat===t[0]?'on':''}" data-action="v20hedefmodal" data-kat="${t[0]}">${t[1]}</button>`).join('');
+  const thumbOf=h=>String(h.img||'').replace('img/hedef/','img/hedef/thumb/');
   const cards=list.map(h=>`<button type="button" class="v20-hcard ${cur===h.id?'on':''}" data-action="v20hedefset" data-hid="${h.id}">
-    <img src="${h.img}" alt="${esc(h.ad)}" loading="lazy">
+    <img src="${thumbOf(h)}" alt="${esc(h.ad)}" width="320" height="180" loading="lazy" decoding="async">
     <div class="v20-hmeta"><span class="v20-hdot" style="background:${h.r1}"></span><b>${esc(h.ad)}</b></div>
   </button>`).join('');
   modal(`<h3>🎯 Hedef &amp; Şehir Seç</h3>
@@ -9923,13 +10030,22 @@ function v20HedefModal(kat){
     <div class="v20-hgrid">${cards}</div>
     <div class="btns" style="margin-top:12px"><button class="btn ghost" data-action="ovclose">Kapat</button></div>`);
 }
-/* Hedef & Şehir giriş ekranı 30 sn otomatik crossfade duvar kâğıdı döngüsü */
-let _v20RotTimer=null,_v20RotIdx=-1,_v20RotPre=null,_v20RotVisBound=false;
+/* Hedef & Şehir giriş ekranı 30 sn otomatik crossfade duvar kâğıdı döngüsü (oturum başına en fazla 10 görsel, reduced-motion uyumlu) */
+let _v20RotTimer=null,_v20RotIdx=-1,_v20RotPre=null,_v20RotVisBound=false,_v20RotSessionPool=null;
 function v20StopHedefRotator(){
   if(_v20RotTimer){clearInterval(_v20RotTimer);_v20RotTimer=null;}
 }
 function _v20RotPool(){
-  return V20_HEDEFLER.filter(x=>x.kat==='sehir');
+  if(_v20RotSessionPool&&_v20RotSessionPool.length) return _v20RotSessionPool;
+  const all=V20_HEDEFLER.filter(x=>x.kat==='sehir');
+  if(all.length<=10){_v20RotSessionPool=all;return all;}
+  const cur=typeof v20GetHedef==='function'?v20GetHedef():all[0];
+  const fi=all.findIndex(x=>x.id===cur.id);
+  const start=fi>=0?fi:0;
+  const out=[];
+  for(let i=0;i<10;i++) out.push(all[(start+i)%all.length]);
+  _v20RotSessionPool=out;
+  return out;
 }
 function _v20PreloadNext(pool,curIdx){
   if(!pool.length) return;
@@ -9941,6 +10057,7 @@ function _v20PreloadNext(pool,curIdx){
 }
 function v20StartHedefRotator(){
   v20StopHedefRotator();
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if(document.hidden||(typeof S!=='undefined'&&S.role)) return;
   if(typeof v19Lang==='function'&&v19Lang()!=='hedef') return;
   const shell=document.querySelector('.v19-shell.v20-hedef-full');
