@@ -3667,7 +3667,7 @@ function panelHTML(){
         <div class="stat"><small>${s.tur==='LGS'?'SON LGS NETİ':'SON TYT NETİ'}</small><b>${n?fmt(n.v):'—'}</b>${n&&n.delta?`<em class="${n.delta<0?'dn':''}">${n.delta>=0?'▲':'▼'} ${fmt(Math.abs(n.delta))}</em>`:''}</div>
         <div class="stat"><small>GECİKEN GÖREV</small>${w.late?`<span class="badge red">⚠ ${w.late} görev</span>`:`<span class="badge green">✓ Yok</span>`}</div>
       </div>${typeof v18KopmaBadge==='function'?v18KopmaBadge(s,w):''}${typeof v18NabizRozet==='function'?v18NabizRozet(s):''}${typeof v18KuralRozet==='function'?v18KuralRozet(s):''}${typeof paketRozet==='function'?paketRozet(s):''}${typeof kvkkRozet16==='function'&&newApi16()?'<div class="kv16row">'+kvkkRozet16(s)+'</div>':''}${v20GamifyCardBadge(s)}
-      <div class="acts"><button class="btn ghost sm" data-action="editstu" data-id="${esc(s.id)}">Düzenle</button><button class="btn wa sm" data-action="wa" data-id="${esc(s.id)}">WhatsApp</button><button class="btn ghost sm" data-action="rapor" data-id="${esc(s.id)}">Veliye rapor</button><button class="btn ghost sm" data-action="karne18" data-id="${esc(s.id)}">📄 PDF Karne</button></div>
+      <div class="acts"><button class="btn ghost sm" data-action="editstu" data-id="${esc(s.id)}">Düzenle</button><button class="btn wa sm" data-action="wa" data-id="${esc(s.id)}">WhatsApp</button><button class="btn ghost sm" data-action="rapor" data-id="${esc(s.id)}">Veliye rapor</button><button class="btn ghost sm" data-action="karne18" data-id="${esc(s.id)}">📄 PDF Karne</button><button class="btn ghost sm" style="grid-column:1/-1" data-action="editstuid" data-id="${esc(s.id)}">🔑 Ad / Kod Değiştir</button></div>
     </div>`}).join('');
   const td=dateOf(TODAY_IDX), lang=v19Lang();
   const radarCard=nabizRisk.length?`<div class="v19-kradar"><div><b>📡 Kaygı &amp; Motivasyon Radarı</b><small>${nabizRisk.length} öğrencide bu hafta destek gereken nabız sinyali var</small></div><div class="v19-krlist">${nabizRisk.slice(0,5).map(x=>`<button type="button" class="chip sm" data-action="open" data-id="${esc(x.s.id)}">💛 ${esc(x.s.ad)}</button>`).join('')}</div></div>`:'';
@@ -3705,7 +3705,7 @@ function studentHead(s){
   return `${coach?`<button class="back" data-action="nav" data-v="panel">${ICON.back}Panele dön</button>`:''}
   <div class="card shead">${avatar(s)}<div><div class="nm">${esc(s.ad)}</div><span class="tag ${s.tur==='LGS'?'lgs':''}">${esc(s.alt)}</span>${s.ornek&&coach?' <span class="tag ornek">ÖRNEK</span>':''}${!coach?' '+v11HeadExtra(s):''}</div>
    <div class="ringwrap" style="width:56px;height:56px">${ring(w.pct,56,6)}<b style="font-size:14px">%${w.pct}</b></div>
-   ${coach?`<div class="acts"><button class="btn ghost sm" data-action="editstu" data-id="${esc(s.id)}">Düzenle</button><button class="btn wa sm" data-action="wa" data-id="${esc(s.id)}">WhatsApp</button><button class="btn ghost sm" data-action="preview">Veli görünümü</button></div>${v11HeadExtra(s)}${typeof v14HeadExtra==='function'?v14HeadExtra(s):''}${typeof v15HeadExtra==='function'?v15HeadExtra(s):''}${typeof v16HeadExtra==='function'?v16HeadExtra(s):''}`:''}
+   ${coach?`<div class="acts"><button class="btn ghost sm" data-action="editstu" data-id="${esc(s.id)}">Düzenle</button><button class="btn ghost sm" data-action="editstuid" data-id="${esc(s.id)}">🔑 Ad / Kod Değiştir</button><button class="btn wa sm" data-action="wa" data-id="${esc(s.id)}">WhatsApp</button><button class="btn ghost sm" data-action="preview">Veli görünümü</button></div>${v11HeadExtra(s)}${typeof v14HeadExtra==='function'?v14HeadExtra(s):''}${typeof v15HeadExtra==='function'?v15HeadExtra(s):''}${typeof v16HeadExtra==='function'?v16HeadExtra(s):''}`:''}
   </div><div style="height:14px"></div>`;
 }
 
@@ -4087,8 +4087,34 @@ function editStudentModal(s){
    <label class="f">Koçun notu (veli görünümünde çıkar)</label><textarea class="inp" id="es-n" rows="3" maxlength="500">${esc(s.not)}</textarea>
    <label class="chk"><input type="checkbox" id="es-a" ${s.aktif?'checked':''}> Aktif öğrenci</label>
    <div class="note" style="margin-top:6px;font-size:12px">🛡️ <b>Veri Koruma Garantisi:</b> Pasif yapılan veya uzun süre giriş yapmayan öğrencilerin hesapları ve tüm geçmiş verileri asla otomatik silinmez.</div>
-   <div class="btns" style="flex-wrap:wrap"><button class="btn ghost sm" data-action="resetpw" data-w="ogr" data-id="${esc(s.id)}">Öğrenci şifresini yenile</button><button class="btn ghost sm" data-action="resetpw" data-w="veli" data-id="${esc(s.id)}">Veli şifresini yenile</button></div>
+   <div class="btns" style="flex-wrap:wrap"><button class="btn ghost sm" data-action="editstuid" data-id="${esc(s.id)}">🔑 Ad / Kod Değiştir</button><button class="btn ghost sm" data-action="resetpw" data-w="ogr" data-id="${esc(s.id)}">Öğrenci şifresini yenile</button><button class="btn ghost sm" data-action="resetpw" data-w="veli" data-id="${esc(s.id)}">Veli şifresini yenile</button></div>
    <div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="updstu" data-id="${esc(s.id)}">Kaydet</button></div>`);
+}
+function editStudentIdentityModal(s){
+  if(!s||S.role!=='koc') return;
+  modal(`<h3>🔑 Ad / Kod Değiştir</h3>
+   <p class="sub">${esc(s.ad)} · Mevcut kod: <b>${esc(s.kod)}</b> · Veli kodu: <b>${esc(s.veliKod||'—')}</b></p>
+   <label class="f" style="margin-top:0">Görünen Ad</label>
+   <input class="inp" id="ei-ad" maxlength="60" value="${esc(s.ad)}" placeholder="Öğrenci ad soyad">
+   <label class="f">Öğrenci Kodu</label>
+   <input class="inp" id="ei-kod" maxlength="20" value="${esc(s.kod)}" placeholder="Örn. AHMET-12" style="text-transform:uppercase">
+   <label class="chk" style="margin-top:10px"><input type="checkbox" id="ei-vauto"> Veli kodunu da <b>'V-' + yeniKod</b> yap</label>
+   <label class="f">Özel Veli Kodu (opsiyonel — boş bırakılırsa mevcut veli kodu korunur)</label>
+   <input class="inp" id="ei-vkod" maxlength="25" value="" placeholder="Mevcut: ${esc(s.veliKod||'—')}" style="text-transform:uppercase">
+   <div class="note" style="margin-top:8px;font-size:12px">🔒 Kod değişirse çakışma kontrolü yapılır ve eski kodla açık oturumlar kapatılır. Öğrencinin tüm geçmiş verileri aynen korunur.</div>
+   <div class="btns"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="updstuid" data-id="${esc(s.id)}">Kaydet</button></div>`);
+  const chk=$('#ei-vauto'),vk=$('#ei-vkod'),kd=$('#ei-kod');
+  const sync=()=>{
+    if(!chk||!vk) return;
+    if(chk.checked){
+      const c=(kd?kd.value:'').trim().toUpperCase().replace(/\s+/g,'');
+      vk.value='';vk.disabled=true;vk.placeholder=c?'Otomatik: V-'+c:'Otomatik: V-yeniKod';
+    }else{
+      vk.disabled=false;vk.placeholder='Mevcut: '+(s.veliKod||'—');
+    }
+  };
+  if(chk) chk.addEventListener('change',sync);
+  if(kd) kd.addEventListener('input',()=>{if(chk&&chk.checked)sync();});
 }
 function credModal(s,items){
   const blocks=items.map(it=>{
@@ -8325,6 +8351,36 @@ document.addEventListener('click',e=>{
        if(typeof stuEkle==='function')stuEkle(r);else STUDENTS.push(r.student);refreshCoaches();if(typeof dcSave==='function')dcSave();render();credModal(r.student,[{which:'ogr',kod:r.kod,sifre:r.ogrSifre},{which:'veli',kod:r.veliKod,sifre:r.veliSifre}]);
      }).catch(e=>{S.stuSaving=false;if(typeof stuBusy==='function')stuBusy(false);btnBusy(el,false);if(isNetErr(e)&&typeof stuDogrula==='function')stuDogrula(ad,once)});break;}
    case 'editstu': editStudentModal(STUDENTS.find(x=>x.id===id));break;
+   case 'editstuid': {
+     if(S.role!=='koc') break;
+     editStudentIdentityModal(STUDENTS.find(x=>x.id===id));break;}
+   case 'updstuid': {
+     if(S.role!=='koc') break;
+     const st=STUDENTS.find(x=>x.id===id);
+     if(!st) break;
+     const ad=$('#ei-ad').value.trim(), kod=$('#ei-kod').value.trim();
+     const vauto=$('#ei-vauto')&&$('#ei-vauto').checked;
+     const vkod=vauto?'':($('#ei-vkod')?$('#ei-vkod').value.trim():'');
+     if(!ad){toast('Lütfen görünen adı yaz');break}
+     if(!kod){toast('Lütfen öğrenci kullanıcı kodunu yaz');break}
+     const p={ad,kod};
+     if(vauto) p.veliKoduGuncelle=true;
+     else if(vkod) p.veliKod=vkod;
+     btnBusy(el,true);
+     call('updateStudentIdentity',id,p).then(r=>{
+       if(r&&r.student) Object.assign(st,r.student);
+       closeModal();
+       if(typeof refreshCoaches==='function') refreshCoaches();
+       if(typeof dcSave==='function') dcSave();
+       render();
+       const parts=[];
+       if(r&&r.degisen){
+         if(r.degisen.ad) parts.push('Ad');
+         if(r.degisen.kod) parts.push('Kod: '+r.yeniKod);
+         if(r.degisen.veliKod) parts.push('Veli: '+r.yeniVeliKod);
+       }
+       toast(parts.length?('✅ Güncellendi ('+parts.join(' · ')+')'+(r.guncellenenMesaj?' · '+r.guncellenenMesaj+' mesaj güncellendi':'')):'ℹ Değişiklik yapılmadı');
+     }).catch(()=>btnBusy(el,false));break;}
    case 'updstu': {
      const st=STUDENTS.find(x=>x.id===id),p={ad:$('#es-ad').value,sinif:$('#es-s').value,hedef:$('#es-h').value,tel:$('#es-t').value,veliTel:$('#es-v').value,not:$('#es-n').value,aktif:$('#es-a').checked};
      if($('#es-alan')) p.alan=$('#es-alan').value;

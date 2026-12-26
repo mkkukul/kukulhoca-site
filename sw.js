@@ -4,7 +4,7 @@
    önbelleğe alınır ve sonra önbellekten açılır (ad değişmedikçe içerik değişmez). Diğer statik dosyalar: önbellek + arkada tazele.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz. Yalnızca aynı kökendeki dosyalar önbelleğe alınır.
    v14: bildirime dokununca uygulama açılır / öne gelir. */
-var CACHE = 'kh-pwa-v20l';
+var CACHE = 'kh-pwa-v20m';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
