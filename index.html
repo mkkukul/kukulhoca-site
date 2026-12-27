@@ -3006,9 +3006,17 @@ window.KH_CONFIG = {
 (function (root) {
   'use strict';
 
-  function callApi(cfg, fetchFn, fn, args) {
+  function callApi(cfg, fetchFn, fn, args, extSignal) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, cfg.TIMEOUT_MS || 60000) : null;
+    var onExtAbort = null;
+    if (ctrl && extSignal) {
+      if (extSignal.aborted) { ctrl.abort(); }
+      else {
+        onExtAbort = function () { ctrl.abort(); };
+        extSignal.addEventListener('abort', onExtAbort, { once: true });
+      }
+    }
     var opts = {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3018,6 +3026,10 @@ window.KH_CONFIG = {
       cache: 'no-store'
     };
     if (ctrl) opts.signal = ctrl.signal;
+    var cleanup = function () {
+      if (timer) clearTimeout(timer);
+      if (extSignal && onExtAbort) { try { extSignal.removeEventListener('abort', onExtAbort); } catch (_) {} }
+    };
     return Promise.resolve()
       .then(function () { return fetchFn(cfg.EXEC_URL, opts); })
       .catch(function (e) {
@@ -3035,8 +3047,8 @@ window.KH_CONFIG = {
           return j.ok;
         });
       })
-      .then(function (v) { if (timer) clearTimeout(timer); return v; },
-            function (e) { if (timer) clearTimeout(timer); throw e; });
+      .then(function (v) { cleanup(); return v; },
+            function (e) { cleanup(); throw e; });
   }
 
   /* google.script.run zinciri: withSuccessHandler / withFailureHandler /
@@ -3086,6 +3098,7 @@ window.KH_CONFIG = {
       root.google = root.google || {};
       root.google.script = root.google.script || {};
       root.google.script.run = makeRun(cfg, root.fetch.bind(root));
+      root.__khCallApi = function (fn, args, signal) { return callApi(cfg, root.fetch.bind(root), fn, args, signal); };
     }
     if (!root.BOOT) root.BOOT = bootFromSearch(root.location.search);
   }
@@ -3188,25 +3201,30 @@ function netBar(){
   if(!el){el=document.createElement('div');el.id='netbar';el.className='netbar';el.setAttribute('role','status');document.body.appendChild(el)}
   el.innerHTML=`<span>${msg}</span>${NET.fail?'<button class="btn sm" data-action="netretry">Tekrar dene</button><button class="nbx" data-action="netkapat" aria-label="Kapat">✕</button>':''}`;
 }
+const READ_TIMEOUT_MS = 9000, LOGIN_TIMEOUT_MS = 15000;
 function apiRetry(fn,args,ro){
   ro=ro===undefined?READ_FN.test(fn):ro;
-  const max=ro?3:1;let n=0;
+  const max=ro?2:1;let n=0;
+  const limMs=ro?READ_TIMEOUT_MS:(fn==='login'?LOGIN_TIMEOUT_MS:0);
   return new Promise((res,rej)=>{
     const go=()=>{
       n++;let done=false,slow=false,rt=n>1;
+      const ac=typeof AbortController!=='undefined'&&limMs?new AbortController():null;
       if(rt)NET.retry++;
-      const st=setTimeout(()=>{if(!done){slow=true;NET.slow++;netBar()}},5000);
+      const st=setTimeout(()=>{if(!done){slow=true;NET.slow++;netBar()}},4500);
       const end=()=>{done=true;clearTimeout(st);clearTimeout(hard);if(slow)NET.slow--;if(rt)NET.retry--;};
-      const fail=e=>{ if(ro&&n<max&&isNetErr(e)){setTimeout(go,n*1200);return} if(isNetErr(e)){NET.fail=true;netBar()} rej(e); };
-      const hard=ro?setTimeout(()=>{if(done)return;end();fail(new Error('Sunucu yanıt vermedi, lütfen tekrar dene.'))},25000):null;
-      API0(fn,...args).then(r=>{if(done)return;end();NET.fail=false;netBar();res(r)},e=>{if(done)return;end();netBar();fail(e)});
+      const fail=e=>{ if(ro&&n<max&&isNetErr(e)){setTimeout(go,600);return} if(isNetErr(e)){NET.fail=true;netBar()} rej(e); };
+      const hard=limMs?setTimeout(()=>{if(done)return;end();try{if(ac)ac.abort();}catch(_){} fail(new Error('Sunucu yanıt vermedi, lütfen tekrar dene.'))},limMs):null;
+      API0(fn,args,ac?ac.signal:null).then(r=>{if(done)return;end();NET.fail=false;netBar();res(r)},e=>{if(done)return;end();netBar();fail(e)});
     };
     go();
   });
 }
-function API0(fn,...args){
+function API0(fn,args,signal){
+  if(!Array.isArray(args)) args=Array.prototype.slice.call(arguments,1);
   return new Promise((res,rej)=>{
-    if(window.google&&google.script&&google.script.run){ google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args); }
+    if(typeof window.__khCallApi==='function'){ window.__khCallApi(fn,args,signal).then(res,rej); }
+    else if(window.google&&google.script&&google.script.run){ google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args); }
     else if(window.MOCK_RUN){ window.MOCK_RUN(fn,args).then(res,rej); }
     else rej(new Error('Sunucuya bağlanılamadı.'));
   });
@@ -3251,7 +3269,12 @@ function applyData(){
   S.day=TODAY_IDX; if(!S.week) S.week=D.today.monday;
   STUDENTS.forEach(s=>{s.wk={};s.wk[D.today.monday]={tasks:s.tasks,note:s.note||''}});
 }
-async function loadData(){ setBusy(true); try{ D=await API('getData',S.token); applyData(); render(); if(typeof dcSave==='function') dcSave(); if(typeof v12AfterLoad==='function') v12AfterLoad(); if(typeof v21Faz2GecisRun==='function') v21Faz2GecisRun(); } finally{ setBusy(false); } }
+async function loadData(){
+  const hasD=!!D;
+  if(hasD){ if(typeof syncPill==='function') syncPill(true); } else setBusy(true);
+  try{ D=await API('getData',S.token); applyData(); render(); if(typeof dcSave==='function') dcSave(); if(typeof v12AfterLoad==='function') v12AfterLoad(); if(typeof v21Faz2GecisRun==='function') v21Faz2GecisRun(); }
+  finally{ if(hasD){ if(typeof syncPill==='function') syncPill(false); } else setBusy(false); }
+}
 function doLogout(silent){ if(S.token&&!silent) API('logout',S.token).catch(()=>{}); store.del('kh_token'); if(typeof dcClear==='function') dcClear(); S.token=null;S.role=null;S.sid=null;S.parentPreview=false;S.view='panel';D=null;STUDENTS=[];closeModal();render(); }
 
 /* ---------- hesaplar ---------- */
@@ -3684,6 +3707,15 @@ async function doLogin(){
     if(typeof v20StopHedefRotator==='function') v20StopHedefRotator();
     S.token=r.token;store.set('kh_token',r.token);S.view=S.loginTab==='koc'?'panel':S.loginTab==='ogr'?'anasayfa':'veli';
     store.set('kh_u',S.loginTab+':'+kod.toUpperCase());
+    if(r.data&&typeof r.data==='object'){
+      D=r.data; applyData(); render();
+      if(typeof dcSave==='function') dcSave();
+      if(typeof v12AfterLoad==='function') v12AfterLoad();
+      if(typeof v21Faz2GecisRun==='function') v21Faz2GecisRun();
+      window.scrollTo(0,0);
+      if(r.mustChange||(D&&D.mustChange)) pwModal(true);
+      return;
+    }
     if(typeof dcShow==='function'&&dcShow(S.loginTab+':'+kod.toUpperCase())){ window.scrollTo(0,0); dcRefresh(); if(r.mustChange) pwModal(true); return; }
     await loadData(); window.scrollTo(0,0);
     if(r.mustChange||(D&&D.mustChange)) pwModal(true);
@@ -5909,17 +5941,29 @@ document.addEventListener('input',e=>{
   h.className='hint '+(r.ok?(r.url?'ok':''):'no'); h.textContent=!t.value.trim()?'':r.ok?'✓ Kaydedilecek: '+r.url:'⚠ '+r.err;
 });
 
-/* ---------- hızlı açılış: son veri yalnızca bu sekmede (sessionStorage) · arkada yenileme ---------- */
-const DC_KEY='kh_dc';
+/* ---------- hızlı açılış: sessionStorage + 12 saatlik süreli localStorage önbelleği · arkada yenileme ---------- */
+const DC_KEY='kh_dc', DC_TTL_MS=432e5; /* 12 saat */
 const tkH=t=>{let h=2166136261;const x=String(t);for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 function dcSave(){
-  try{ try{localStorage.removeItem(DC_KEY)}catch(x){} if(!D||!S.token) return; const d=Object.assign({},D); delete d.dbUrl;
+  try{
+    if(!D||!S.token) return;
+    const d=Object.assign({},D); delete d.dbUrl;
     const j=JSON.stringify({v:1,u:store.get('kh_u')||'',tk:tkH(S.token),ts:Date.now(),d});
-    if(j.length>2500000){sessionStorage.removeItem(DC_KEY);return} sessionStorage.setItem(DC_KEY,j);
-  }catch(e){ try{sessionStorage.removeItem(DC_KEY)}catch(x){} }
+    if(j.length>2500000){ dcClear(); return; }
+    try{ sessionStorage.setItem(DC_KEY,j); }catch(_){}
+    try{ localStorage.setItem(DC_KEY,j); }catch(_){}
+  }catch(e){ dcClear(); }
 }
 function dcClear(){ try{sessionStorage.removeItem(DC_KEY);localStorage.removeItem(DC_KEY)}catch(e){} }
-function dcGet(){ try{ const o=JSON.parse(sessionStorage.getItem(DC_KEY)||'null'); if(!o||o.v!==1||!o.d||Date.now()-o.ts>864e5) return null; return o; }catch(e){ return null; } }
+function dcGet(){
+  for(const st of [sessionStorage,localStorage]){
+    try{
+      const o=JSON.parse(st.getItem(DC_KEY)||'null');
+      if(o&&o.v===1&&o.d&&(Date.now()-o.ts<=DC_TTL_MS)) return o;
+    }catch(e){}
+  }
+  return null;
+}
 function dcShow(u,token){
   const o=dcGet(); if(!o) return false;
   if(token?o.tk!==tkH(token):(!u||o.u!==u)) return false;
@@ -8438,7 +8482,7 @@ document.addEventListener('click',e=>{
      const o=$('#pw-o').value,n=$('#pw-n').value,n2=$('#pw-n2').value;
      if(n.length<6){toast('Yeni şifre en az 6 karakter olmalı');break}
      if(n!==n2){toast('Yeni şifreler aynı değil');break}
-     btnBusy(el,true);call('changePassword',o,n).then(()=>{if(D)D.mustChange=false;if(D&&D.coaches&&D.me){const c=D.coaches.find(x=>x.id===D.me.id);if(c)c.gecici=false;render()}closeModal();toast('✅ Şifren değişti')}).catch(()=>btnBusy(el,false));break;}
+     btnBusy(el,true);call('changePassword',o,n).then(()=>{if(typeof dcClear==='function')dcClear();if(D)D.mustChange=false;if(D&&D.coaches&&D.me){const c=D.coaches.find(x=>x.id===D.me.id);if(c)c.gecici=false;render()}closeModal();toast('✅ Şifren değişti')}).catch(()=>btnBusy(el,false));break;}
    case 'nav': S.parentPreview=false;S.view=el.dataset.v;if(S.view==='panel'||S.view==='koclar'||(S.role==='koc'&&typeof V11_KOC_VIEWS!=='undefined'&&V11_KOC_VIEWS.includes(S.view)&&S.view!=='evde'&&S.view!=='katalog'))S.sid=null;if(typeof v13NavRefresh==='function')v13NavRefresh(S.view);else{if(S.view==='mesajlar')S.kutu=null;if(S.view==='sira')S.qd=null;if(S.view==='randevu')S.rvAll=null;if(S.view==='evde'&&S.role==='koc'&&!stu())S.evR=null;}render();window.scrollTo(0,0);break;
    case 'open': S.sid=id;S.view='hafta';S.msgKanal='ogr';S.week=D.today.monday;S.day=TODAY_IDX;S.konuDers=null;render();window.scrollTo(0,0);ensureFull(stu());break;
    case 'filter': S.filter=el.dataset.f;render();break;
@@ -10280,7 +10324,7 @@ function v21Faz2GecisRun(){
 /* v21a: service worker kaydı + "Yeni sürüm hazır [Yenile]" bandı + kurulum isteğini yakala */
 (function(){
   if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
-  let swReloaded = false;
+  let swReloaded = false, swUserReload = false;
   function showSwUpdateBar(waitingWorker){
     try{ if(sessionStorage.getItem('kh_sw_dismiss')==='1') return; }catch(e){}
     if(!waitingWorker || document.getElementById('sw-upd-bar')) return;
@@ -10290,6 +10334,7 @@ function v21Faz2GecisRun(){
     bar.setAttribute('role', 'status');
     bar.innerHTML = '<span>✨ Yeni sürüm hazır.</span><button type="button" class="sw-go">Yenile</button><button type="button" class="sw-x" aria-label="Kapat">✕</button>';
     bar.querySelector('.sw-go').addEventListener('click', function(){
+      swUserReload = true;
       this.disabled = true; this.textContent = 'Yenileniyor…';
       try{ waitingWorker.postMessage({ type: 'SKIP_WAITING' }); }catch(e){ location.reload(); }
     });
@@ -10302,7 +10347,7 @@ function v21Faz2GecisRun(){
   window.__khShowSwUpdateBar = showSwUpdateBar;
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', function(){
-      if (swReloaded) return;
+      if (!swUserReload || swReloaded) return;
       swReloaded = true;
       location.reload();
     });
