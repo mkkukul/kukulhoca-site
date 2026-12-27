@@ -3172,6 +3172,21 @@ html[data-theme="dark"] .lider22-tab[aria-selected="true"]{color:var(--btn-ink,#
 @media (max-width:860px){.hv22-wrap{grid-template-columns:1fr}.hv22-panel{position:static;max-height:none}.sq22-kpis,.sq22-chgrid{grid-template-columns:1fr}}
 @media (max-width:600px){.sq22-trow,.ho22-row{grid-template-columns:1fr}}
 
+/* v22 Faz 8: Kurum / Kurs Yönetimi Modülleri (6-10) */
+.kr22-ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.kr22-ycard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.kr22-yhead{display:flex;align-items:center;gap:10px}
+.kr22-yhead img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex-shrink:0}
+.kr22-ybtns{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.kr22-ybtns button{padding:7px 6px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:12px;font-weight:800;cursor:pointer}
+.kr22-ybtns button.on.geldi{background:#16A34A;color:#fff;border-color:#16A34A}
+.kr22-ybtns button.on.gelmedi{background:#DC2626;color:#fff;border-color:#DC2626}
+.kr22-ybtns button.on.gec{background:#D97706;color:#fff;border-color:#D97706}
+.kr22-ybtns button.on.izinli{background:#2563EB;color:#fff;border-color:#2563EB}
+.kr22-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media (max-width:860px){.kr22-kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.kr22-kpis{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -3443,7 +3458,7 @@ const isoAdd=(iso,n)=>{const p=String(iso).split('-').map(Number);return new Dat
 const isoDate=iso=>{const p=String(iso).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
 const mondayOf=iso=>{const d=isoDate(iso);return isoAdd(iso,-((d.getDay()+6)%7))};
 const trDate=iso=>{const d=isoDate(iso);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
-const VIEWS=['anasayfa','widget','hafta','deneme','gelisim','soru','konu','kaynak','analiz','kitap','mesaj','evde','katalog','netanaliz','yanlis','hedef','akilli','ipucu'];   /* v15-v22 */
+const VIEWS=['anasayfa','widget','hafta','deneme','gelisim','soru','konu','kaynak','analiz','kitap','mesaj','evde','katalog','netanaliz','yanlis','hedef','akilli','ipucu','etutal22','subeprog22'];   /* v15-v22 */
 const dateOf=i=>new Date(MONDAY.getFullYear(),MONDAY.getMonth(),MONDAY.getDate()+i);
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const daysAgo=n=>isoOf(new Date(MONDAY.getFullYear(),MONDAY.getMonth(),MONDAY.getDate()+TODAY_IDX-n));
@@ -3772,7 +3787,7 @@ function viewHTML(){
   if(S.role==='koc'&&(S.view==='panel'||S.view==='koclar'||S.view==='bildirim')) return panelHTML();
   const s=stu(); if(!s) return '<div class="loadingbox">Öğrenci bulunamadı.</div>';
   if(S.role==='ogr'&&S.view==='anasayfa') return ogrAnaHTML(s);
-  return studentHead(s)+({anasayfa:ogrAnaHTML,hafta:haftaHTML,deneme:denemeHTML,gelisim:gelisimHTML,soru:soruHTML,konu:konuHTML,kaynak:kaynakHTML,analiz:analizHTML,kitap:kitapHTML,mesaj:mesajHTML,evde:s=>evdeOgrHTML(s)+(typeof yoklamaKartHTML==='function'?yoklamaKartHTML(s):''),katalog:katalogHTML,netanaliz:netAnalizHTML,yanlis:yanlisHTML,hedef:hedefHTML,verimlilik:typeof v17VerimlilikHTML==='function'?v17VerimlilikHTML:haftaHTML}[S.view]||haftaHTML)(s);
+  return studentHead(s)+({anasayfa:ogrAnaHTML,hafta:haftaHTML,deneme:denemeHTML,gelisim:gelisimHTML,soru:soruHTML,konu:konuHTML,kaynak:kaynakHTML,analiz:analizHTML,kitap:kitapHTML,mesaj:mesajHTML,evde:s=>evdeOgrHTML(s)+(typeof yoklamaKartHTML==='function'?yoklamaKartHTML(s):''),katalog:katalogHTML,netanaliz:netAnalizHTML,yanlis:yanlisHTML,hedef:hedefHTML,verimlilik:typeof v17VerimlilikHTML==='function'?v17VerimlilikHTML:haftaHTML,etutal22:s=>v22EtutHTML(false,s),subeprog22:s=>v22ProgramHTML(false,s)}[S.view]||haftaHTML)(s);
 }
 function ensureFull(s){
   if(!s||s.full||s.loading) return;
@@ -4373,7 +4388,7 @@ function veliHTML(){
      <div style="flex:1;min-width:200px"><span class="v19-vtag">🏡 Veli İstasyonu</span><h2>${esc(s.ad)} ${typeof bransBadgeHTML==='function'?bransBadgeHTML(s):''}</h2><p>${esc(s.alt)} · Bu hafta <b>${w.total}</b> görevin <b>${w.done}</b>’ini tamamladı.</p>
        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" style="background:#fff;color:#047857" data-action="karne18" data-id="${esc(s.id)}">📄 Haftalık PDF Karne</button>${!S.parentPreview&&newApi11()?'<button class="btn sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.32)" data-action="nav" data-v="mesaj">💬 Koça Mesaj</button>':''}</div></div>${logo('white','vlogo',46)}</div>
    <div class="v19-vyol"><div><b>🛣 Sınav Yolculuğu Durumu</b><small>Eylül → Sınav (%${yolPct})</small></div><div class="v19-yolbar"><i style="width:${yolPct}%"></i></div><span class="badge ${durum[0]}">${durum[1]}</span></div>
-   ${coachCard}${veliNabiz}${typeof v18KuralOnayKart==='function'?v18KuralOnayKart(s):''}${typeof v15VeliHome==='function'?v15VeliHome(s):''}${typeof v16VeliHome==='function'?v16VeliHome(s):''}
+   ${coachCard}${veliNabiz}${typeof v22VeliKurumKart==='function'?v22VeliKurumKart(s):''}${typeof v18KuralOnayKart==='function'?v18KuralOnayKart(s):''}${typeof v15VeliHome==='function'?v15VeliHome(s):''}${typeof v16VeliHome==='function'?v16VeliHome(s):''}
    <div class="grid2" style="grid-template-columns:repeat(2,1fr);margin-top:12px">
     <div class="kpi" style="padding:14px"><small>SON DENEME NETİ</small><b>${n?fmt(n.v):'—'}</b><span style="font-size:12.5px;font-weight:800;color:${n&&n.delta<0?'var(--red)':'var(--green)'}">${n&&n.delta?(n.delta>=0?'▲ +':'▼ −')+fmt(Math.abs(n.delta))+' önceki denemeye göre':''}</span></div>
     <div class="kpi ${w.late?'warn':''}" style="padding:14px"><small>EKSİK GÖREV</small><b>${w.late}</b><span style="font-size:12.5px;font-weight:800;color:var(--mute)">${w.late?'günü geçmiş, yapılmamış':'Hepsi yolunda 🎉'}</span></div></div>
@@ -4432,6 +4447,7 @@ function editStudentModal(s){
    <label class="f" style="margin-top:0">Ad Soyad</label><input class="inp" id="es-ad" maxlength="60" value="${esc(s.ad)}">
    ${s.tur==='YKS'?`<label class="f">Alan</label><select class="inp" id="es-alan">${['Sayısal','EA','Sözel'].map(a=>`<option ${s.alan===a?'selected':''}>${a}</option>`).join('')}</select>`:''}
    <div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Sınıf</label><input class="inp" id="es-s" maxlength="30" value="${esc(s.sinif)}"></div><div><label class="f">Hedef</label><input class="inp" id="es-h" maxlength="60" value="${esc(s.hedef)}"></div></div>
+   ${v22KurumAcik()?`<label class="f">Şube (Kurum Modu · ör. 8-A)</label><input class="inp" id="es-sube" maxlength="20" placeholder="8-A" value="${esc((D&&D.v21&&D.v21.ogrenciSube&&D.v21.ogrenciSube[s.id]&&D.v21.ogrenciSube[s.id].sube)||'')}">`:''}
    <div class="formrow" style="grid-template-columns:1fr 1fr"><div><label class="f">Öğrenci telefonu</label><input class="inp" id="es-t" inputmode="tel" value="${esc(s.tel)}"></div><div><label class="f">Veli telefonu</label><input class="inp" id="es-v" inputmode="tel" value="${esc(s.veli)}"></div></div>
    ${coachSelect('es-k',s.kocId)}
    <label class="f">Koçun notu (veli görünümünde çıkar)</label><textarea class="inp" id="es-n" rows="3" maxlength="500">${esc(s.not)}</textarea>
@@ -8229,6 +8245,91 @@ function v15Action(a,el,s,id,e){
    case 'sl22indir': call('evdeElIndir',id).then(()=>{ v22SalonYukle(true); toast('✓ İlgilendim olarak işaretlendi'); }); return true;
    case 'sl22afkac': v22SalonAfkModal(S.sl22Pm==='50/10'?50:25); return true;
    case 'sl22afkok': v22SalonAfkBitir(true); return true;
+   // v22 Faz 8: Kurum / Kurs Yönetimi eylemleri
+   case 'kr22modtog': { const on=el.dataset.on==='1'; btnBusy(el,true); call('kurumModuAyarla',on).then(r=>{ D.v21=D.v21||{}; D.v21.kurumModu=!!r.kurumModu; render(); toast(r.kurumModu?'🏛️ Kurum Modu açıldı':'Kurum Modu kapatıldı'); }).catch(()=>btnBusy(el,false)); return true; }
+   case 'kr22etutekle': {
+     const o={tarih:$('#et22-tr').value,bas:$('#et22-b').value,bit:$('#et22-e').value,sure:+$('#et22-su').value||30,kontenjan:+$('#et22-k').value||1,ders:$('#et22-d').value.trim()};
+     if(!o.ders){ toast('Ders adını yazın'); return true; }
+     btnBusy(el,true);
+     call('etutSaatKaydet',o).then(()=>{ S.kr22Etut=null; render(); toast('✅ Etüt saati açıldı'); }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'kr22etutal': {
+     const istek=prompt('Bu etütte ne çalışmak istiyorsun? (Ders / Konu)');
+     if(!istek||!istek.trim()) return true;
+     call('etutAl',id,istek.trim()).then(()=>{ S.kr22Etut=null; render(); toast('✅ Etüt kaydın alındı!'); }).catch(()=>{});
+     return true;
+   }
+   case 'kr22etutiptal': call('etutIptal',id).then(()=>{ S.kr22Etut=null; render(); toast('Etüt kaydı iptal edildi'); }).catch(()=>{}); return true;
+   case 'kr22sure': if($('#so22-su')) $('#so22-su').value=el.dataset.v; document.querySelectorAll('.so22-sb').forEach(b=>b.classList.toggle('on',b.dataset.v===el.dataset.v)); return true;
+   case 'kr22odevver': {
+     const o={sube:$('#so22-sb').value.trim(),ders:$('#so22-d').value.trim(),konu:$('#so22-k').value.trim(),aciklama:$('#so22-a').value.trim(),teslim:$('#so22-t').value,sureDk:+$('#so22-su').value||30};
+     if(!o.sube||!o.ders||!o.konu){ toast('Şube, ders ve konu gerekli'); return true; }
+     btnBusy(el,true);
+     call('subeOdevVer',o).then(r=>{ S.kr22Odev=null; render(); toast('✅ Ödev '+r.ogrenciSayisi+' öğrencinin haftalık planına eklendi'); }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'kr22odevdurum': {
+     const odevId=el.dataset.oid, sid2=el.dataset.sid, dur=el.dataset.d;
+     call('subeOdevDurumKaydet',odevId,[{sid:sid2,durum:dur}]).then(()=>{ S.kr22Odev=null; render(); toast('✅ Güncellendi'); }).catch(()=>{});
+     return true;
+   }
+   case 'kr22odevhepsi': {
+     const odevId=id, ov=(S.kr22Odev&&S.kr22Odev.odevler||[]).find(x=>x.id===odevId); if(!ov) return true;
+     call('subeOdevDurumKaydet',odevId,(ov.durumlar||[]).map(x=>({sid:x.sid,durum:'yapti'}))).then(()=>{ S.kr22Odev=null; render(); toast('✅ Hepsi Yaptı olarak işaretlendi'); }).catch(()=>{});
+     return true;
+   }
+   case 'kr22yokset': S.kr22YokDraft=S.kr22YokDraft||{}; S.kr22YokDraft[el.dataset.sid]=el.dataset.d; render(); return true;
+   case 'kr22yokhepsi': {
+     S.kr22YokDraft=S.kr22YokDraft||{};
+     ((S.kr22Yok&&S.kr22Yok.ogrenciler)||[]).forEach(x=>{ S.kr22YokDraft[x.sid]='geldi'; });
+     render(); toast('✅ Herkes Geldi işaretlendi; gelmeyenleri değiştirip kaydedin'); return true;
+   }
+   case 'kr22yokkaydet': {
+     const list=((S.kr22Yok&&S.kr22Yok.ogrenciler)||[]).map(x=>({sid:x.sid,durum:(S.kr22YokDraft&&S.kr22YokDraft[x.sid])||x.durum||'geldi'}));
+     const sb=S.kr22YokSube||((D&&D.v21&&D.v21.subeler&&D.v21.subeler[0])||'');
+     const dr=($('#yk22-d')&&$('#yk22-d').value.trim())||'Genel';
+     const tr=($('#yk22-t')&&$('#yk22-t').value)||D.today.iso;
+     btnBusy(el,true);
+     call('dersYoklamaKaydet',tr,sb,dr,list).then(r=>{
+       btnBusy(el,false); S.kr22YokGelmeyen=r.gelmeyenler||[]; S.kr22Yok=null; render();
+       toast('✅ Yoklama kaydedildi'+(S.kr22YokGelmeyen.length?' · '+S.kr22YokGelmeyen.length+' gelmeyen için veli uyarısı hazır':''));
+     }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'kr22progparse': v22ProgMetinCoz($('#kp22-txt')?$('#kp22-txt').value:''); return true;
+   case 'kr22progkaydet': {
+     const rows=v22ProgTabloOku();
+     btnBusy(el,true);
+     call('kurumProgramKaydet',rows,'genel').then(r=>{ S.kr22Prog=null; S.kr22ProgDraft=null; render(); toast('✅ '+r.adet+' ders programı satırı kaydedildi'); }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'kr22denekle': {
+     const ad=$('#kd22-ad').value.trim(), tr=$('#kd22-tr').value||D.today.iso, tur=$('#kd22-tur').value||'LGS';
+     if(!ad){ toast('Deneme adını yazın'); return true; }
+     btnBusy(el,true);
+     call('kurumDenemeKaydet',{ad,tarih:tr,tur}).then(()=>{ S.kr22Den=null; render(); toast('✅ Kurum denemesi oluşturuldu (taslak)'); }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'kr22denyukle': {
+     const raw=($('#kd22-csv-'+id)&&$('#kd22-csv-'+id).value.trim())||''; if(!raw){ toast('CSV/Excel satırlarını yapıştırın'); return true; }
+     const lines=raw.split(/\r?\n/).filter(Boolean);
+     const sonuclar=lines.map(ln=>{
+       const p=ln.split(/[;,\t]/).map(x=>x.trim());
+       const st=STUDENTS.find(s2=>s2.kod===p[0]||s2.id===p[0]||s2.ad.toLocaleLowerCase('tr')===String(p[0]||'').toLocaleLowerCase('tr'));
+       return st?{sid:st.id,net:parseFloat(p[1])||0,puan:parseFloat(p[2])||0}:null;
+     }).filter(Boolean);
+     if(!sonuclar.length){ toast('Eşleşen öğrenci bulunamadı (kod veya ad soyad kullanın)'); return true; }
+     btnBusy(el,true);
+     call('kurumDenemeSonucYukle',id,sonuclar).then(r=>{ S.kr22Den=null; render(); toast('📥 '+r.yuklenen+' öğrenci sonucu yüklendi'); }).catch(()=>btnBusy(el,false));
+     return true;
+   }
+   case 'kr22denacikla': {
+     const ac=el.dataset.ac==='1';
+     btnBusy(el,true);
+     call('kurumDenemeAcikla',id,ac).then(r=>{ S.kr22Den=null; S.kr22DenVeli=r.veliBildirim||[]; render(); toast(ac?'📢 Sonuçlar öğrenci ve velilere açıklandı!':'Sonuçlar gizlendi'); }).catch(()=>btnBusy(el,false));
+     return true;
+   }
   }
   return false;
 }
@@ -8253,6 +8354,9 @@ document.addEventListener('change',e=>{
     return;
   }
   if(t.id==='rp-ay'){ raporModal15(S.rpSid,t.value); return; }
+  if(t.id==='sn22-sb'){ S.kr22SinifSube=t.value; S.kr22Sinif=null; render(); return; }
+  if(t.id==='yk22-sb'){ S.kr22YokSube=t.value; S.kr22Yok=null; S.kr22YokDraft={}; render(); return; }
+  if(t.id==='kp22-pdf'){ const f=t.files&&t.files[0]; if(f) v22PdfOku(f); return; }
 });
 /* v22 Faz 5: Kart Modu klavye ve mobil kaydırma (swipe) */
 document.addEventListener('keydown',e=>{
@@ -8300,7 +8404,7 @@ document.addEventListener('keydown',e=>{
    ===================================================================== */
 const API_V16=16;
 const newApi16=()=>!!(D&&+D.apiV>=API_V16);
-const V16_KOC_VIEWS=['kurum','islem','onkayit','banka21'];
+const V16_KOC_VIEWS=['kurum','islem','onkayit','banka21','etut22','subeodev22','yoklama22','sinifim22','program22','kdeneme22'];
 const V16_STU_VIEWS=['akilli','ipucu'];
 const K16={ak:{}};
 const e16=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8341,12 +8445,23 @@ function kvkkBelgeMetni16(r){
 function planOku16(rows){return rows.map(x=>({gun:+x.gun,saat:String(x.saat||''),ders:String(x.ders||'').trim(),konu:String(x.konu||'').trim(),metin:String(x.metin||'').trim(),soru:+x.soru||0,sure:+x.sure||0})).filter(x=>x.ders||x.konu||x.metin)}
 
 /* ---------- menü / görünüm kancaları ---------- */
+function v22KurumAcik(){ return !!(D&&D.v21&&D.v21.kurumModu); }
 function v16Nav(nav,s,coach,parent){
   if(!newApi16()) return;
   const ad=(after,item)=>{const i=nav.findIndex(n=>n[0]===after);nav.splice(i<0?nav.length:i+1,0,item)};
-  if(coach&&!s){ if(isAdmin()){ ad('panel',['kurum','Kurum Paneli',ICON.panel]); nav.push(['onkayit','Ön Kayıt & Hikâyeler',ICON.edit]); } ad('panel',['banka21','Program Bankası',ICON.book]); nav.push(['islem','İşlem Geçmişi',ICON.search]); }
+  if(coach&&!s){
+    if(isAdmin()){ ad('panel',['kurum','Kurum Paneli',ICON.panel]); nav.push(['onkayit','Ön Kayıt & Hikâyeler',ICON.edit]); }
+    ad('panel',['banka21','Program Bankası',ICON.book]);
+    if(v22KurumAcik()){
+      nav.push(['etut22','Etütler','🗓️'],['subeodev22','Şube Ödevleri','📚'],['yoklama22','Ders Yoklaması','📸'],['sinifim22','Sınıfım','🏫'],['program22','Kurum Ders Programı','📅'],['kdeneme22','Kurum Denemeleri','🏆']);
+    }
+    nav.push(['islem','İşlem Geçmişi',ICON.search]);
+  }
   if(coach&&s&&!parent) ad('hafta',['akilli','Akıllı Plan & Veli Mesajı',ICON.target]);
-  if(S.role==='ogr'&&s) ad('yanlis',['ipucu','İpucu Asistanı',ICON.q]);
+  if(S.role==='ogr'&&s){
+    ad('yanlis',['ipucu','İpucu Asistanı',ICON.q]);
+    if(v22KurumAcik()) nav.push(['etutal22','Etüt Al','🗓️'],['subeprog22','Şube Programım','📅']);
+  }
 }
 function v16View(){
   if(!newApi16()) return null;
@@ -8356,6 +8471,14 @@ function v16View(){
     if(S.view==='banka21') return typeof v21BankaHTML==='function'?v21BankaHTML():null;
     if(S.view==='islem') return islemHTML16();
     if(S.view==='onkayit') return isAdmin()?onKayitHTML16():null;
+    if(v22KurumAcik()){
+      if(S.view==='etut22') return v22EtutHTML(true,null);
+      if(S.view==='subeodev22') return v22SubeOdevHTML();
+      if(S.view==='yoklama22') return v22YoklamaHTML();
+      if(S.view==='sinifim22') return v22SinifimHTML();
+      if(S.view==='program22') return v22ProgramHTML(true,null);
+      if(S.view==='kdeneme22') return v22KurumDenemeHTML();
+    }
   }
   if(s&&!S.parentPreview&&S.role!=='veli'&&V16_STU_VIEWS.includes(S.view)){
     if(S.view==='akilli'&&S.role==='koc') return studentHead(s)+akilliHTML16(s);
@@ -8411,7 +8534,9 @@ function kurumHTML16(){
   const yedekCard='<div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px"><div><b>💾 Haftalık Otomatik Drive Yedeği</b><div class="hint" style="margin-top:2px">Son yedek: <b>'+(R.sonYedek&&R.sonYedek.tarih?e16(R.sonYedek.tarih)+' ('+e16(R.sonYedek.ad)+')':'Henüz alınmadı')+'</b> · Her Pazar 03:00 otomatik çalışır (son 12 yedek saklanır).</div></div><button type="button" class="btn sm" data-action="yedek21simdi">💾 Şimdi Yedek Al</button></div>';
   const gm=(D&&D.v21&&D.v21.gemini)||{anahtarVar:false,genelAcik:false,gunLimit:50,bugunKullanim:0};
   const gemCard='<div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;opacity:'+(gm.anahtarVar?'1':'.72')+'"><div><b>🤖 Yapay Zekâ (Gemini) Program Önerileri</b><div class="hint" style="margin-top:2px">'+(gm.anahtarVar?('Durum: <b>'+(gm.genelAcik?'Açık':'Kapalı')+'</b> · Günlük sınır: '+gm.bugunKullanim+'/'+gm.gunLimit+' · Yalnız anonim ders/konu verisi gönderilir.'):'<b>Anahtar tanımlı değil</b> — Apps Script → Proje Ayarları → Komut Dosyası Özellikleri bölümüne <code>GEMINI_API_KEY</code> ekleyin.')+'</div></div><button type="button" class="btn sm '+(gm.genelAcik?'ghost':'')+'" data-action="gem21tog" '+(gm.anahtarVar?'':'disabled')+'>'+(gm.genelAcik?'Kapat':'Aç')+'</button></div>';
-  return head+kpis+yedekCard+gemCard+kt+ot;
+  const kmOn=v22KurumAcik();
+  const kurumModCard='<div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px"><div><b>🏛️ Kurum / Kurs Yönetimi Modu (Etüt, Şube Ödevi, Yoklama, Sınıfım, Ders Programı, Kurum Denemesi)</b><div class="hint" style="margin-top:2px">Durum: <b>'+(kmOn?'Açık — Kurum menüleri aktif':'Kapalı — Bireysel koçluk ekranı sade kalır')+'</b></div></div><button type="button" class="btn sm '+(kmOn?'ghost':'')+'" data-action="kr22modtog" data-on="'+(kmOn?'0':'1')+'">'+(kmOn?'Kurum Modunu Kapat':'🏛️ Kurum Modunu Aç')+'</button></div>';
+  return head+kpis+kurumModCard+yedekCard+gemCard+kt+ot;
 }
 function kurumTabloYenile16(){const R=K16.kurum;if(!R)return;const b=$('#ku-body');if(b)b.innerHTML=kurumSatir16(R);const n=$('#ku-n');if(n)n.textContent=kurumOgrList16(R).length}
 
@@ -9154,6 +9279,7 @@ document.addEventListener('click',e=>{
      const st=STUDENTS.find(x=>x.id===id),p={ad:$('#es-ad').value,sinif:$('#es-s').value,hedef:$('#es-h').value,tel:$('#es-t').value,veliTel:$('#es-v').value,not:$('#es-n').value,aktif:$('#es-a').checked};
      if($('#es-alan')) p.alan=$('#es-alan').value;
      if($('#es-k')) p.kocId=$('#es-k').value;
+     if($('#es-sube')) p.sube=$('#es-sube').value.trim();
      const tdBoxes=document.querySelectorAll('.es-td21');
      if(tdBoxes.length){ p.takipDersleri=[...tdBoxes].filter(x=>x.checked).map(x=>x.value); }
      btnBusy(el,true);call('updateStudent',id,p).then(b=>{Object.assign(st,b);closeModal();loadData().catch(()=>{refreshCoaches();render()});toast('✅ Kaydedildi')}).catch(()=>btnBusy(el,false));break;}
@@ -10574,6 +10700,165 @@ setInterval(()=>{
   if(document.hidden||!S||S.view!=='evde'||!v22F7On('f7_salon')) return;
   v22SalonYukle(true);
 },18000);
+
+/* =====================================================================
+   v22 Faz 8: Kurum / Kurs Yönetimi Modülleri (6-10)
+   ===================================================================== */
+function v22VeliKurumKart(s){
+  if(!v22KurumAcik()) return '';
+  const oz=(D&&D.v21&&D.v21.kurumOzet)||null;
+  if(!oz) return '';
+  const gelmedi=(oz.yoklama||[]).filter(x=>x.durum==='gelmedi').length;
+  const yapti=(oz.odevler||[]).filter(x=>x.durum==='yapti'||x.durum==='teslim').length;
+  return '<div class="card" style="margin-top:12px"><div class="h2">🏛️ Kurum Özeti</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:13px">'
+    +'<span class="badge blue">🗓️ Aktif Etüt: '+oz.etutSayi+'</span>'
+    +'<span class="badge green">📚 Şube Ödevi: '+yapti+'/'+(oz.odevler||[]).length+' tamam</span>'
+    +'<span class="badge '+(gelmedi?'red':'green')+'">📸 Son Yoklamalar: '+(gelmedi?gelmedi+' gün gelmedi':'Devamsızlık yok')+'</span></div></div>';
+}
+
+// Modül 6: Self-Servis Etüt
+function v22EtutHTML(isKoc,s){
+  if(!S.kr22Etut&&!S.kr22EtutL){ S.kr22EtutL=1; API('etutSaatListele',S.token,D.today.iso).then(r=>{S.kr22Etut=r;S.kr22EtutL=0;render()}).catch(()=>{S.kr22EtutL=0}); return '<div class="card loadingbox">Etüt saatleri yükleniyor…</div>'; }
+  const list=(S.kr22Etut&&S.kr22Etut.saatler)||[];
+  const form=isKoc?'<div class="card" style="margin-bottom:12px"><div class="h2">+ Etüt Saati Aç</div>'
+    +'<div class="formrow" style="grid-template-columns:repeat(3,1fr)"><div><label class="f" style="margin-top:0">Tarih</label><input class="inp" id="et22-tr" type="date" value="'+D.today.iso+'"></div><div><label class="f" style="margin-top:0">Başlangıç</label><input class="inp" id="et22-b" type="time" value="16:00"></div><div><label class="f" style="margin-top:0">Bitiş</label><input class="inp" id="et22-e" type="time" value="16:30"></div></div>'
+    +'<div class="formrow" style="grid-template-columns:1fr 1fr 2fr"><div><label class="f">Süre (dk)</label><select class="inp" id="et22-su"><option>20</option><option selected>30</option><option>40</option></select></div><div><label class="f">Kontenjan</label><input class="inp" id="et22-k" type="number" min="1" max="30" value="3"></div><div><label class="f">Ders</label><input class="inp" id="et22-d" placeholder="Örn. Matematik"></div></div>'
+    +'<button type="button" class="btn sm" style="margin-top:10px" data-action="kr22etutekle">Etüt Saati Aç</button></div>':'';
+  const rows=list.map(x=>{
+    const myKay=!isKoc&&x.kayitlar&&x.kayitlar[0];
+    const dolu=x.dolu>=x.kontenjan;
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap">'
+      +'<div><b>'+esc(x.ders)+'</b> · '+trDate(x.tarih)+' <b>'+esc(x.bas)+'–'+esc(x.bit)+'</b> <span class="badge '+(dolu?'red':'green')+'">'+x.dolu+'/'+x.kontenjan+'</span><div class="hint">👤 '+esc(x.ogretmenAd)+' · '+x.sure+' dk</div>'
+      +(isKoc&&(x.kayitlar||[]).length?x.kayitlar.map(k=>'<div style="font-size:12.5px;margin-top:4px">• <b>'+esc(k.ogrenciAd)+'</b>: '+esc(k.istek)+(k.veliTel&&typeof waLink==='function'?' <a class="btn ghost xs" target="_blank" rel="noopener" href="'+esc(waLink(k.veliTel,'Sayın velimiz, '+k.ogrenciAd+' '+trDate(x.tarih)+' '+x.bas+' '+x.ders+' etütüne kayıt oldu.'))+'">📲 Veli</a>':'')+' <button type="button" class="btn ghost xs" data-action="kr22etutiptal" data-id="'+esc(k.id)+'">İptal</button></div>').join(''):'')
+      +(myKay?'<div class="badge blue" style="margin-top:4px">✓ Kayıtlısın: '+esc(myKay.istek)+'</div>':'')+'</div>'
+      +(!isKoc?(myKay?'<button type="button" class="btn ghost sm" data-action="kr22etutiptal" data-id="'+esc(myKay.id)+'">İptal Et</button>':'<button type="button" class="btn sm" data-action="kr22etutal" data-id="'+esc(x.id)+'"'+(dolu?' disabled':'')+'>'+(dolu?'Dolu':'🗓️ Etüt Al')+'</button>'):'')+'</div>';
+  }).join('')||'<div class="empty" style="padding:18px">Henüz açık etüt saati yok.</div>';
+  return '<div class="pagehead"><div><h1>🗓️ '+(isKoc?'Etüt Saatlerim':'Etüt Al')+'</h1><p>'+(isKoc?'Boş etüt saatlerinizi açın; öğrenciler konu belirterek kayıt olsun.':'Açık etüt saatlerinden birini seçip ne çalışmak istediğini yaz.')+'</p></div></div>'+form+'<div class="card">'+rows+'</div>';
+}
+
+// Modül 7: Şube Bazlı Toplu Ödev & 4'lü Kontrol
+function v22SubeOdevHTML(){
+  if(!S.kr22Odev&&!S.kr22OdevL){ S.kr22OdevL=1; API('subeOdevListele',S.token,'').then(r=>{S.kr22Odev=r;S.kr22OdevL=0;render()}).catch(()=>{S.kr22OdevL=0}); return '<div class="card loadingbox">Şube ödevleri yükleniyor…</div>'; }
+  const subeler=(D&&D.v21&&D.v21.subeler)||[];
+  const odevler=(S.kr22Odev&&S.kr22Odev.odevler)||[];
+  const form='<div class="card" style="margin-bottom:12px"><div class="h2">+ Şube Ödevi Ver</div>'
+    +'<div class="formrow" style="grid-template-columns:1fr 1fr 1fr"><div><label class="f" style="margin-top:0">Şube</label><input class="inp" id="so22-sb" list="so22-sbl" placeholder="8-A" value="'+esc(subeler[0]||'')+'"><datalist id="so22-sbl">'+subeler.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></div>'
+    +'<div><label class="f" style="margin-top:0">Ders</label><input class="inp" id="so22-d" placeholder="Matematik"></div><div><label class="f" style="margin-top:0">Teslim Tarihi</label><input class="inp" id="so22-t" type="date" value="'+isoAdd(D.today.iso,3)+'"></div></div>'
+    +'<div class="formrow" style="grid-template-columns:2fr 1fr"><div><label class="f">Konu</label><input class="inp" id="so22-k" placeholder="Örn. Üslü İfadeler 2 Test"></div><div><label class="f">Tahmini Süre (dk)</label><div style="display:flex;gap:4px;margin-bottom:4px">'+[20,30,45,60].map(v=>'<button type="button" class="chip sm so22-sb'+(v===30?' on':'')+'" data-action="kr22sure" data-v="'+v+'">'+v+' dk</button>').join('')+'</div><input class="inp" id="so22-su" type="number" value="30"></div></div>'
+    +'<label class="f">Açıklama</label><input class="inp" id="so22-a" placeholder="İsteğe bağlı açıklama">'
+    +'<button type="button" class="btn sm" style="margin-top:10px" data-action="kr22odevver">📚 Şubeye Ödev Ver</button></div>';
+  const DUR={yapti:['green','✓ Yaptı'],eksik:['orange','½ Eksik'],yapmadi:['red','✕ Yapmadı'],gec:['blue','⏰ Geç'],teslim:['blue','📩 Teslim'],bekliyor:['','⏳ Bekliyor']};
+  const cards=odevler.map(ov=>'<div class="card" style="margin-bottom:10px"><div class="h2"><span><span class="badge blue">'+esc(ov.sube)+'</span> '+esc(ov.ders)+' · '+esc(ov.konu)+'</span><button type="button" class="btn ghost xs" data-action="kr22odevhepsi" data-id="'+esc(ov.id)+'">✓ Hepsini Yaptı İşaretle</button></div><div class="hint" style="margin-bottom:8px">Teslim: '+trDate(ov.teslim)+' · '+ov.sureDk+' dk'+(ov.aciklama?' · '+esc(ov.aciklama):'')+'</div>'
+    +(ov.durumlar||[]).map(st=>{ const dm=DUR[st.durum]||DUR.bekliyor; return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span><b>'+esc(st.ad)+'</b> <span class="badge '+dm[0]+'">'+dm[1]+'</span></span><div style="display:flex;gap:4px;flex-wrap:wrap">'+[['yapti','Yaptı'],['eksik','Eksik'],['yapmadi','Yapmadı'],['gec','Geç']].map(([k,l])=>'<button type="button" class="btn '+(st.durum===k?'':'ghost ')+'xs" data-action="kr22odevdurum" data-oid="'+esc(ov.id)+'" data-sid="'+esc(st.sid)+'" data-d="'+k+'">'+l+'</button>').join('')+'</div></div>'; }).join('')+'</div>').join('')||'<div class="card empty">Henüz şube ödevi verilmedi.</div>';
+  return '<div class="pagehead"><div><h1>📚 Şube Ödevleri</h1><p>Şubedeki tüm öğrencilerin haftalık planına otomatik ödev düşer; 4’lü kontrol ile takip edilir.</p></div></div>'+form+cards;
+}
+
+// Modül 8: Fotoğraflı Hızlı Yoklama
+function v22YoklamaHTML(){
+  const subeler=(D&&D.v21&&D.v21.subeler)||[];
+  const sb=S.kr22YokSube||(S.kr22YokSube=subeler[0]||'');
+  if(sb&&!S.kr22Yok&&!S.kr22YokL){ S.kr22YokL=1; API('dersYoklamaListele',S.token,D.today.iso,sb,'').then(r=>{S.kr22Yok=r;S.kr22YokL=0;render()}).catch(()=>{S.kr22YokL=0}); return '<div class="card loadingbox">Yoklama listesi yükleniyor…</div>'; }
+  const ogrenciler=(S.kr22Yok&&S.kr22Yok.ogrenciler)||[];
+  const draft=S.kr22YokDraft||{};
+  const top='<div class="card" style="margin-bottom:12px"><div class="formrow" style="grid-template-columns:1fr 1fr 1fr"><div><label class="f" style="margin-top:0">Şube</label><select class="inp" id="yk22-sb">'+subeler.map(x=>'<option value="'+esc(x)+'" '+(x===sb?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div><div><label class="f" style="margin-top:0">Tarih</label><input class="inp" id="yk22-t" type="date" value="'+D.today.iso+'"></div><div><label class="f" style="margin-top:0">Ders</label><input class="inp" id="yk22-d" value="Genel"></div></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost sm" data-action="kr22yokhepsi">✅ Herkes Geldi</button><button type="button" class="btn sm" data-action="kr22yokkaydet">💾 Yoklamayı Kaydet</button></div></div>';
+  const waBox=(S.kr22YokGelmeyen&&S.kr22YokGelmeyen.length)?'<div class="card" style="margin-bottom:12px;border-color:#DC2626"><div class="h2">📲 Gelmeyenler İçin Hazır Veli Uyarıları</div>'+S.kr22YokGelmeyen.map(g=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span><b>'+esc(g.ad)+'</b> · <small>'+esc(g.mesaj)+'</small></span>'+(g.veliTel&&typeof waLink==='function'?'<a class="btn wa xs" target="_blank" rel="noopener" href="'+esc(waLink(g.veliTel,g.mesaj))+'">WhatsApp’ta Aç</a>':'<span class="hint">Veli tel yok</span>')+'</div>').join('')+'</div>':'';
+  const cards='<div class="kr22-ygrid">'+ogrenciler.map(x=>{
+    const cur=draft[x.sid]||x.durum||'';
+    const av=x.foto?'<img src="'+esc(x.foto)+'" alt="">':'<div class="sl22-av">'+esc(String(x.ad||'?').slice(0,2).toUpperCase())+'</div>';
+    return '<div class="kr22-ycard"><div class="kr22-yhead">'+av+'<div><b>'+esc(x.ad)+'</b><div class="hint">'+esc(x.sube)+'</div></div></div>'
+      +'<div class="kr22-ybtns">'+[['geldi','✓ Geldi'],['gelmedi','✕ Gelmedi'],['gec','⏰ Geç'],['izinli','📝 İzinli']].map(([k,l])=>'<button type="button" class="'+(cur===k?'on '+k:'')+'" data-action="kr22yokset" data-sid="'+esc(x.sid)+'" data-d="'+k+'">'+l+'</button>').join('')+'</div></div>';
+  }).join('')+'</div>';
+  return '<div class="pagehead"><div><h1>📸 Fotoğraflı Hızlı Ders Yoklaması</h1><p>Önce “Herkes Geldi”ye dokunup yalnız gelmeyenleri değiştirin.</p></div></div>'+top+waBox+(ogrenciler.length?cards:'<div class="card empty">Seçili şubede öğrenci bulunamadı (Öğrenci düzenlemeden Şube ekleyin).</div>');
+}
+
+// Modül 9: Rehber Öğretmen "Sınıfım" Tek Ekranı
+function v22SinifimHTML(){
+  const allSubeler=isAdmin()?((D&&D.v21&&D.v21.subeler)||[]):((D&&D.v21&&D.v21.rehberSubeler)||[]);
+  const sb=S.kr22SinifSube||(S.kr22SinifSube=allSubeler[0]||'');
+  if(!sb) return '<div class="pagehead"><div><h1>🏫 Sınıfım</h1><p>Rehber öğretmen için şube tek ekran özeti.</p></div></div><div class="card empty">Size atanmış şube bulunamadı.</div>';
+  if((!S.kr22Sinif||S.kr22Sinif.sube!==sb)&&!S.kr22SinifL){ S.kr22SinifL=1; API('getSinifim',S.token,sb).then(r=>{S.kr22Sinif=r;S.kr22SinifL=0;render()}).catch(()=>{S.kr22SinifL=0}); return '<div class="card loadingbox">Sınıfım özeti yükleniyor…</div>'; }
+  const R=S.kr22Sinif; if(!R) return '<div class="card empty">Veri alınamadı.</div>';
+  return '<div class="pagehead"><div><h1>🏫 Sınıfım · '+esc(R.sube)+'</h1><p>Tek istekte 30 günlük devamsızlık, şube ödevleri, haftalık etütler ve son kurum denemesi.</p></div>'
+    +'<select class="inp" id="sn22-sb" style="width:auto">'+allSubeler.map(x=>'<option value="'+esc(x)+'" '+(x===sb?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>'
+    +'<div class="kr22-kpis">'
+      +'<div class="kpi"><small>ÖĞRENCİ</small><b>'+R.ogrenciSayisi+'</b></div>'
+      +'<div class="kpi"><small>30 GÜN ORT. DEVAMSIZLIK</small><b>'+R.devamsizlik.ortGelmedi+'</b></div>'
+      +'<div class="kpi"><small>ÖDEV TAMAMLAMA</small><b>%'+R.odev.oran+'</b><span>'+R.odev.yapilan+'/'+R.odev.toplam+'</span></div>'
+      +'<div class="kpi"><small>BU HAFTA ETÜT</small><b>'+R.etut.alinan+'</b><span>'+R.etut.bos+' boş</span></div></div>'
+    +(R.sonDeneme?'<div class="card" style="margin-bottom:12px"><div class="h2">🏆 Son Kurum Denemesi: '+esc(R.sonDeneme.ad)+'</div><p class="sub">Tarih: '+trDate(R.sonDeneme.tarih)+' · Katılım: '+R.sonDeneme.katilim+' · Şube Ortalama Net: <b>'+R.sonDeneme.ortNet+'</b></p></div>':'')
+    +'<div class="card"><div class="h2">📋 Öğrenci Bazında 30 Gün Devamsızlık</div>'
+    +(R.devamsizlik.liste||[]).map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><button type="button" class="btn ghost xs" data-action="openstu" data-id="'+esc(x.sid)+'">'+esc(x.ad)+'</button><span><span class="badge '+(x.gelmedi?'red':'green')+'">'+x.gelmedi+' gelmedi</span> <span class="badge orange">'+x.gec+' geç</span></span></div>').join('')+'</div>';
+}
+
+// Modül 10.1: PDF'ten Kurum Ders Programı
+async function v22PdfOku(file){
+  try{
+    const buf=await file.arrayBuffer();
+    const txt=new TextDecoder('latin1').decode(buf);
+    const matches=[...txt.matchAll(/\(([^()]{2,80})\)\s*Tj/g)].map(m=>m[1].replace(/\\([()\\])/g,'$1')).join('\n');
+    if(!matches.trim()){ toast('⚠ Metin çıkarılamadı — metin seçilebilen PDF yükleyin veya satırları aşağıya yapıştırın.'); return; }
+    if($('#kp22-txt')) $('#kp22-txt').value=matches;
+    v22ProgMetinCoz(matches);
+  }catch(e){ toast('⚠ PDF okunamadı; metin seçilebilen PDF yükleyin.'); }
+}
+function v22ProgMetinCoz(txt){
+  const lines=String(txt||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const gunMap={pzt:0,pazartesi:0,sal:1,salı:1,çar:2,çarşamba:2,per:3,perşembe:3,cum:4,cuma:4,cmt:5,cumartesi:5,paz:6,pazar:6};
+  const out=[];
+  lines.forEach(ln=>{
+    const p=ln.split(/[;,\t|]/).map(x=>x.trim());
+    if(p.length>=4){
+      const gKey=String(p[0]).toLocaleLowerCase('tr');
+      const g=Object.prototype.hasOwnProperty.call(gunMap,gKey)?gunMap[gKey]:(parseInt(p[0],10)||0);
+      out.push({gun:Math.max(0,Math.min(6,g)),saat:p[1]||'09:00',sube:p[2]||'8-A',ders:p[3]||'',ogretmenId:p[4]||''});
+    }
+  });
+  S.kr22ProgDraft=out.length?out:[{gun:0,saat:'09:00',sube:'8-A',ders:'Matematik',ogretmenId:''}];
+  render(); toast('📋 '+S.kr22ProgDraft.length+' satır önizlemeye alındı — düzenleyip onaylayın');
+}
+function v22ProgTabloOku(){
+  const rows=[];
+  document.querySelectorAll('.kp22-r').forEach(tr=>{
+    rows.push({
+      gun:+tr.querySelector('.kp-g').value||0,
+      saat:tr.querySelector('.kp-s').value.trim(),
+      sube:tr.querySelector('.kp-sb').value.trim(),
+      ders:tr.querySelector('.kp-d').value.trim(),
+      ogretmenId:tr.querySelector('.kp-o').value.trim()
+    });
+  });
+  return rows.filter(r=>r.sube&&r.ders);
+}
+function v22ProgramHTML(isKoc,s){
+  if(!S.kr22Prog&&!S.kr22ProgL){ S.kr22ProgL=1; API('kurumProgramGetir',S.token,{}).then(r=>{S.kr22Prog=r;S.kr22ProgL=0;render()}).catch(()=>{S.kr22ProgL=0}); return '<div class="card loadingbox">Ders programı yükleniyor…</div>'; }
+  const rows=(S.kr22Prog&&S.kr22Prog.satirlar)||[];
+  const imp=isKoc&&isAdmin()?'<div class="card" style="margin-bottom:12px"><div class="h2">📥 PDF / Metin Ders Programı İçe Aktar</div>'
+    +'<p class="hint">Metin seçilebilen PDF yükleyin veya satırları (<code>Gün;Saat;Şube;Ders;ÖğretmenID</code>) yapıştırın; önizlemede düzenleyip onaylayın.</p>'
+    +'<input type="file" id="kp22-pdf" accept="application/pdf" style="margin:6px 0">'
+    +'<textarea class="inp" id="kp22-txt" rows="3" placeholder="Pazartesi;09:00;8-A;Matematik;c1"></textarea>'
+    +'<button type="button" class="btn ghost sm" style="margin-top:6px" data-action="kr22progparse">Önizle</button>'
+    +(S.kr22ProgDraft?('<div style="margin-top:10px;overflow-x:auto"><table class="xt"><thead><tr><th>Gün</th><th>Saat</th><th>Şube</th><th>Ders</th><th>Öğretmen</th></tr></thead><tbody>'
+      +S.kr22ProgDraft.map(r=>'<tr class="kp22-r"><td><select class="inp kp-g">'+DAYFULL.map((d,i)=>'<option value="'+i+'" '+(i===r.gun?'selected':'')+'>'+d+'</option>').join('')+'</select></td><td><input class="inp kp-s" value="'+esc(r.saat)+'"></td><td><input class="inp kp-sb" value="'+esc(r.sube)+'"></td><td><input class="inp kp-d" value="'+esc(r.ders)+'"></td><td><input class="inp kp-o" value="'+esc(r.ogretmenId)+'"></td></tr>').join('')
+      +'</tbody></table><button type="button" class="btn sm" style="margin-top:8px" data-action="kr22progkaydet">✅ Onayla ve Programı Kaydet</button></div>'):'')+'</div>':'';
+  const tbl=rows.length?'<div class="card"><div class="h2">📅 Haftalık Program</div>'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span><b>'+DAYFULL[r.gun]+' '+esc(r.saat)+'</b> · <span class="badge blue">'+esc(r.sube)+'</span> '+esc(r.ders)+'</span><small class="hint">👤 '+esc(r.ogretmenAd)+'</small></div>').join('')+'</div>':'<div class="card empty">Henüz ders programı eklenmedi.</div>';
+  return '<div class="pagehead"><div><h1>📅 '+(isKoc?'Kurum Ders Programı':'Şube Programım')+'</h1></div></div>'+imp+tbl;
+}
+
+// Modül 10.2: Toplu Kurum Denemesi
+function v22KurumDenemeHTML(){
+  if(!S.kr22Den&&!S.kr22DenL){ S.kr22DenL=1; API('kurumDenemeListele',S.token).then(r=>{S.kr22Den=r;S.kr22DenL=0;render()}).catch(()=>{S.kr22DenL=0}); return '<div class="card loadingbox">Kurum denemeleri yükleniyor…</div>'; }
+  const list=(S.kr22Den&&S.kr22Den.denemeler)||[];
+  const form='<div class="card" style="margin-bottom:12px"><div class="h2">+ Yeni Kurum Denemesi</div>'
+    +'<div class="formrow" style="grid-template-columns:2fr 1fr 1fr"><div><label class="f" style="margin-top:0">Deneme Adı</label><input class="inp" id="kd22-ad" placeholder="Örn. Ocak Kurum LGS-1"></div><div><label class="f" style="margin-top:0">Tarih</label><input class="inp" id="kd22-tr" type="date" value="'+D.today.iso+'"></div><div><label class="f" style="margin-top:0">Tür</label><select class="inp" id="kd22-tur"><option>LGS</option><option>TYT</option><option>AYT</option></select></div></div>'
+    +'<button type="button" class="btn sm" style="margin-top:8px" data-action="kr22denekle">Oluştur (Taslak)</button></div>';
+  const cards=list.map(d=>'<div class="card" style="margin-bottom:12px"><div class="h2"><span>🏆 '+esc(d.ad)+' <span class="badge">'+esc(d.tur)+'</span> <span class="badge '+(d.aciklandi?'green':'orange')+'">'+(d.aciklandi?'📢 Açıklandı':'🔒 Taslak (Öğrenci Görmez)')+'</span></span>'
+    +'<button type="button" class="btn '+(d.aciklandi?'ghost ':'')+'sm" data-action="kr22denacikla" data-id="'+esc(d.id)+'" data-ac="'+(d.aciklandi?'0':'1')+'">'+(d.aciklandi?'Gizle':'📢 Sonuçları Açıkla')+'</button></div>'
+    +'<div style="margin:8px 0"><label class="f" style="margin-top:0">Toplu Sonuç Yükle (CSV: <code>ÖğrenciKodu;Net;Puan</code>)</label><textarea class="inp" id="kd22-csv-'+esc(d.id)+'" rows="2" placeholder="ALI1;77.5;445.2"></textarea><button type="button" class="btn ghost xs" style="margin-top:4px" data-action="kr22denyukle" data-id="'+esc(d.id)+'">📥 Sonuçları Yükle</button></div>'
+    +(d.sonuclar&&d.sonuclar.length?'<div style="margin-top:8px">'+d.sonuclar.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px"><span><b>#'+x.genelSira+'</b> '+esc(x.ad)+' <small>('+(x.sube||'—')+' · Şube #'+x.subeSira+')</small></span><b>'+x.net+' net · '+x.puan+' puan</b></div>').join('')+'</div>':'<div class="hint">Henüz sonuç yüklenmedi.</div>')+'</div>').join('')||'<div class="card empty">Henüz kurum denemesi yok.</div>';
+  return '<div class="pagehead"><div><h1>🏆 Kurum Denemeleri</h1><p>Toplu sonuç yükleyin, kurum ve şube sıralamalarını görün, tek tıkla öğrenci ve velilere açıklayın.</p></div></div>'+form+cards;
+}
 document.addEventListener('input',e=>{
   const t=e.target; if(!t||(!t.classList.contains('lgs22-sl')&&!t.classList.contains('lgs22-num'))) return;
   const k=t.dataset.k, d=LGS22_DERS.find(x=>x.k===k); if(!d) return;
