@@ -3057,6 +3057,14 @@ body[data-role="koc"] .v19-shell[data-v19="radar"] .v19-card{border-top:3px soli
 .scard-menu button{width:100%;text-align:left;background:transparent;border:none;color:inherit;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
 .scard-menu button:hover,.scard-menu button:focus-visible{background:var(--role-soft,#EEF2FF);outline:none}
 html[data-theme="dark"] .scard-menu{background:#181D27;color:#F3F4F6;border-color:rgba(255,255,255,.14)}
+/* v22 Faz 3: Liderlik LGS / YKS / Karma sekmeleri */
+.lider22-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;width:100%}
+.lider22-tabs{display:inline-flex;gap:3px;padding:2px;border-radius:10px;background:rgba(15,23,42,.08);border:1px solid var(--line,rgba(15,23,42,.12))}
+.lider22-tab{border:none;background:transparent;color:var(--ink,#1E293B);font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.lider22-tab[aria-selected="true"]{background:var(--role-accent,#6D28D9);color:var(--btn-ink,#FFFFFF)}
+html[data-theme="dark"] .lider22-tabs{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] .lider22-tab{color:#E5E7EB}
+html[data-theme="dark"] .lider22-tab[aria-selected="true"]{color:var(--btn-ink,#FFFFFF)}
 
 </style>
 </head>
@@ -9368,6 +9376,15 @@ function v18Action(a,el,s,id,e){
       if(menu&&!wasOpen){ menu.classList.add('open'); el.setAttribute('aria-expanded','true'); }
       return true;
     }
+    case 'lider22sekme': {
+      const t=el.dataset.t||'karma';
+      if(['lgs','yks','karma'].includes(t)){ try{localStorage.setItem('kh_lider_sekme',t);}catch(_){} render(); }
+      return true;
+    }
+    case 'lider22tum': {
+      if(typeof v22LiderTumModal==='function') v22LiderTumModal();
+      return true;
+    }
   }
   return false;
 }
@@ -10796,22 +10813,52 @@ function v20GamifyTopHTML(s,coach,parent){
       ${parent?'':`<div class="v20-gbadges">${bHtml}</div>`}
     </section>`;
   }
-  if(coach&&Array.isArray(STUDENTS)&&STUDENTS.length){
-    const stats=STUDENTS.map(st=>({ad:st.ad,g:calcGamify(st)})).sort((a,b)=>b.g.xp-a.g.xp);
+  if(coach&&Array.isArray(STUDENTS)){
+    const multi=typeof isAdmin==='function'&&isAdmin()&&((D&&D.coaches)||[]).length>1;
+    const havuz=STUDENTS.filter(st=>st&&st.aktif&&!st.ornek&&(!multi||!S.kocF||st.kocId===S.kocF));
+    let sekme='karma';
+    try{ const sv=localStorage.getItem('kh_lider_sekme'); if(sv==='lgs'||sv==='yks'||sv==='karma') sekme=sv; }catch(_){}
+    const grup=sekme==='lgs'?havuz.filter(st=>st.tur==='LGS'):sekme==='yks'?havuz.filter(st=>st.tur==='YKS'):havuz;
+    const stats=grup.map(st=>({id:st.id,ad:st.ad,tur:st.tur,g:calcGamify(st)})).sort((a,b)=>b.g.xp-a.g.xp);
     const top=stats.slice(0,3);
-    const avgXp=Math.round(stats.reduce((a,x)=>a+x.g.xp,0)/stats.length);
+    const avgXp=stats.length?Math.round(stats.reduce((a,x)=>a+x.g.xp,0)/stats.length):0;
     const avgLvl=Math.max(1,Math.floor(avgXp/150)+1);
-    const scene=v20SceneHTML(null,true,{lvl:avgLvl,xp:avgXp,streak:Math.max(...stats.map(x=>x.g.streak),0),done:stats.reduce((a,x)=>a+x.g.done,0),pct:Math.round((avgXp%150)/1.5)},lang);
+    const lbl={lgs:'LGS',yks:'YKS',karma:'Karma'}[sekme];
+    const scene=v20SceneHTML(null,true,{lvl:avgLvl,xp:avgXp,streak:stats.length?Math.max(...stats.map(x=>x.g.streak),0):0,done:stats.reduce((a,x)=>a+x.g.done,0),pct:Math.round((avgXp%150)/1.5)},lang);
+    const tabsHtml=`<div class="lider22-tabs" role="tablist" aria-label="Liderlik grubu">${[['lgs','LGS'],['yks','YKS'],['karma','Karma']].map(([k,t])=>`<button type="button" class="lider22-tab" role="tab" aria-selected="${sekme===k?'true':'false'}" tabindex="${sekme===k?'0':'-1'}" data-action="lider22sekme" data-t="${k}">${t}</button>`).join('')}</div>`;
+    const leadHtml=top.length?top.map((x,i)=>`<span class="v20-glead">${['🥇','🥈','🥉'][i]} ${esc(x.ad)} · Sv.${x.g.lvl} (${x.g.xp})</span>`).join('')+(stats.length>3?`<button type="button" class="btn ghost xs" data-action="lider22tum" style="padding:3px 8px;font-size:11.5px">Tümünü gör (${stats.length})</button>`:''):`<span class="hint" style="font-size:12.5px">Bu grupta aktif öğrenci yok.</span>`;
     return `<section class="v20-gbar v20-gcoachtop v20-lang-${lang}" aria-label="Haftalık oyunlaştırma özeti">
       ${scene}
-      <div class="v20-gmain">
-        <div class="v20-glvl"><b>🎮 Liderlik</b><span>Ort. ${avgXp} XP</span></div>
-        <div class="v20-gleaders">${top.map((x,i)=>`<span class="v20-glead">${['🥇','🥈','🥉'][i]} ${esc(x.ad)} · Sv.${x.g.lvl} (${x.g.xp})</span>`).join('')}</div>
+      <div class="v20-gmain" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div class="lider22-head">
+          <div class="v20-glvl" style="flex-direction:row;align-items:center;gap:8px"><b>🎮 Liderlik · ${lbl}</b><span>Ort. ${avgXp} XP</span></div>
+          ${tabsHtml}
+        </div>
+        <div class="v20-gleaders">${leadHtml}</div>
       </div>
     </section>`;
   }
   return '';
 }
+function v22LiderTumModal(){
+  const multi=typeof isAdmin==='function'&&isAdmin()&&((D&&D.coaches)||[]).length>1;
+  const havuz=STUDENTS.filter(st=>st&&st.aktif&&!st.ornek&&(!multi||!S.kocF||st.kocId===S.kocF));
+  let sekme='karma';
+  try{ const sv=localStorage.getItem('kh_lider_sekme'); if(sv==='lgs'||sv==='yks'||sv==='karma') sekme=sv; }catch(_){}
+  const grup=sekme==='lgs'?havuz.filter(st=>st.tur==='LGS'):sekme==='yks'?havuz.filter(st=>st.tur==='YKS'):havuz;
+  const stats=grup.map(st=>({id:st.id,ad:st.ad,tur:st.tur,g:calcGamify(st)})).sort((a,b)=>b.g.xp-a.g.xp);
+  const lbl={lgs:'LGS',yks:'YKS',karma:'Karma'}[sekme];
+  modal(`<h3>🎮 Liderlik · ${lbl} (${stats.length} öğrenci)</h3><div style="max-height:55vh;overflow:auto">${stats.map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)"><span><b>${i+1}.</b> ${esc(x.ad)} <span class="tag ${x.tur==='LGS'?'lgs':''}">${esc(x.tur)}</span></span><span>Sv.${x.g.lvl} · <b>${x.g.xp} XP</b></span></div>`).join('')||'<div class="empty">Bu grupta aktif öğrenci yok.</div>'}</div><div class="btns" style="margin-top:12px"><button class="btn ghost" data-action="ovclose">Kapat</button></div>`);
+}
+document.addEventListener('keydown',e=>{
+  const t=e.target; if(!t||!t.classList||!t.classList.contains('lider22-tab')) return;
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
+  e.preventDefault();
+  const order=['lgs','yks','karma'], i=order.indexOf(t.dataset.t), nxt=order[(i+(e.key==='ArrowRight'?1:2))%3];
+  try{localStorage.setItem('kh_lider_sekme',nxt);}catch(_){}
+  render();
+  setTimeout(()=>{ const nb=document.querySelector('.lider22-tab[data-t="'+nxt+'"]'); if(nb) nb.focus(); },20);
+});
 function v20FloatXP(ev,text){
   if(!v20GamifyOn()) return;
   const el=document.createElement('div');
