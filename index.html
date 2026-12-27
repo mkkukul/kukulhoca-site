@@ -3112,6 +3112,32 @@ html[data-theme="dark"] .lider22-tab[aria-selected="true"]{color:var(--btn-ink,#
 @media (prefers-reduced-motion:reduce){.yl22-card{transition:none!important}}
 @media (max-width:460px){.yl22-deck{max-width:calc(100% - 16px)}.yl22-scene,.yl22-card{min-height:430px}.yl22-acts{grid-template-columns:1fr}}
 
+/* v22 Faz 6: Günlük "Bugün" Widget Ekranı */
+.w22-shell{min-height:100vh;background:var(--bg);color:var(--ink);display:flex;justify-content:center;padding:14px 12px 24px;box-sizing:border-box}
+.w22-box{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.w22-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.w22-head h1{margin:0;font-size:18px;line-height:1.25}
+.w22-head p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+.w22-pcard{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.w22-prow{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:6px}
+.w22-pbar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.w22-pbar i{display:block;height:100%;background:var(--role-accent,#2563EB);border-radius:999px;transition:width .25s}
+.w22-list{display:flex;flex-direction:column;gap:8px}
+.w22-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;color:var(--ink);transition:border-color .15s,background .15s}
+.w22-item:hover{border-color:var(--role-accent,#2563EB)}
+.w22-item.done{opacity:.68}
+.w22-item.done .w22-tname{text-decoration:line-through}
+.w22-item .cb{width:24px;height:24px;border-radius:8px;border:2px solid var(--role-accent,#2563EB);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;font-size:14px;background:transparent;color:#fff}
+.w22-item.done .cb{background:var(--role-accent,#2563EB);color:#fff}
+.w22-body{flex:1;min-width:0}
+.w22-tname{font-weight:800;font-size:14px;line-height:1.3;word-break:break-word}
+.w22-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;font-size:12px;color:var(--mute);align-items:center}
+.w22-time{font-weight:800;font-size:12.5px;color:var(--role-accent,#2563EB);flex-shrink:0}
+.w22-acts{display:flex;flex-wrap:wrap;gap:8px}
+.w22-acts .btn{flex:1;min-width:140px;justify-content:center}
+.w22-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;color:var(--mute)}
+.w22-note{font-size:11.5px;color:var(--mute);line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px dashed var(--line)}
+
 </style>
 </head>
 <body>
@@ -3216,6 +3242,7 @@ window.KH_CONFIG = {
     });
     var b = { k: String(q.k || '').slice(0, 40), r: String(q.r || '').slice(0, 10) };
     if (q.saat != null && /^\d{1,2}$/.test(q.saat)) b.saat = +q.saat;
+    if (q.view === 'widget' || q.v === 'widget') b.view = 'widget';
     return b;
   }
 
@@ -3374,7 +3401,7 @@ const store={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},
 let D=null, STUDENTS=[], EXAMS={}, TODAY_IDX=0, MONDAY=new Date();
 const isAdmin=()=>!!(D&&D.me&&D.me.admin&&D.coaches);
 const coachName=id=>{const c=(D&&D.coaches||[]).find(x=>x.id===id);return c?c.ad:''};
-const S={kocF:'',token:store.get('kh_token'),role:null,loginTab:['koc','ogr','veli'].includes(BOOTD.r)?BOOTD.r:'ogr',sid:null,view:'panel',day:0,dTur:null,konuDers:null,filter:'hepsi',q:'',parentPreview:false};
+const S={kocF:'',token:store.get('kh_token'),role:null,loginTab:['koc','ogr','veli'].includes(BOOTD.r)?BOOTD.r:'ogr',sid:null,view:BOOTD.view==='widget'?'widget':'panel',wantWidget:BOOTD.view==='widget',day:0,dTur:null,konuDers:null,filter:'hepsi',q:'',parentPreview:false};
 const stu=()=>STUDENTS.find(s=>s.id===S.sid);
 let charts=[],nsTur='YKS',nsAlan='Sayısal';
 const nowHour=()=>BOOTD.saat!=null?+BOOTD.saat:new Date().getHours();
@@ -3382,7 +3409,7 @@ const isoAdd=(iso,n)=>{const p=String(iso).split('-').map(Number);return new Dat
 const isoDate=iso=>{const p=String(iso).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
 const mondayOf=iso=>{const d=isoDate(iso);return isoAdd(iso,-((d.getDay()+6)%7))};
 const trDate=iso=>{const d=isoDate(iso);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
-const VIEWS=['anasayfa','hafta','deneme','gelisim','soru','konu','kaynak','analiz','kitap','mesaj','evde','katalog','netanaliz','yanlis','hedef','akilli','ipucu'];   /* v15-v19 */
+const VIEWS=['anasayfa','widget','hafta','deneme','gelisim','soru','konu','kaynak','analiz','kitap','mesaj','evde','katalog','netanaliz','yanlis','hedef','akilli','ipucu'];   /* v15-v22 */
 const dateOf=i=>new Date(MONDAY.getFullYear(),MONDAY.getMonth(),MONDAY.getDate()+i);
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const daysAgo=n=>isoOf(new Date(MONDAY.getFullYear(),MONDAY.getMonth(),MONDAY.getDate()+TODAY_IDX-n));
@@ -3392,7 +3419,8 @@ const fmt2=iso=>{const p=String(iso).split('-').map(Number);return p[2]+' '+MONT
 function applyData(){
   EXAMS=D.exams; STUDENTS=D.students; S.role=D.role; TODAY_IDX=D.today.idx;
   const p=D.today.monday.split('-').map(Number); MONDAY=new Date(p[0],p[1]-1,p[2]);
-  if(S.role!=='koc'){ S.sid=STUDENTS[0]&&STUDENTS[0].id; if(S.role==='veli'){ if(!((S.view==='mesaj'&&+D.apiV>=11)||(['netanaliz','yanlis','hedef'].includes(S.view)&&+D.apiV>=15))) S.view='veli'; } else if(!VIEWS.includes(S.view)||(['mesaj','evde','katalog'].includes(S.view)&&!(+D.apiV>=11))||(['netanaliz','yanlis','hedef'].includes(S.view)&&!(+D.apiV>=15))||(['akilli','ipucu'].includes(S.view)&&!(+D.apiV>=16))) S.view='anasayfa'; }
+  if(S.wantWidget){ S.view='widget'; S.wantWidget=false; if(S.role==='koc'&&!S.sid&&STUDENTS.length){ const a=STUDENTS.find(x=>x.aktif!==false&&!x.ornek)||STUDENTS[0]; S.sid=a&&a.id; } }
+  if(S.role!=='koc'){ S.sid=STUDENTS[0]&&STUDENTS[0].id; if(S.role==='veli'){ if(!((S.view==='widget')||(S.view==='mesaj'&&+D.apiV>=11)||(['netanaliz','yanlis','hedef'].includes(S.view)&&+D.apiV>=15))) S.view='veli'; } else if(!VIEWS.includes(S.view)||(['mesaj','evde','katalog'].includes(S.view)&&!(+D.apiV>=11))||(['netanaliz','yanlis','hedef'].includes(S.view)&&!(+D.apiV>=15))||(['akilli','ipucu'].includes(S.view)&&!(+D.apiV>=16))) S.view='anasayfa'; }
   else if(!S.sid||!stu()){ S.sid=null; if(!((S.view==='koclar'&&isAdmin())||(S.view==='bildirim'&&+D.apiV>=10)||(V11_KOC_VIEWS.includes(S.view)&&+D.apiV>=11)||(typeof V16_KOC_VIEWS!=='undefined'&&V16_KOC_VIEWS.includes(S.view)&&+D.apiV>=16&&((S.view!=='kurum'&&S.view!=='onkayit')||isAdmin())))) S.view='panel'; }
   S.bl=null; /* v10: hatırlatma listesi her veri yenilemesinde yeniden hazırlanır */
   if(S.kocF&&!(D.coaches||[]).some(c=>c.id===S.kocF)) S.kocF='';
@@ -3563,6 +3591,14 @@ function render(){
   v19SyncTheme();
   const root=$('#root');
   if(!S.role){root.innerHTML=loginHTML();if(typeof v20StartHedefRotator==='function')v20StartHedefRotator();if(typeof v21Tema!=='undefined'&&v21Tema.baslat)v21Tema.baslat();return}
+  if(S.view==='widget'){
+    if(D&&D.today) S.week=D.today.monday;
+    const wStu=stu()||(STUDENTS.find(x=>x.aktif!==false&&!x.ornek)||STUDENTS[0]||null);
+    if(wStu&&!S.sid) S.sid=wStu.id;
+    const langW=v19Lang();
+    root.innerHTML=`<div class="w22-shell v19-app" data-v19="${langW}">${v22WidgetHTML(wStu)}</div>`;
+    return;
+  }
   const s=stu(),coach=S.role==='koc',parent=S.role==='veli'||S.parentPreview;
   const nav=[];
   if(coach) nav.push(['panel','Panel',ICON.panel]);
@@ -3570,7 +3606,7 @@ function render(){
   if(coach&&!s&&newApi11()) nav.push(['sira','Sırayla WhatsApp',ICON.wa],['mesajlar','Mesajlar',ICON.chat],['randevu','Randevular',ICON.clock],['evde','Evde Kütüphane',ICON.lamp],['katalog','Kitap Kataloğu',ICON.books]);
   if(coach&&!s&&typeof newApi14==='function'&&newApi14()) nav.splice(nav.findIndex(n=>n[0]==='randevu')+1,0,['gelir','Gelir Özeti',ICON.chart]);   /* v14: yalnız koç */
   if(coach&&isAdmin()&&!s) nav.push(['koclar','Koçlar',ICON.users]);
-  if(S.role==='ogr'&&s&&!parent) nav.push(['anasayfa','Ana Sayfa',ICON.panel]);
+  if(S.role==='ogr'&&s&&!parent) nav.push(['anasayfa','Ana Sayfa',ICON.panel],['widget',"Bugün Widget'ı",'🧩']);
   if(s&&!parent) nav.push(['hafta','Haftalık Plan',ICON.cal],['deneme','Denemeler',ICON.chart],['gelisim','Net Durumu',ICON.target],['soru','Soru Takibi',ICON.q],['konu','Konu Takibi',ICON.book],['kaynak','Kaynak Takibi',ICON.stack],['analiz','Deneme Analizi',ICON.search],['kitap','Kitap Okuma',ICON.read]);
   if(s&&!parent&&newApi11()){ const i=nav.findIndex(n=>n[0]==='hafta')+1; nav.splice(i,0,...(S.role==='ogr'?[['evde','Evde Kütüphane',ICON.lamp],['mesaj','Mesajlar',ICON.chat]]:[['mesaj','Mesajlar',ICON.chat]])); if(S.role==='ogr') nav.push(['katalog','Kitap Kataloğu',ICON.books]); }
   if(S.role==='veli'&&!S.parentPreview&&newApi11()) nav.push(['veli','Durum',ICON.panel],['mesaj','Koça Mesaj',ICON.chat]);
@@ -8047,6 +8083,16 @@ function v15Action(a,el,s,id,e){
      }).catch(err=>{ btnBusy(el,false); toast('⚠ '+msgOf(err)); });
      return true;
    }
+   case 'w22kur': v22WidgetKurModal('ios'); return true;
+   case 'w22kurtabs': v22WidgetKurModal(el.dataset.t); return true;
+   case 'w22png': v22WidgetPngModal(s||stu()); return true;
+   case 'w22pnggo': v22WidgetPngIndir(s||stu(),el.dataset.th); return true;
+   case 'w22json': v22WidgetJsonModal(s||stu()); return true;
+   case 'w22jgen': btnBusy(el,true); API('widgetAnahtarOlustur',S.token,id).then(r=>v22WidgetJsonRender(s||stu(),{aktif:true,olusturma:r.olusturma},r.key)).catch(err=>{btnBusy(el,false);toast('⚠ '+msgOf(err))}); return true;
+   case 'w22joff': btnBusy(el,true); API('widgetAnahtarKapat',S.token,id).then(()=>{v22WidgetJsonRender(s||stu(),{aktif:false,olusturma:''},null);toast('🚫 Widget bağlantısı kapatıldı')}).catch(err=>{btnBusy(el,false);toast('⚠ '+msgOf(err))}); return true;
+   case 'w22copy': { const txt=el.dataset.txt||''; if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('📋 Kopyalandı')).catch(()=>toast('Bağlantı seçip kopyalayabilirsin')); else toast('Bağlantı seçip kopyalayabilirsin'); return true; }
+   case 'w22refresh': if(typeof loadData==='function') loadData(true); else render(); toast('🔄 Yenileniyor…'); return true;
+   case 'w22exit': S.view=S.role==='koc'?(S.sid?'hafta':'panel'):S.role==='veli'?'veli':'hafta'; render(); return true;
   }
   return false;
 }
@@ -8062,6 +8108,7 @@ document.addEventListener('change',e=>{
   if(t.id==='yl-fd'){ S.ylD=t.value; S.ylK=''; S.ylQKey=''; S.ylF=Object.assign({},S.ylF||{},ylFormOku15()); render(); return; }
   if(t.id==='yl-fk'){ S.ylK=t.value; S.ylQKey=''; render(); return; }
   if(t.id==='yl-fu'){ S.ylU=t.value; S.ylQKey=''; S.ylF=Object.assign({},S.ylF||{},ylFormOku15()); render(); return; }
+  if(t.id==='w22-stu'){ S.sid=t.value; render(); return; }
   if(t.id==='rp-ay'){ raporModal15(S.rpSid,t.value); return; }
 });
 /* v22 Faz 5: Kart Modu klavye ve mobil kaydırma (swipe) */
@@ -9922,6 +9969,166 @@ function v22DrawLgsTrend(s){
   const {seri}=lgs22Son3Ort(s); if(seri.length<2) return;
   charts.push(new Chart($('#ch-lgs22'),{type:'line',data:{labels:seri.map(x=>x.ad),datasets:[{label:'Tahmini LGS Puanı',data:seri.map(x=>x.puan),borderColor:'#2563EB',backgroundColor:'rgba(37,99,235,.14)',fill:true,tension:.3,borderWidth:2.5,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{suggestedMin:200,suggestedMax:500}}}}));
 }
+
+/* =====================================================================
+   v22 Faz 6: Günlük Ders Programı "Bugün" Widget Ekranı
+   ===================================================================== */
+function v22WidgetDayIdx(){
+  try{
+    if(D&&D.today&&D.today.iso){
+      const nowIso=isoOf(new Date());
+      if(nowIso!==D.today.iso&&typeof MONDAY!=='undefined'){
+        const diff=Math.round((isoDate(nowIso)-MONDAY)/86400000);
+        if(diff>=0&&diff<=6) return diff;
+      }
+    }
+  }catch(_){}
+  return TODAY_IDX;
+}
+function v22WidgetHTML(s){
+  const isVeli=S.role==='veli'||S.parentPreview, isKoc=S.role==='koc';
+  const dk=typeof ls15!=='undefined'&&ls15.get('kh_tema')==='dark';
+  if(!s){
+    return '<div class="w22-box"><div class="card" style="text-align:center;padding:24px"><h3>🧩 Bugün Widget’ı</h3><p class="sub">Henüz aktif öğrenci bulunamadı.</p><button class="btn" data-action="w22exit">Panele Dön</button></div></div>';
+  }
+  const idx=v22WidgetDayIdx();
+  const dt=dateOf(idx);
+  const tarihTxt=DAYFULL[idx]+', '+dt.getDate()+' '+MONTHS[dt.getMonth()];
+  const list=((s.tasks&&s.tasks[idx])||[]).slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+  const doneN=list.filter(x=>x.done).length, totN=list.length, pct=totN?Math.round((doneN/totN)*100):0;
+  const curHr=nowHour();
+  const stuSel=isKoc?'<select class="inp" id="w22-stu" aria-label="Öğrenci seç" style="margin-top:8px;padding:6px 10px;font-size:13px">'
+    +STUDENTS.filter(x=>x.aktif!==false&&!x.ornek).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+esc(x.ad)+' ('+esc(x.tur)+')</option>').join('')+'</select>':'';
+  const rows=list.length?list.map(t=>{
+    const l=taskLabel(t);
+    const hr=parseInt(String(t.time||'').split(':')[0],10);
+    const late=!t.done&&isFinite(hr)&&hr<curHr;
+    const su=typeof sureTxt==='function'&&t.sure?sureTxt(t.sure):(t.sure?t.sure+' dk':'');
+    const tag=isVeli?'div':'button';
+    return '<'+tag+(isVeli?'':' type="button" data-action="tick" data-d="'+idx+'" data-id="'+esc(t.id)+'"')+' class="w22-item'+(t.done?' done':'')+'">'
+      +'<span class="cb" aria-hidden="true">'+(t.done?'✓':'')+'</span>'
+      +'<div class="w22-body"><div class="w22-tname">'+esc(l.head||t.ders||'Görev')+(l.text?' — '+esc(l.text):'')+'</div>'
+      +'<div class="w22-meta">'+(l.soru?'<span>📝 '+esc(l.soru)+'</span>':'')+(su?'<span>⏱ '+esc(su)+'</span>':'')+(late?'<span class="badge red">⏰ Gecikti</span>':'')+'</div></div>'
+      +(t.time?'<span class="w22-time">'+esc(t.time)+'</span>':'')
+      +'</'+tag+'>';
+  }).join(''):'<div class="card empty" style="padding:22px;text-align:center">🎉 Bugün için planlı görev yok.</div>';
+  return '<div class="w22-box">'
+    +'<div class="w22-head"><div><h1>🧩 Bugün · '+esc(tarihTxt)+'</h1><p>'+esc(s.ad)+(isVeli?' · Veli (Salt Okunur)':isKoc?' · Koç Görünümü':'')+'</p>'+stuSel+'</div>'
+      +'<div style="display:flex;gap:6px;flex-shrink:0"><button type="button" class="btn ghost xs" data-action="tema15" title="Tema değiştir">'+(dk?'☀️':'🌙')+'</button><button type="button" class="btn ghost xs" data-action="w22refresh" title="Yenile">🔄</button></div></div>'
+    +'<div class="w22-pcard"><div class="w22-prow"><span>Günlük İlerleme</span><span>'+doneN+' / '+totN+' görev · %'+pct+'</span></div><div class="w22-pbar"><i style="width:'+pct+'%"></i></div></div>'
+    +'<div class="w22-list">'+rows+'</div>'
+    +'<div class="w22-acts">'
+      +'<button type="button" class="btn sm" data-action="w22kur">📲 Ana ekrana / masaüstüne ekle</button>'
+      +'<button type="button" class="btn ghost sm" data-action="w22png">🖼️ Bugünün Kartını PNG İndir</button>'
+      +(!isVeli?'<button type="button" class="btn ghost sm" data-action="w22json">🔗 Widget bağlantısı (JSON)</button>':'')
+    +'</div>'
+    +'<div class="w22-foot"><button type="button" class="btn ghost xs" data-action="w22exit">📅 Haftalık Planı aç</button><button type="button" class="btn ghost xs" data-action="w22refresh">🔄 Yenile</button></div>'
+    +'<div class="w22-note">ℹ️ <b>Dürüst Not:</b> Gerçek ana ekran widget’ı için ileride mobil uygulama gerekir. Şimdilik yukarıdaki yöntemler (ana ekran kısayolu, küçük PC penceresi, PNG kilit ekranı ve JSON bağlantısı) aynı işi görür.</div>'
+    +'</div>';
+}
+function v22WidgetKurModal(tab){
+  tab=tab||'ios';
+  const wUrl='https://kukulhoca.com/?view=widget';
+  const bodyMap={
+    ios:'<div class="iosadim"><div><span>1</span><p>Safari’de <b>kukulhoca.com/?view=widget</b> sayfasını aç ve alttaki <b>Paylaş ⬆️</b> simgesine dokun.</p></div><div><span>2</span><p><b>“Ana Ekrana Ekle”</b> seçeneğine dokunup <b>Ekle</b> de. Tek dokunuşla Bugün ekranı açılır.</p></div><div><span>3</span><p><b>iOS Kestirmeler (İsteğe bağlı):</b> “URL içeriğini al” bloğuna JSON Widget bağlantını yapıştır, ardından “Sözlükten değer al” ile <code>ok.gorevler</code> listesini oku.</p></div></div>',
+    android:'<div class="iosadim"><div><span>1</span><p>Chrome’da sağ üstteki <b>⋮</b> menüsünden <b>“Ana ekrana ekle”</b> veya <b>“Uygulamayı yükle”</b> seçeneğine dokun.</p></div><div><span>2</span><p>Kukul Hoca simgesine uzun bastığında <b>“Bugün”</b> kısayolu doğrudan açılır.</p></div><div><span>3</span><p><b>Android KWGT (İsteğe bağlı):</b> Metin öğesine <code>$wg("JSON_LINK", json, .ok.yapilan)$ / $wg("JSON_LINK", json, .ok.toplam)$</code> formülüyle canlı veri çekebilirsin.</p></div></div>',
+    pc:'<div class="iosadim"><div><span>1</span><p>Chrome veya Edge adres çubuğunun sağındaki <b>Yükle (💻)</b> simgesine tıklayıp <b>“Uygulama olarak yükle”</b> de.</p></div><div><span>2</span><p>Uygulama ayrı pencerede açılınca <b>Bugün Widget’ı</b> ekranına geç.</p></div><div><span>3</span><p>Pencereyi köşeye küçültüp (ör. 380×600) masaüstünde gün boyu açık tutabilirsin.</p></div></div>'
+  };
+  modal('<h3>📲 Ana Ekrana / Masaüstüne Ekle</h3>'
+    +'<div class="seg" style="margin:8px 0 12px"><button type="button" class="'+(tab==='ios'?'on':'')+'" data-action="w22kurtabs" data-t="ios">🍎 iPhone / iPad</button><button type="button" class="'+(tab==='android'?'on':'')+'" data-action="w22kurtabs" data-t="android">🤖 Android</button><button type="button" class="'+(tab==='pc'?'on':'')+'" data-action="w22kurtabs" data-t="pc">💻 PC</button></div>'
+    +bodyMap[tab]
+    +'<div style="display:flex;gap:8px;margin-top:12px;align-items:center"><input class="inp" id="w22-url" readonly value="'+wUrl+'" style="font-size:12.5px"><button type="button" class="btn sm" data-action="w22copy" data-txt="'+wUrl+'">📋 Kopyala</button></div>'
+    +'<div class="w22-note" style="margin-top:10px">Gerçek ana ekran widget’ı için ileride mobil uygulama gerekir. Şimdilik yukarıdaki yöntemler aynı işi görür.</div>'
+    +'<div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" data-action="ovclose">Kapat</button></div>');
+}
+function v22WidgetPngModal(s){
+  const dk=typeof ls15!=='undefined'&&ls15.get('kh_tema')==='dark';
+  modal('<h3>🖼️ Bugünün Kartını PNG İndir</h3><p class="sub">1080×1920 dikey kilit ekranı / duvar kâğıdı kartı ('+esc(s.ad)+').</p>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">'
+    +'<button type="button" class="btn'+(dk?' ghost':'')+'" data-action="w22pnggo" data-th="light">☀️ Açık Tema PNG</button>'
+    +'<button type="button" class="btn'+(dk?'':' ghost')+'" data-action="w22pnggo" data-th="dark">🌙 Koyu Tema PNG</button></div>'
+    +'<div class="btns"><button type="button" class="btn ghost" data-action="ovclose">Kapat</button></div>');
+}
+function v22WidgetPngIndir(s,th){
+  if(!s) return null;
+  const idx=v22WidgetDayIdx(), dt=dateOf(idx), dark=th==='dark';
+  const tarihTxt=DAYFULL[idx]+', '+dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();
+  const list=((s.tasks&&s.tasks[idx])||[]).slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+  const doneN=list.filter(x=>x.done).length, totN=list.length, pct=totN?Math.round((doneN/totN)*100):0;
+  const cv=document.createElement('canvas'); cv.width=1080; cv.height=1920;
+  const cx=cv.getContext('2d');
+  // Arka plan
+  const gr=cx.createLinearGradient(0,0,0,1920);
+  if(dark){ gr.addColorStop(0,'#0F172A'); gr.addColorStop(1,'#1E293B'); }
+  else { gr.addColorStop(0,'#EEF2FF'); gr.addColorStop(1,'#F8FAFC'); }
+  cx.fillStyle=gr; cx.fillRect(0,0,1080,1920);
+  const ink=dark?'#F8FAFC':'#0F172A', mute=dark?'#94A3B8':'#475569', cardBg=dark?'#1E293B':'#FFFFFF', acc=dark?'#3B82F6':'#2563EB', brd=dark?'rgba(255,255,255,.12)':'#E2E8F0';
+  const rrect=(x,y,w,h,r)=>{ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); };
+  // Üst başlık
+  cx.fillStyle=acc; cx.font='800 34px Nunito, system-ui, sans-serif'; cx.fillText('BUGÜNÜN DERS PROGRAMI',76,170);
+  cx.fillStyle=ink; cx.font='900 58px Nunito, system-ui, sans-serif'; cx.fillText(tarihTxt,76,248);
+  cx.fillStyle=mute; cx.font='700 38px Nunito, system-ui, sans-serif'; cx.fillText(String(s.ad||''),76,308);
+  // İlerleme kartı
+  rrect(76,356,928,128,28); cx.fillStyle=cardBg; cx.fill(); cx.strokeStyle=brd; cx.lineWidth=3; cx.stroke();
+  cx.fillStyle=ink; cx.font='800 34px Nunito, system-ui, sans-serif'; cx.fillText('Günlük İlerleme: '+doneN+' / '+totN+' görev (%'+pct+')',114,414);
+  rrect(114,436,852,22,11); cx.fillStyle=dark?'#334155':'#E2E8F0'; cx.fill();
+  rrect(114,436,Math.max(24,Math.round(852*pct/100)),22,11); cx.fillStyle=acc; cx.fill();
+  // Görev listesi
+  let y=530;
+  const maxShow=Math.min(list.length,11);
+  if(!list.length){
+    rrect(76,y,928,140,28); cx.fillStyle=cardBg; cx.fill();
+    cx.fillStyle=mute; cx.font='700 36px Nunito, system-ui, sans-serif'; cx.fillText('Bugün için planlı görev yok.',120,y+84);
+  } else {
+    for(let i=0;i<maxShow;i++){
+      const t=list[i], l=taskLabel(t);
+      rrect(76,y,928,102,22); cx.fillStyle=cardBg; cx.fill(); cx.strokeStyle=brd; cx.lineWidth=2; cx.stroke();
+      cx.fillStyle=t.done?'#16A34A':acc; cx.font='900 34px Nunito, system-ui, sans-serif'; cx.fillText(t.done?'✓':'○',108,y+63);
+      cx.fillStyle=acc; cx.font='800 30px Nunito, system-ui, sans-serif'; cx.fillText(String(t.time||'—'),162,y+62);
+      const txt=(l.head||t.ders||'Görev')+(l.text?' — '+l.text:'');
+      cx.fillStyle=ink; cx.font='800 30px Nunito, system-ui, sans-serif'; cx.fillText(txt.slice(0,38)+(txt.length>38?'…':''),276,y+52);
+      const sub=[l.soru||'',t.sure?t.sure+' dk':''].filter(Boolean).join(' · ');
+      cx.fillStyle=mute; cx.font='600 24px Nunito, system-ui, sans-serif'; cx.fillText(sub||'Planlı çalışma',276,y+84);
+      y+=114;
+    }
+    if(list.length>maxShow){ cx.fillStyle=mute; cx.font='700 28px Nunito, system-ui, sans-serif'; cx.fillText('+'+(list.length-maxShow)+' görev daha…',100,y+30); }
+  }
+  // Alt marka
+  cx.fillStyle=mute; cx.font='800 32px Nunito, system-ui, sans-serif'; cx.fillText('KUKUL HOCA KOÇLUK  ·  kukulhoca.com',76,1846);
+  const url=cv.toDataURL('image/png');
+  if(!window.__w22NoDownload){
+    const a=document.createElement('a'); a.href=url; a.download='kukulhoca-bugun-'+isoOf(dt)+'.png';
+    document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000);
+  }
+  closeModal(); toast('🖼️ Bugünün kartı PNG indirildi (1080×1920)');
+  return {w:cv.width, h:cv.height, dataUrl:url};
+}
+function v22WidgetJsonModal(s){
+  if(!s) return;
+  modal('<h3>🔗 Salt Okunur Widget JSON Bağlantısı</h3><p class="sub">Yalnız bugünün görevlerini döndürür (şifre, telefon, oturum anahtarı ve diğer öğrenciler ASLA yer almaz).</p>'
+    +'<div id="w22-jbox"><div class="loadingbox">Durum kontrol ediliyor…</div></div>'
+    +'<div class="btns" style="margin-top:12px"><button type="button" class="btn ghost" data-action="ovclose">Kapat</button></div>');
+  API('widgetAnahtarDurum',S.token,s.id).then(r=>v22WidgetJsonRender(s,r,null)).catch(e=>{ const b=$('#w22-jbox'); if(b) b.innerHTML='<div class="notice">⚠ '+esc(msgOf(e))+'</div>'; });
+}
+function v22WidgetJsonRender(s,st,newKey){
+  const b=$('#w22-jbox'); if(!b) return;
+  const base=(window.KH_CONFIG&&window.KH_CONFIG.EXEC_URL)||'';
+  const fullUrl=newKey&&base?(base+'?api=widget&key='+encodeURIComponent(newKey)):'';
+  b.innerHTML=(st&&st.aktif?'<div class="badge green" style="margin-bottom:8px">● Aktif bağlantı var ('+esc(st.olusturma||'')+')</div>':'<div class="badge" style="margin-bottom:8px">○ Aktif JSON bağlantısı yok</div>')
+    +(fullUrl?'<div class="note" style="margin:8px 0"><b>Yeni bağlantın (yalnız şimdi görünür):</b><div style="display:flex;gap:6px;margin-top:6px"><input class="inp" readonly value="'+esc(fullUrl)+'" style="font-size:12px"><button type="button" class="btn sm" data-action="w22copy" data-txt="'+esc(fullUrl)+'">📋 Kopyala</button></div></div>':'')
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
+      +'<button type="button" class="btn sm" data-action="w22jgen" data-id="'+esc(s.id)+'">'+(st&&st.aktif?'🔄 Bağlantıyı yenile (eskisi iptal)':'🔗 Widget bağlantısı oluştur')+'</button>'
+      +(st&&st.aktif?'<button type="button" class="btn ghost sm" data-action="w22joff" data-id="'+esc(s.id)+'">🚫 Bağlantıyı kapat</button>':'')
+    +'</div>';
+}
+setInterval(()=>{
+  try{
+    if(S&&S.view==='widget'&&D&&D.today&&D.today.iso){
+      const nowIso=isoOf(new Date());
+      if(nowIso!==D.today.iso){ if(typeof loadData==='function') loadData(true); else render(); }
+    }
+  }catch(_){}
+},60000);
 document.addEventListener('input',e=>{
   const t=e.target; if(!t||(!t.classList.contains('lgs22-sl')&&!t.classList.contains('lgs22-num'))) return;
   const k=t.dataset.k, d=LGS22_DERS.find(x=>x.k===k); if(!d) return;

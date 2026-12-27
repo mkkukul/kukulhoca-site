@@ -41,6 +41,17 @@
   ],
   "shortcuts": [
     {
+      "name": "Bugün",
+      "short_name": "Bugün",
+      "url": "/?view=widget",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Haftalık plan",
       "short_name": "Plan",
       "url": "/?source=pwa&v=hafta",
