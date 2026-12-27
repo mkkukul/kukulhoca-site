@@ -3065,6 +3065,15 @@ html[data-theme="dark"] .scard-menu{background:#181D27;color:#F3F4F6;border-colo
 html[data-theme="dark"] .lider22-tabs{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
 html[data-theme="dark"] .lider22-tab{color:#E5E7EB}
 html[data-theme="dark"] .lider22-tab[aria-selected="true"]{color:var(--btn-ink,#FFFFFF)}
+/* v22 Faz 4: LGS Tahmini Durum & Ders Ders Net Simülasyonu */
+.lgs22-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.lgs22-kpi{padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.lgs22-kpi small{display:block;font-size:11px;font-weight:800;color:var(--mute);letter-spacing:.03em}
+.lgs22-kpi b{font-size:20px;display:block;margin-top:2px}
+.lgs22-row{display:grid;grid-template-columns:138px 1fr 78px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.lgs22-row input[type="range"]{width:100%;min-height:44px;cursor:pointer;accent-color:var(--role-accent,#2563EB)}
+.lgs22-qbtns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+@media (max-width:600px){.lgs22-kpis{grid-template-columns:1fr}.lgs22-row{grid-template-columns:1fr 76px}.lgs22-row .lgs22-lbl{grid-column:1/-1}}
 
 </style>
 </head>
@@ -7535,7 +7544,7 @@ function netAnalizHTML(s){
   const A=denemeAnaliz15(s.denemeler||[]),turler=Object.keys(A);
   const canEdit=S.role!=='veli'&&!S.parentPreview;
   const head='<div class="pagehead"><div><h1>📈 Net Analizi</h1><p>Ders ders netler, zaman içindeki gelişim ve en güçlü / geliştirilecek dersler. '+(s.tur==='LGS'?'LGS: 3 yanlış 1 doğruyu götürür.':'YKS: 4 yanlış 1 doğruyu götürür.')+'</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-action="sp18ac">⏱️ Gerçek Sınav Provası</button><button class="btn ghost sm" data-action="rekor18">🏆 Kutlama Kartı</button>'+(canEdit?'<button class="btn" data-action="nav" data-v="deneme">+ Deneme ekle</button>':'')+'</div></div>';
-  if(!turler.length) return head+'<div class="card empty" style="padding:28px">Henüz deneme girilmedi. '+(canEdit?'“+ Deneme ekle” ile ilk denemeyi gir; grafikler kendiliğinden oluşur.':'Koç ya da öğrenci deneme girdiğinde burada görünecek.')+'</div>';
+  if(!turler.length) return head+(s.tur==='LGS'&&typeof v22LgsKart==='function'?v22LgsKart(s):'')+'<div class="card empty" style="padding:28px">Henüz deneme girilmedi. '+(canEdit?'“+ Deneme ekle” ile ilk denemeyi gir; grafikler kendiliğinden oluşur.':'Koç ya da öğrenci deneme girdiğinde burada görünecek.')+'</div>';
   if(!S.naTur||!A[S.naTur]) S.naTur=turler.includes(s.tur==='LGS'?'LGS':'TYT')?(s.tur==='LGS'?'LGS':'TYT'):turler[0];
   const g=A[S.naTur];
   const tabs=turler.length>1?'<div class="seg na15tabs">'+turler.map(t=>'<button class="'+(t===S.naTur?'on':'')+'" data-action="natur15" data-t="'+t+'">'+t+' <small>('+A[t].list.length+')</small></button>').join('')+'</div>':'';
@@ -7549,8 +7558,9 @@ function netAnalizHTML(s){
   const tablo='<div class="card"><div class="h2">Denemeler (D / Y / B → Net)</div><div class="xscroll"><table class="xt na15t"><thead><tr><th class="l">DENEME</th>'+sb.map(d=>'<th>'+e15(d)+'</th>').join('')+'<th>TOPLAM</th></tr></thead><tbody>'
     +g.list.slice().reverse().map(x=>'<tr><td class="l"><b>'+e15(x.ad||g.tur)+'</b><small> '+trD15(x.tarih)+'</small></td>'+sb.map(d=>{const v=x.dersler[d];return '<td><small>'+v.d+'/'+v.y+'/'+v.b+'</small><br><b>'+fmt15(v.net)+'</b></td>'}).join('')+'<td><b>'+fmt15(x.net)+'</b></td></tr>').join('')+'</tbody></table></div></div>';
   const sim18=typeof v18SimKart==='function'?v18SimKart(s,g):'';
+  const lgs22=s.tur==='LGS'&&typeof v22LgsKart==='function'?v22LgsKart(s):'';
   const sure18=typeof v18SureAnalizKart==='function'?v18SureAnalizKart(s,g):'';
-  return head+tabs+kpi+call+sim18+sure18+charts15+tablo;
+  return head+tabs+kpi+call+sim18+lgs22+sure18+charts15+tablo;
 }
 const NA_RENK=['#1A365D','#ED7D31','#2F855A','#6B46C1','#D69E2E','#3182CE','#C53030'];
 function drawNetAnaliz15(){
@@ -7563,6 +7573,7 @@ function drawNetAnaliz15(){
   charts.push(new Chart($('#ch-na1'),{type:'line',data:{labels:lab,datasets:[{label:g.tur+' toplam net',data:g.list.map(x=>x.net),borderColor:'#1A365D',backgroundColor:'rgba(26,54,93,.12)',fill:true,tension:.35,borderWidth:3,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc}}));
   charts.push(new Chart($('#ch-na2'),{type:'bar',data:{labels:g.dersler.map(x=>x.ders),datasets:[{label:'Son deneme',data:g.dersler.map(x=>x.son),backgroundColor:'#1A365D',borderRadius:6,maxBarThickness:26},{label:'Son 5 ortalaması',data:g.dersler.map(x=>x.ort),backgroundColor:'#F59E0B',borderRadius:6,maxBarThickness:26}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:lg},scales:sc}}));
   charts.push(new Chart($('#ch-na3'),{type:'line',data:{labels:lab,datasets:g.cfg.subj.map(([ad],i)=>({label:ad,data:g.list.map(x=>x.dersler[ad].net),borderColor:NA_RENK[i%7],backgroundColor:NA_RENK[i%7],tension:.3,borderWidth:2.5,pointRadius:3}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:lg},scales:sc}}));
+  if(typeof v22DrawLgsTrend==='function') v22DrawLgsTrend(s);
 }
 
 /* ---------- v15 veri kaynağı: öğrenci/veli → D.v15 · koç → getHedefRozet (öğrenci başına önbellek) ---------- */
@@ -9385,6 +9396,13 @@ function v18Action(a,el,s,id,e){
       if(typeof v22LiderTumModal==='function') v22LiderTumModal();
       return true;
     }
+    case 'lgs22q': { v22LgsQuick(el.dataset.k, +el.dataset.v); return true; }
+    case 'lgs22reset': { v22LgsReset(); return true; }
+    case 'lgs22hedef': { if(s) v22LgsHedefModal(s); return true; }
+    case 'lgs22hedefok': { if(s) v22LgsHedefKaydetAct(s, el); return true; }
+    case 'lgs22sensave': { if(s) v22LgsSenKaydetAct(s, el); return true; }
+    case 'lgs22senload': { v22LgsSenYukle(s, el.dataset.id); return true; }
+    case 'lgs22sendel': { if(s) v22LgsSenSilAct(s, el.dataset.id, el); return true; }
   }
   return false;
 }
@@ -9515,13 +9533,176 @@ function v18SureAnalizKart(s,g){
     +ozet+'</div>';
 }
 
-/* 14. LGS Puan / YKS Sıralama ve Hedefe Kalan Net Simülatörü */
+/* 14. LGS Puan / YKS Sıralama ve Hedefe Kalan Net Simülatörü (+ v22 Faz 4 Ortak Dilim Tablosu) */
+const LGS22_DILIM=[[480,'%0,1 – %1'],[460,'%1 – %3'],[440,'%3 – %6'],[420,'%6 – %10'],[400,'%10 – %16'],[370,'%16 – %25'],[340,'%25 – %35'],[300,'%35 – %50'],[0,'%50+']];
+const LGS22_DERS=[
+  {k:'turkce',ad:'Türkçe',ex:'Türkçe',max:20,kat:4},
+  {k:'matematik',ad:'Matematik',ex:'Matematik',max:20,kat:4},
+  {k:'fen',ad:'Fen Bilimleri',ex:'Fen',max:20,kat:4},
+  {k:'inkilap',ad:'İnkılap Tarihi',ex:'İnkılap',max:10,kat:1},
+  {k:'din',ad:'Din Kültürü',ex:'Din',max:10,kat:1},
+  {k:'ingilizce',ad:'İngilizce',ex:'İngilizce',max:10,kat:1}
+];
+function lgs22Dilim(puan){ for(const [min,txt] of LGS22_DILIM){ if(puan>=min) return txt; } return '%50+'; }
+function lgs22PuanHesap(nets){
+  let asp=0, topNet=0;
+  LGS22_DERS.forEach(d=>{
+    const v=Math.max(0,Math.min(d.max,Number(nets&&nets[d.k])||0));
+    asp+=v*d.kat; topNet+=v;
+  });
+  const puan=Math.max(100,Math.min(500,Math.round((100+(asp/270)*400)*100)/100));
+  return {asp:Math.round(asp*100)/100, puan, dilim:lgs22Dilim(puan), topNet:Math.round(topNet*100)/100};
+}
+function lgs22Son3Ort(s){
+  const lgs=(s.denemeler||[]).filter(x=>x.tur==='LGS').sort((a,b)=>a.tarih<b.tarih?-1:1);
+  const son3=lgs.slice(-3);
+  const ort={turkce:0,matematik:0,fen:0,inkilap:0,din:0,ingilizce:0};
+  const seri=son3.map(x=>{
+    const m={};
+    LGS22_DERS.forEach(d=>{
+      const key=(x.d&&Object.prototype.hasOwnProperty.call(x.d,d.ex))?d.ex:(x.d&&Object.prototype.hasOwnProperty.call(x.d,d.ad)?d.ad:d.ex);
+      const val=Math.max(0,subjNet(x.k||'LGS',key,x.d||{}));
+      m[d.k]=Math.round(val*100)/100;
+      ort[d.k]+=val;
+    });
+    const h=lgs22PuanHesap(m);
+    return {tarih:x.tarih, ad:x.ad||'LGS', net:h.topNet, puan:h.puan};
+  });
+  if(son3.length) LGS22_DERS.forEach(d=>{ ort[d.k]=Math.round((ort[d.k]/son3.length)*100)/100; });
+  return {say:son3.length, ort, seri};
+}
+function lgs22HedefObj(s){
+  const srv=(D&&D.v21&&D.v21.lgsHedef&&D.v21.lgsHedef[s.id])||null;
+  if(srv) return srv;
+  // Faz 7 uyumu: okul bazlı hedef net varsa onu da destekle
+  const okulMap=(D&&D.v21&&D.v21.hedefOkulNet)||[];
+  if(s.hedef1&&okulMap.length){
+    const hit=okulMap.find(x=>String(x.okul||'').toLocaleLowerCase('tr')===String(s.hedef1).toLocaleLowerCase('tr'));
+    if(hit&&hit.netler) return Object.assign({hedefLise:hit.okul,tabanPuan:hit.tabanPuan||0,yil:hit.yil||''},hit.netler);
+  }
+  return null;
+}
+function v22LgsKart(s){
+  if(!s||s.tur!=='LGS') return '';
+  const {say,ort,seri}=lgs22Son3Ort(s);
+  const canSave=S.role!=='veli'&&!S.parentPreview, isKoc=S.role==='koc';
+  const hd=lgs22HedefObj(s);
+  const hdRes=hd?lgs22PuanHesap(hd):null;
+  const hdPuan=parseFloat(String(s.hedef2||'').replace(',','.'))||(hd&&hd.tabanPuan)||0;
+  if(!say){
+    return '<div class="card" style="margin-top:12px"><div class="h2">🎓 LGS Tahmini Durum & Ders Ders Net Simülasyonu</div><p class="sub" style="margin:6px 0">Tahmin için en az 1 LGS denemesi gerekli.</p></div>';
+  }
+  const cur=lgs22PuanHesap(ort);
+  const trend=seri.length>=2?(seri[seri.length-1].puan-seri[0].puan>3?['green','↑ Yükselişte']:seri[seri.length-1].puan-seri[0].puan<-3?['red','↓ Düşüşte']:['blue','→ Sabit']):['blue','→ İlk Ölçüm'];
+  const hedefYuzde=hdRes&&hdRes.asp>0?Math.min(100,Math.round((cur.asp/hdRes.asp)*100)):(hdPuan>0?Math.min(100,Math.round((cur.puan/hdPuan)*100)):null);
+  const puanKalan=hdPuan>0?Math.round((hdPuan-cur.puan)*100)/100:null;
+  window.__lgs22Base=Object.assign({},ort);
+  window.__lgs22Cur=Object.assign({},ort);
+  const sens=(D&&D.v21&&D.v21.lgsSenaryo&&D.v21.lgsSenaryo[s.id])||[];
+  const hedefBlok=hd?('<div class="note" style="margin:8px 0"><b>🏫 Hedef Lise: '+esc(hd.hedefLise||s.hedef1||'Belirlenen Hedef')+'</b>'+(hd.yil?' ('+esc(hd.yil)+')':'')+(hedefYuzde!=null?' · <b id="lgs22-hpct">Hedefe %'+hedefYuzde+' yaklaştın</b>':'')
+    +'<div id="lgs22-hdiff" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+LGS22_DERS.map(d=>{const f=Math.round(((hd[d.k]||0)-ort[d.k])*100)/100; return f>0?'<span class="badge orange">'+d.ad+': '+fmt(f)+' net kaldı</span>':'<span class="badge green">✓ '+d.ad+' (+'+fmt(Math.abs(f))+')</span>';}).join('')+'</div></div>')
+    :('<div class="hint" style="margin:6px 0">'+(s.hedef1?'Hedef lise: <b>'+esc(s.hedef1)+'</b> — ortalama netler henüz girilmedi.':'Hedef lise seçilmedi.')+(isKoc?' <button type="button" class="btn ghost xs" data-action="lgs22hedef">🎯 Hedef Lise Netleri Gir</button> <button type="button" class="btn ghost xs" data-action="hedefedit">Hedefleri Düzenle</button>':'')+'</div>');
+  return '<div class="card" id="lgs22-card" style="margin-top:12px">'
+    +'<div class="h2"><span>🎓 LGS Tahmini Durum & Ders Ders Net Simülasyonu <span class="badge '+trend[0]+'">'+trend[1]+'</span></span>'+(isKoc?'<button type="button" class="btn ghost sm" data-action="lgs22hedef">🏫 Hedef Lise Netleri</button>':'')+'</div>'
+    +'<div class="lgs22-kpis">'
+      +'<div class="lgs22-kpi"><small>TAHMİNİ LGS PUANI</small><b id="lgs22-puan">'+cur.puan.toFixed(2).replace('.',',')+'</b><span id="lgs22-pfark" style="font-size:12px;color:var(--mute)">Son '+say+' deneme ort. ('+fmt(cur.topNet)+' net)</span></div>'
+      +'<div class="lgs22-kpi"><small>TAHMİNİ YÜZDELİK DİLİM</small><b id="lgs22-dilim">'+cur.dilim+'</b><span style="font-size:12px;color:var(--mute)">'+(puanKalan!=null?(puanKalan>0?'Hedef puana '+fmt(puanKalan)+' puan kaldı':'🎉 Hedef puan aşıldı'):'MEB katsayı yaklaşımı')+'</span></div>'
+      +'<div class="lgs22-kpi"><small>HEDEFE İLERLEME</small><b id="lgs22-prog">'+(hedefYuzde!=null?'%'+hedefYuzde:'—')+'</b><div class="sim18-bar"><i id="lgs22-bar" style="width:'+(hedefYuzde||0)+'%"></i></div></div>'
+    +'</div>'
+    +hedefBlok
+    +(seri.length>=2?'<div style="height:120px;margin:8px 0"><canvas id="ch-lgs22"></canvas></div>':'')
+    +'<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b>🎛️ Ders Ders Net Simülasyonu</b>'
+      +'<div class="lgs22-qbtns">'
+        +'<button type="button" class="chip sm" data-action="lgs22q" data-k="matematik" data-v="2">+2 Mat</button>'
+        +'<button type="button" class="chip sm" data-action="lgs22q" data-k="fen" data-v="2">+2 Fen</button>'
+        +'<button type="button" class="chip sm" data-action="lgs22q" data-k="turkce" data-v="3">+3 TR</button>'
+        +'<button type="button" class="chip sm" data-action="lgs22q" data-k="inkilap" data-v="1">+1 İnkılap</button>'
+        +'<button type="button" class="chip sm" data-action="lgs22q" data-k="din" data-v="1">+1 Din</button>'
+        +'<button type="button" class="chip sm" data-action="lgs22q" data-k="ingilizce" data-v="1">+1 İngilizce</button>'
+        +'<button type="button" class="chip sm" data-action="lgs22q" data-k="ALL" data-v="1">Tüm dersler +1</button>'
+        +'<button type="button" class="btn ghost xs" data-action="lgs22reset">↺ Mevcut duruma dön</button>'
+      +'</div>'
+      +LGS22_DERS.map(d=>'<div class="lgs22-row"><div class="lgs22-lbl"><b style="font-size:13px">'+d.ad+'</b><div style="font-size:11.5px;color:var(--mute)" id="lgs22-c-'+d.k+'">'+fmt(ort[d.k])+' → '+fmt(ort[d.k])+'</div></div>'
+        +'<input type="range" class="lgs22-sl" data-k="'+d.k+'" min="0" max="'+d.max+'" step="0.25" value="'+ort[d.k]+'" aria-label="'+d.ad+' neti">'
+        +'<input type="number" class="inp lgs22-num" data-k="'+d.k+'" min="0" max="'+d.max+'" step="0.25" value="'+ort[d.k]+'" style="padding:6px 6px;text-align:center"></div>').join('')
+      +(canSave?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><input class="inp" id="lgs22-sad" maxlength="60" placeholder="Senaryo adı (ör. Haziran Hedefim)" style="flex:1;min-width:180px"><button type="button" class="btn sm" data-action="lgs22sensave">💾 Senaryoyu Kaydet</button></div>':'')
+      +(sens.length?'<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"><small style="width:100%;color:var(--mute);font-weight:700">Kayıtlı Senaryolar:</small>'+sens.map(sn=>{const sr=lgs22PuanHesap(sn); return '<span class="badge blue" style="display:inline-flex;align-items:center;gap:6px"><button type="button" data-action="lgs22senload" data-id="'+esc(sn.id)+'" style="background:none;border:none;color:inherit;cursor:pointer;font-weight:800;padding:0">'+esc(sn.ad)+' ('+sr.puan.toFixed(1)+')</button>'+(canSave?'<button type="button" data-action="lgs22sendel" data-id="'+esc(sn.id)+'" title="Sil" style="background:none;border:none;color:inherit;cursor:pointer;padding:0">✕</button>':'')+'</span>';}).join('')+'</div>':'')
+    +'</div>'
+    +'<div class="hint" style="margin-top:8px">* Puan ve yüzdelik dilim, geçmiş yıl ortalamalarına dayalı yaklaşık tahmindir; MEB’in açıkladığı resmi puan değildir.</div></div>';
+}
+function v22LgsSyncUI(){
+  const s=stu(), base=window.__lgs22Base||{}, cur=window.__lgs22Cur||{};
+  if(!s) return;
+  const bRes=lgs22PuanHesap(base), cRes=lgs22PuanHesap(cur);
+  const diff=Math.round((cRes.puan-bRes.puan)*100)/100;
+  if($('#lgs22-puan')) $('#lgs22-puan').textContent=cRes.puan.toFixed(2).replace('.',',');
+  if($('#lgs22-dilim')) $('#lgs22-dilim').textContent=cRes.dilim;
+  if($('#lgs22-pfark')) $('#lgs22-pfark').textContent=(diff===0?'Mevcut ortalama':(diff>0?'+'+fmt(diff)+' puan':'−'+fmt(Math.abs(diff))+' puan'))+' · Toplam '+fmt(cRes.topNet)+' net';
+  LGS22_DERS.forEach(d=>{
+    const v=Math.max(0,Math.min(d.max,Number(cur[d.k])||0));
+    const sl=document.querySelector('.lgs22-sl[data-k="'+d.k+'"]'), nm=document.querySelector('.lgs22-num[data-k="'+d.k+'"]'), lb=$('#lgs22-c-'+d.k);
+    if(sl) sl.value=v; if(nm) nm.value=v; if(lb) lb.textContent=fmt(base[d.k]||0)+' → '+fmt(v);
+  });
+  const hd=lgs22HedefObj(s);
+  if(hd){
+    const hdRes=lgs22PuanHesap(hd), pct=hdRes.asp>0?Math.min(100,Math.round((cRes.asp/hdRes.asp)*100)):0;
+    if($('#lgs22-prog')) $('#lgs22-prog').textContent='%'+pct;
+    if($('#lgs22-bar')) $('#lgs22-bar').style.width=pct+'%';
+    if($('#lgs22-hpct')) $('#lgs22-hpct').textContent='Hedefe %'+pct+' yaklaştın';
+    if($('#lgs22-hdiff')) $('#lgs22-hdiff').innerHTML=LGS22_DERS.map(d=>{const f=Math.round(((hd[d.k]||0)-(cur[d.k]||0))*100)/100; return f>0?'<span class="badge orange">'+d.ad+': '+fmt(f)+' net kaldı</span>':'<span class="badge green">✓ '+d.ad+' (+'+fmt(Math.abs(f))+')</span>';}).join('');
+  }
+}
+function v22LgsQuick(k,delta){
+  const cur=window.__lgs22Cur||(window.__lgs22Cur={});
+  LGS22_DERS.forEach(d=>{ if(k==='ALL'||d.k===k) cur[d.k]=Math.max(0,Math.min(d.max,Math.round(((Number(cur[d.k])||0)+delta)*100)/100)); });
+  v22LgsSyncUI();
+}
+function v22LgsReset(){ window.__lgs22Cur=Object.assign({},window.__lgs22Base||{}); v22LgsSyncUI(); }
+function v22LgsHedefModal(s){
+  const hd=lgs22HedefObj(s)||{hedefLise:s.hedef1||'',turkce:18,matematik:16,fen:18,inkilap:9,din:9,ingilizce:9,tabanPuan:450,yil:'2026'};
+  modal('<h3>🏫 Hedef Lise Ortalama Netleri</h3><p class="sub">'+esc(s.ad)+' · Yerleşen öğrencilerin ders ortalama netlerini girin (sunucuda saklanır).</p>'
+    +'<div class="formrow" style="grid-template-columns:2fr 1fr 1fr"><div><label class="f" style="margin-top:0">Hedef Lise</label><input class="inp" id="lh-ad" value="'+esc(hd.hedefLise||s.hedef1||'')+'"></div><div><label class="f" style="margin-top:0">Taban Puan</label><input class="inp" id="lh-p" type="number" step="0.1" value="'+(hd.tabanPuan||'')+'"></div><div><label class="f" style="margin-top:0">Yıl</label><input class="inp" id="lh-y" value="'+esc(hd.yil||'')+'"></div></div>'
+    +'<div class="formrow" style="grid-template-columns:1fr 1fr 1fr">'+LGS22_DERS.map(d=>'<div><label class="f">'+d.ad+' (max '+d.max+')</label><input class="inp lh-n" data-k="'+d.k+'" type="number" min="0" max="'+d.max+'" step="0.25" value="'+(hd[d.k]||0)+'"></div>').join('')+'</div>'
+    +'<div class="btns" style="margin-top:12px"><button class="btn ghost" data-action="ovclose">Vazgeç</button><button class="btn" data-action="lgs22hedefok">Kaydet</button></div>');
+}
+function v22LgsHedefKaydetAct(s,btn){
+  const o={hedefLise:$('#lh-ad').value,tabanPuan:+$('#lh-p').value||0,yil:$('#lh-y').value};
+  document.querySelectorAll('.lh-n').forEach(x=>{ o[x.dataset.k]=parseFloat(x.value)||0; });
+  btnBusy(btn,true);
+  call('lgsHedefNetKaydet',s.id,o).then(res=>{ D.v21=D.v21||{}; D.v21.lgsHedef=D.v21.lgsHedef||{}; D.v21.lgsHedef[s.id]=res; closeModal(); render(); toast('✅ Hedef lise netleri kaydedildi'); }).catch(()=>btnBusy(btn,false));
+}
+function v22LgsSenKaydetAct(s,btn){
+  const ad=($('#lgs22-sad')&&$('#lgs22-sad').value.trim())||'Senaryo';
+  const cur=window.__lgs22Cur||window.__lgs22Base||{};
+  btnBusy(btn,true);
+  call('lgsSenaryoKaydet',s.id,Object.assign({ad},cur)).then(res=>{ D.v21=D.v21||{}; D.v21.lgsSenaryo=D.v21.lgsSenaryo||{}; (D.v21.lgsSenaryo[s.id]=D.v21.lgsSenaryo[s.id]||[]).push(res); render(); toast('💾 Senaryo kaydedildi'); }).catch(()=>btnBusy(btn,false));
+}
+function v22LgsSenYukle(s,id){
+  const sn=(D&&D.v21&&D.v21.lgsSenaryo&&D.v21.lgsSenaryo[s.id]||[]).find(x=>x.id===id); if(!sn) return;
+  window.__lgs22Cur={turkce:sn.turkce,matematik:sn.matematik,fen:sn.fen,inkilap:sn.inkilap,din:sn.din,ingilizce:sn.ingilizce};
+  v22LgsSyncUI(); toast('📂 Senaryo yüklendi: '+sn.ad);
+}
+function v22LgsSenSilAct(s,id,btn){
+  btnBusy(btn,true);
+  call('lgsSenaryoSil',s.id,id).then(()=>{ if(D&&D.v21&&D.v21.lgsSenaryo&&D.v21.lgsSenaryo[s.id]) D.v21.lgsSenaryo[s.id]=D.v21.lgsSenaryo[s.id].filter(x=>x.id!==id); render(); toast('🗑 Senaryo silindi'); }).catch(()=>btnBusy(btn,false));
+}
+function v22DrawLgsTrend(s){
+  if(!s||s.tur!=='LGS'||typeof Chart==='undefined'||!$('#ch-lgs22')) return;
+  const {seri}=lgs22Son3Ort(s); if(seri.length<2) return;
+  charts.push(new Chart($('#ch-lgs22'),{type:'line',data:{labels:seri.map(x=>x.ad),datasets:[{label:'Tahmini LGS Puanı',data:seri.map(x=>x.puan),borderColor:'#2563EB',backgroundColor:'rgba(37,99,235,.14)',fill:true,tension:.3,borderWidth:2.5,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{suggestedMin:200,suggestedMax:500}}}}));
+}
+document.addEventListener('input',e=>{
+  const t=e.target; if(!t||(!t.classList.contains('lgs22-sl')&&!t.classList.contains('lgs22-num'))) return;
+  const k=t.dataset.k, d=LGS22_DERS.find(x=>x.k===k); if(!d) return;
+  window.__lgs22Cur=window.__lgs22Cur||Object.assign({},window.__lgs22Base||{});
+  window.__lgs22Cur[k]=Math.max(0,Math.min(d.max,parseFloat(t.value)||0));
+  v22LgsSyncUI();
+});
 function v18SimHesap(tur,net,maxNet){
   const n=Math.max(0,Math.min(maxNet||90,+net||0));
   if(tur==='LGS'){
-    const puan=Math.min(500,Math.max(200,Math.round(200+(n/90)*300)));
-    const dilim=puan>=485?'%0,3 – %0,8':puan>=465?'%0,8 – %2,2':puan>=440?'%2,2 – %5':puan>=410?'%5 – %10':puan>=375?'%10 – %18':puan>=340?'%18 – %28':'%30+';
-    return {etiket:'TAHMİNİ LGS PUANI',deger:puan+' / 500',alt:'Yüzdelik dilim: '+dilim};
+    const puan=Math.min(500,Math.max(100,Math.round((100+(n/90)*400)*100)/100));
+    return {etiket:'TAHMİNİ LGS PUANI',deger:puan.toFixed(1)+' / 500',alt:'Yüzdelik dilim: '+lgs22Dilim(puan)};
   }
   if(tur==='AYT'){
     const puan=Math.min(500,Math.max(180,Math.round(180+(n/80)*320)));
