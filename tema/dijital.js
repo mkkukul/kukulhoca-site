@@ -26,9 +26,15 @@
   }
   window.v21Tema.kaydet({
     id:'dijital', ad:'Dijital Yağmur', kartSinifi:'tm21-dijital',
-    css:`.v19-card.tm21-dijital{background:rgba(6,14,10,.88)!important;color:#D1FAE5!important;border:1.5px solid #00FF66!important;box-shadow:0 0 22px rgba(0,255,102,.18)!important;font-family:ui-monospace,Consolas,monospace}
-.v19-card.tm21-dijital input{background:#040A07!important;color:#86EFAC!important;border-color:rgba(0,255,102,.45)!important}
-html:not([data-theme="dark"]) .v19-card.tm21-dijital{background:rgba(241,245,249,.92)!important;color:#064E3B!important;border-color:#15803D!important}
+    css:`.v19-card.tm21-dijital{background:rgba(10,20,16,.93)!important;color:#D1FAE5!important;border:1.5px solid #22C55E!important;box-shadow:0 0 22px rgba(34,197,94,.22)!important;font-family:ui-monospace,Consolas,monospace}
+.v19-card.tm21-dijital h2,.v19-card.tm21-dijital .v19-card-h h2{color:#ECFDF5!important}
+.v19-card.tm21-dijital .sub,.v19-card.tm21-dijital label.f,.v19-card.tm21-dijital .note{color:#D1FAE5!important}
+.v19-card.tm21-dijital .v20-lglinks a,.v19-card.tm21-dijital .v20-lglinks button,.v19-card.tm21-dijital a,.v19-card.tm21-dijital .lnk{color:#86EFAC!important}
+.v19-card.tm21-dijital input{background:#07130D!important;color:#ECFDF5!important;border-color:rgba(34,197,94,.55)!important}
+html:not([data-theme="dark"]) .v19-card.tm21-dijital{background:rgba(241,245,249,.95)!important;color:#064E3B!important;border-color:#15803D!important}
+html:not([data-theme="dark"]) .v19-card.tm21-dijital h2,html:not([data-theme="dark"]) .v19-card.tm21-dijital .v19-card-h h2{color:#052E16!important}
+html:not([data-theme="dark"]) .v19-card.tm21-dijital .sub,html:not([data-theme="dark"]) .v19-card.tm21-dijital label.f,html:not([data-theme="dark"]) .v19-card.tm21-dijital .note{color:#065F46!important}
+html:not([data-theme="dark"]) .v19-card.tm21-dijital .v20-lglinks a,html:not([data-theme="dark"]) .v19-card.tm21-dijital .v20-lglinks button{color:#15803D!important}
 html:not([data-theme="dark"]) .v19-card.tm21-dijital input{background:#FFFFFF!important;color:#064E3B!important;border-color:#16A34A!important}`,
     baslat:init, ciz:ciz, boyutla:(w,h)=>{W=w;H=h;}, durdur:()=>{cols=[];}
   });

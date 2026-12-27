@@ -52,10 +52,20 @@
   }
   window.v21Tema.kaydet({
     id:'hababam', ad:'Eski Okul Sınıfı', kartSinifi:'tm21-hababam',
-    css:`.v19-card.tm21-hababam{background:linear-gradient(155deg,#1D4B34,#163B28)!important;color:#F8FAFC!important;border:4px solid #8B5A2B!important;box-shadow:inset 0 0 24px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.32)!important}
-.v19-card.tm21-hababam input{background:rgba(255,255,255,.1)!important;color:#FFFFFF!important;border:1.5px dashed rgba(255,255,255,.55)!important}
-.v19-card.tm21-hababam input::placeholder{color:rgba(255,255,255,.7)!important}
-.v19-card.tm21-hababam .v19-btn::before{content:'📋 Yoklama: Burada! · ';font-size:12px;opacity:.92}`,
+    css:`.v19-card.tm21-hababam{background:linear-gradient(155deg,#1D4B34,#143625)!important;color:#F8FAFC!important;border:4px solid #A16B36!important;box-shadow:inset 0 0 24px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.38)!important}
+.v19-card.tm21-hababam .v19-card-h h2,.v19-card.tm21-hababam h2{color:#FFFFFF!important}
+.v19-card.tm21-hababam .sub{color:#E2F3E8!important}
+.v19-card.tm21-hababam label.f{color:#F1FAF4!important}
+.v19-card.tm21-hababam .v19-seg{background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.22)!important}
+.v19-card.tm21-hababam .v19-seg button:not(.on){color:#E2F3E8!important}
+.v19-card.tm21-hababam .v19-seg button.on{color:#FFFFFF!important}
+.v19-card.tm21-hababam input,.v19-card.tm21-hababam .inp{background:rgba(10,30,20,.62)!important;color:#FFFFFF!important;border:1.5px dashed rgba(255,255,255,.62)!important}
+.v19-card.tm21-hababam input::placeholder{color:rgba(241,250,244,.75)!important}
+.v19-card.tm21-hababam .lgpw17 button{color:#F8FAFC!important}
+.v19-card.tm21-hababam .v20-lglinks,.v19-card.tm21-hababam .v20-lglinks span{color:#D5EBDD!important}
+.v19-card.tm21-hababam .v20-lglinks a,.v19-card.tm21-hababam .v20-lglinks button,.v19-card.tm21-hababam a,.v19-card.tm21-hababam .lnk{color:#FDE68A!important}
+.v19-card.tm21-hababam .note{background:rgba(0,0,0,.26)!important;color:#E6F4EC!important;border:1px solid rgba(255,255,255,.2)!important}
+.v19-card.tm21-hababam .v19-btn::before{content:'📋 Yoklama: Burada! · ';font-size:12px;opacity:.95}`,
     baslat:init, ciz:ciz, boyutla:(w,h)=>{W=w;H=h;}, durdur:()=>{planes=[];}
   });
 })();

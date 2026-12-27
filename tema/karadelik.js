@@ -35,8 +35,14 @@
   }
   window.v21Tema.kaydet({
     id:'karadelik', ad:'Kara Delik Yolculuğu', kartSinifi:'tm21-karadelik',
-    css:`.v19-card.tm21-karadelik{background:rgba(12,14,20,.82)!important;color:#F8FAFC!important;backdrop-filter:blur(12px);border:1.5px solid rgba(251,191,36,.45)!important;box-shadow:0 20px 48px rgba(0,0,0,.45)!important}
-html:not([data-theme="dark"]) .v19-card.tm21-karadelik{background:rgba(248,250,252,.88)!important;color:#0F172A!important;border-color:rgba(217,119,6,.45)!important}`,
+    css:`.v19-card.tm21-karadelik{background:rgba(16,20,30,.92)!important;color:#F8FAFC!important;backdrop-filter:blur(12px);border:1.5px solid rgba(251,191,36,.55)!important;box-shadow:0 20px 48px rgba(0,0,0,.48)!important}
+.v19-card.tm21-karadelik h2,.v19-card.tm21-karadelik .v19-card-h h2{color:#FFFFFF!important}
+.v19-card.tm21-karadelik .sub,.v19-card.tm21-karadelik label.f,.v19-card.tm21-karadelik .note{color:#E2E8F0!important}
+.v19-card.tm21-karadelik .v20-lglinks a,.v19-card.tm21-karadelik .v20-lglinks button,.v19-card.tm21-karadelik a,.v19-card.tm21-karadelik .lnk{color:#FDE68A!important}
+html:not([data-theme="dark"]) .v19-card.tm21-karadelik{background:rgba(248,250,252,.94)!important;color:#0F172A!important;border-color:rgba(217,119,6,.55)!important}
+html:not([data-theme="dark"]) .v19-card.tm21-karadelik h2,html:not([data-theme="dark"]) .v19-card.tm21-karadelik .v19-card-h h2{color:#0F172A!important}
+html:not([data-theme="dark"]) .v19-card.tm21-karadelik .sub,html:not([data-theme="dark"]) .v19-card.tm21-karadelik label.f,html:not([data-theme="dark"]) .v19-card.tm21-karadelik .note{color:#334155!important}
+html:not([data-theme="dark"]) .v19-card.tm21-karadelik .v20-lglinks a,html:not([data-theme="dark"]) .v19-card.tm21-karadelik .v20-lglinks button{color:#B45309!important}`,
     baslat:init, ciz:ciz, boyutla:(w,h)=>{W=w;H=h;}, durdur:()=>{dust=[];}
   });
 })();

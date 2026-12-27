@@ -48,7 +48,10 @@
   }
   window.v21Tema.kaydet({
     id:'galaksi', ad:'Galaksi Savaşları', kartSinifi:'tm21-galaksi',
-    css:`.v19-card.tm21-galaksi{background:linear-gradient(155deg,rgba(15,23,42,.9),rgba(23,37,84,.88))!important;color:#F8FAFC!important;border:1.5px solid rgba(56,189,248,.62)!important;box-shadow:0 0 24px rgba(56,189,248,.22)!important}
+    css:`.v19-card.tm21-galaksi{background:linear-gradient(155deg,rgba(17,26,48,.94),rgba(23,37,84,.92))!important;color:#F8FAFC!important;border:1.5px solid rgba(56,189,248,.68)!important;box-shadow:0 0 24px rgba(56,189,248,.22)!important}
+.v19-card.tm21-galaksi h2,.v19-card.tm21-galaksi .v19-card-h h2{color:#FFFFFF!important}
+.v19-card.tm21-galaksi .sub,.v19-card.tm21-galaksi label.f,.v19-card.tm21-galaksi .note{color:#E0F2FE!important}
+.v19-card.tm21-galaksi .v20-lglinks a,.v19-card.tm21-galaksi .v20-lglinks button,.v19-card.tm21-galaksi a,.v19-card.tm21-galaksi .lnk{color:#7DD3FC!important}
 .v19-card.tm21-galaksi .v19-btn{box-shadow:0 0 0 1.5px #38BDF8,0 0 14px rgba(56,189,248,.45)!important}`,
     baslat:init, ciz:ciz, boyutla:(w,h)=>{W=w;H=h;}, durdur:()=>{stars=[];ships=[];}
   });

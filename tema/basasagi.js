@@ -35,8 +35,10 @@
   }
   window.v21Tema.kaydet({
     id:'basasagi', ad:'Baş Aşağı Dünya', kartSinifi:'tm21-basasagi',
-    css:`.v19-card.tm21-basasagi{background:linear-gradient(160deg,rgba(15,16,32,.92),rgba(32,14,28,.9))!important;color:#F8FAFC!important;border:1.5px solid #EF4444!important;box-shadow:0 0 24px rgba(239,68,68,.28)!important}
-.v19-card.tm21-basasagi h2{color:#FCA5A5!important;text-shadow:0 0 12px rgba(239,68,68,.65)}`,
+    css:`.v19-card.tm21-basasagi{background:linear-gradient(160deg,rgba(18,20,38,.95),rgba(38,16,32,.94))!important;color:#F8FAFC!important;border:1.5px solid #EF4444!important;box-shadow:0 0 24px rgba(239,68,68,.28)!important}
+.v19-card.tm21-basasagi h2,.v19-card.tm21-basasagi .v19-card-h h2{color:#FCA5A5!important;text-shadow:0 0 12px rgba(239,68,68,.45)}
+.v19-card.tm21-basasagi .sub,.v19-card.tm21-basasagi label.f,.v19-card.tm21-basasagi .note{color:#E2E8F0!important}
+.v19-card.tm21-basasagi .v20-lglinks a,.v19-card.tm21-basasagi .v20-lglinks button,.v19-card.tm21-basasagi a,.v19-card.tm21-basasagi .lnk{color:#FDA4AF!important}`,
     baslat:init, ciz:ciz, boyutla:(w,h)=>{W=w;H=h;}, durdur:()=>{ash=[];}
   });
 })();
