@@ -3075,6 +3075,43 @@ html[data-theme="dark"] .lider22-tab[aria-selected="true"]{color:var(--btn-ink,#
 .lgs22-qbtns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 @media (max-width:600px){.lgs22-kpis{grid-template-columns:1fr}.lgs22-row{grid-template-columns:1fr 76px}.lgs22-row .lgs22-lbl{grid-column:1/-1}}
 
+/* v22 Faz 5: Yanlış Soru Bilgi Kartları (UNO esintili) */
+.yl22-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0}
+.yl22-kocbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:13px}
+.yl22-deck{position:relative;width:100%;max-width:360px;margin:8px auto 12px}
+.yl22-deck::before,.yl22-deck::after{content:"";position:absolute;inset:0;border-radius:22px;background:var(--card);border:2px solid var(--line);pointer-events:none;z-index:0}
+.yl22-deck::before{transform:translate(8px,8px) rotate(2.2deg);opacity:.72}
+.yl22-deck::after{transform:translate(-7px,5px) rotate(-1.8deg);opacity:.55}
+.yl22-scene{position:relative;z-index:1;perspective:1100px;width:100%;min-height:460px;touch-action:pan-y}
+.yl22-card{position:relative;width:100%;min-height:460px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.22,.61,.36,1);cursor:pointer;outline:none;border-radius:22px}
+.yl22-card.flip{transform:rotateY(180deg)}
+.yl22-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;background:var(--uno-bg,#2563EB);color:var(--uno-ink,#FFFFFF);box-shadow:0 14px 32px rgba(15,23,42,.22);overflow:hidden}
+.yl22-back{transform:rotateY(180deg)}
+.yl22-frame{position:relative;flex:1;border:4px solid rgba(255,255,255,.92);border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;z-index:1}
+.yl22-oval{position:absolute;width:125%;height:62%;left:-12.5%;top:19%;border-radius:50%;background:rgba(255,255,255,.14);transform:rotate(-22deg);pointer-events:none;z-index:0}
+.yl22-top,.yl22-mid,.yl22-bot{position:relative;z-index:1}
+.yl22-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.yl22-corner{font-weight:900;font-size:15px;letter-spacing:.04em;line-height:1;padding:5px 8px;border-radius:10px;background:rgba(0,0,0,.18);color:var(--uno-ink,#FFFFFF);flex-shrink:0}
+.yl22-face[data-light="1"] .yl22-corner,.yl22-face[data-light="1"] .yl22-pill{background:rgba(31,41,55,.14);color:#1F2937}
+.yl22-face[data-light="1"] .yl22-oval{background:rgba(255,255,255,.32)}
+.yl22-face[data-light="1"] .yl22-frame{border-color:rgba(255,255,255,.95)}
+.yl22-pill{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.18);color:var(--uno-ink,#FFFFFF);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yl22-mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:10px 4px;overflow-y:auto;max-height:310px}
+.yl22-box{width:100%;background:rgba(255,255,255,.95);color:#1F2937;border-radius:14px;padding:12px 13px;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:13.5px;line-height:1.45;word-break:break-word}
+.yl22-box img{display:block;max-width:100%;max-height:220px;margin:0 auto;border-radius:10px;object-fit:contain}
+.yl22-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding-top:6px}
+.yl22-tap{font-size:12px;font-weight:800;opacity:.92;flex:1;text-align:center}
+.yl22-corner.inv{transform:rotate(180deg)}
+.yl22-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:6px}
+.yl22-acts .btn{width:100%;justify-content:center;padding:9px 8px;font-size:12.5px;min-height:42px;line-height:1.2;white-space:normal;text-align:center}
+.yl22-prog{width:100%;max-width:460px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.yl22-pbar{width:100%;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.yl22-pbar i{display:block;height:100%;background:var(--role-accent,#2563EB);border-radius:999px;transition:width .25s}
+.yl22-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:100%}
+.yl22-done{width:100%;max-width:440px;text-align:center;padding:24px 18px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.yl22-card{transition:none!important}}
+@media (max-width:460px){.yl22-deck{max-width:calc(100% - 16px)}.yl22-scene,.yl22-card{min-height:430px}.yl22-acts{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -7722,22 +7759,158 @@ function ylOf15(s){
     API('listYanlis',S.token,s.id).then(r=>{S.yl[s.id]=r;delete S.ylL[s.id];if(S.sid===s.id&&S.view==='yanlis')render()}).catch(e=>{delete S.ylL[s.id];toast('⚠ '+msgOf(e))}); }
   return S.yl[s.id]||null;
 }
-function ylFiltre15(l,ders,durum){return (l||[]).filter(x=>(!ders||x.ders===ders)&&(!durum||x.durum===durum))}
+function ylFiltre15(l,ders,durum,konu){return (l||[]).filter(x=>(!ders||x.ders===ders)&&(!durum||x.durum===durum)&&(!konu||String(x.konu||'')===konu))}
 const YL_DURUM={bekliyor:['orange','⏳ Derste Bakılacak'],cozuldu:['green','✅ Derste Çözüldü']};
+function v22UnoMeta(ders){
+  const d=String(ders||'').toLocaleLowerCase('tr');
+  if(/mat|geom/.test(d)) return {bg:'#2563EB',ink:'#FFFFFF',abbr:'MAT',light:false};
+  if(/fen|fiz|kim|biyo/.test(d)) return {bg:'#16A34A',ink:'#FFFFFF',abbr:'FEN',light:false};
+  if(/türk|turk|edeb|parag/.test(d)) return {bg:'#DC2626',ink:'#FFFFFF',abbr:'TR',light:false};
+  if(/ink|sos|tar|coğ|cog|fel/.test(d)) return {bg:'#EAB308',ink:'#1F2937',abbr:'İNK',light:true};
+  if(/ing|yab|dil/.test(d)) return {bg:'#7C3AED',ink:'#FFFFFF',abbr:'İNG',light:false};
+  if(/din/.test(d)) return {bg:'#EA580C',ink:'#FFFFFF',abbr:'DİN',light:false};
+  return {bg:'#475569',ink:'#FFFFFF',abbr:String(ders||'SRU').slice(0,3).toUpperCase(),light:false};
+}
+function v22YanlisDeste(s,l){
+  const key=s.id+'|'+(S.ylD||'')+'|'+(S.ylU||'')+'|'+(S.ylK||'');
+  const active=l.filter(x=>!(x.kart&&x.kart.ogrenildi));
+  if(S.ylQKey!==key||!Array.isArray(S.ylQueue)){ S.ylQKey=key; S.ylQueue=active.map(x=>x.id); S.ylIdx=0; S.ylFlip=false; }
+  else {
+    const idSet=new Set(active.map(x=>x.id));
+    S.ylQueue=S.ylQueue.filter(id=>idSet.has(id));
+    active.forEach(x=>{ if(!S.ylQueue.includes(x.id)) S.ylQueue.push(x.id); });
+  }
+  const byId=new Map(active.map(x=>[x.id,x]));
+  const deck=S.ylQueue.map(id=>byId.get(id)).filter(Boolean);
+  if(S.ylIdx>=deck.length) S.ylIdx=Math.max(0,deck.length-1);
+  if(S.ylIdx<0) S.ylIdx=0;
+  return {deck, learned:l.length-deck.length, total:l.length};
+}
+function v22YanlisFotoYukle(){
+  const img=document.getElementById('yl22-fimg');
+  if(!img) return;
+  const yid=img.dataset.yid;
+  if(!yid) return;
+  S.ylFotoCache=S.ylFotoCache||{};
+  if(S.ylFotoCache[yid]){ img.src=S.ylFotoCache[yid]; img.style.display='block'; const ld=document.getElementById('yl22-fld'); if(ld) ld.style.display='none'; return; }
+  if(S.ylFotoLoading&&S.ylFotoLoading[yid]) return;
+  S.ylFotoLoading=S.ylFotoLoading||{}; S.ylFotoLoading[yid]=1;
+  API('getYanlisFoto',S.token,yid).then(r=>{
+    delete S.ylFotoLoading[yid];
+    const el=document.getElementById('yl22-fimg'), ld=document.getElementById('yl22-fld');
+    if(r&&r.foto){ S.ylFotoCache[yid]=r.foto; if(el&&el.dataset.yid===yid){ el.src=r.foto; el.style.display='block'; if(ld) ld.style.display='none'; } }
+    else if(ld&&el&&el.dataset.yid===yid){ ld.textContent='Fotoğraf bulunamadı.'; }
+  }).catch(()=>{ delete S.ylFotoLoading[yid]; const ld=document.getElementById('yl22-fld'); if(ld) ld.textContent='Fotoğraf yüklenemedi.'; });
+}
+function v22YanlisKartModuHTML(s,R,l,yaz,koc,filt){
+  const {deck,learned,total}=v22YanlisDeste(s,l);
+  const topKonuMap={};
+  l.forEach(x=>{ const t=(x.kart&&x.kart.tekrar)||0; if(t>0&&x.konu) topKonuMap[x.konu]=(topKonuMap[x.konu]||0)+t; });
+  const topKonu=Object.entries(topKonuMap).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const kocBar=koc?'<div class="yl22-kocbar"><span>👨‍🏫 <b>Koç Özeti:</b> '+learned+' öğrenildi · '+deck.length+' tekrar bekliyor</span>'
+    +(topKonu.length?'<span>En çok tekrar edilen: '+topKonu.map(([k,n])=>'<b>'+e15(k)+'</b> (🔁 '+n+')').join(', ')+'</span>':'<span>Henüz tekrar kaydı yok.</span>')+'</div>':'';
+  if(!total){
+    return '<div class="card">'+filt+'<div class="empty" style="padding:24px">Seçili filtrelere uygun yanlış soru yok.</div></div>';
+  }
+  const donePct=Math.round((learned/total)*100);
+  let body='';
+  if(!deck.length){
+    const repeatCount=l.filter(x=>(x.kart&&x.kart.tekrar||0)>0).length;
+    body='<div class="yl22-done"><div style="font-size:36px;margin-bottom:6px">🎉</div><h3 style="margin:0 0 6px">Bu desteyi bitirdin!</h3>'
+      +'<p class="sub" style="margin:0 0 14px"><b>'+learned+'</b> kart öğrenildi, <b>0</b> kart tekrar bekliyor'+(repeatCount?' ('+repeatCount+' kart daha önce tekrar edildi)':'')+'.</p>'
+      +(yaz?'<button type="button" class="btn" data-action="ylgerial22">↺ Öğrenilenleri desteye geri al</button>':'<span class="hint">Veli görünümü salt okunurdur.</span>')+'</div>';
+  } else {
+    const cur=deck[S.ylIdx]||deck[0];
+    const m=v22UnoMeta(cur.ders);
+    const tek=(cur.kart&&cur.kart.tekrar)||0;
+    const hataKod=(D&&D.v21&&D.v21.hata&&D.v21.hata[s.id]&&D.v21.hata[s.id][cur.id])||'';
+    const hataObj=(typeof V18_HATALAR!=='undefined')?V18_HATALAR.find(h=>h[0]===hataKod):null;
+    const cachedFoto=S.ylFotoCache&&S.ylFotoCache[cur.id];
+    const frontContent=cur.fotoVar
+      ?'<div class="yl22-box"><img id="yl22-fimg" data-yid="'+e15(cur.id)+'" alt="Soru fotoğrafı" src="'+(cachedFoto?e15(cachedFoto):'')+'" style="'+(cachedFoto?'display:block':'display:none')+'"><div id="yl22-fld" style="text-align:center;padding:16px 4px;color:#64748B;'+(cachedFoto?'display:none':'')+'">📷 Soru fotoğrafı yükleniyor…</div>'+(cur.not?'<div style="margin-top:8px;font-size:12.5px;color:#475569">📝 '+e15(cur.not)+'</div>':'')+'</div>'
+      :'<div class="yl22-box"><div style="font-weight:800;font-size:15px;margin-bottom:6px">'+e15(cur.konu||cur.ders)+'</div><div>'+e15(cur.not||'Bu soru için kısa not eklenmedi.')+'</div><div style="margin-top:8px;font-size:11.5px;color:#64748B">'+e15(cur.ders)+' · '+trD15(cur.tarih)+'</div></div>';
+    const backContent='<div class="yl22-box">'
+      +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><span class="badge '+YL_DURUM[cur.durum][0]+'">'+YL_DURUM[cur.durum][1]+'</span>'+(hataObj?'<span class="badge" style="background:'+hataObj[2]+'22;color:'+hataObj[2]+'">'+hataObj[1]+'</span>':'')+'</div>'
+      +(cur.aciklama?'<div style="margin-bottom:8px"><b>👨‍🏫 Koç Açıklaması:</b><br>'+e15(cur.aciklama)+'</div>':'<div style="margin-bottom:8px;color:#64748B">Koç açıklaması henüz eklenmedi.</div>')
+      +(cur.not?'<div><b>📝 Neden Yanlış Yaptım:</b><br>'+e15(cur.not)+'</div>':'')
+      +'</div>'
+      +(yaz?'<div class="yl22-acts"><button type="button" class="btn" style="background:#16A34A;color:#FFFFFF" data-action="ylkart22" data-id="'+e15(cur.id)+'" data-e="biliyorum">✅ Artık Biliyorum<br><small style="font-weight:600;opacity:.9">(Desteden Çıkar)</small></button>'
+        +'<button type="button" class="btn" style="background:#1E293B;color:#FFFFFF" data-action="ylkart22" data-id="'+e15(cur.id)+'" data-e="tekrar">🔁 +1 Tekrar<br><small style="font-weight:600;opacity:.9">(Desteye Geri At)</small></button></div>':'<div style="font-size:12px;opacity:.9;margin-top:6px">Salt okunur veli görünümü</div>');
+    body='<div class="yl22-deck"><div class="yl22-scene">'
+      +'<div id="yl22-card" class="yl22-card'+(S.ylFlip?' flip':'')+'" tabindex="0" role="button" aria-label="Bilgi kartını çevir" data-action="ylflip22" data-id="'+e15(cur.id)+'" style="--uno-bg:'+m.bg+';--uno-ink:'+m.ink+'">'
+        +'<div class="yl22-face yl22-front" data-light="'+(m.light?'1':'0')+'"><div class="yl22-oval"></div><div class="yl22-frame">'
+          +'<div class="yl22-top"><span class="yl22-corner">'+e15(m.abbr)+'</span><span class="yl22-pill" title="'+e15(cur.konu||cur.ders)+'">'+e15(cur.konu||cur.ders)+'</span><span class="yl22-pill">🔁 '+tek+'</span></div>'
+          +'<div class="yl22-mid">'+frontContent+'</div>'
+          +'<div class="yl22-bot"><span class="yl22-tap">👆 Cevabı görmek için dokun</span><span class="yl22-corner inv">'+e15(m.abbr)+'</span></div>'
+        +'</div></div>'
+        +'<div class="yl22-face yl22-back" data-light="'+(m.light?'1':'0')+'"><div class="yl22-oval"></div><div class="yl22-frame">'
+          +'<div class="yl22-top"><span class="yl22-corner">'+e15(m.abbr)+'</span><span class="yl22-pill">Çözüm &amp; Analiz</span><span class="yl22-pill">🔁 '+tek+'</span></div>'
+          +'<div class="yl22-mid">'+backContent+'</div>'
+          +'<div class="yl22-bot"><span class="yl22-tap">↩ Ön yüz için dokun</span><span class="yl22-corner inv">'+e15(m.abbr)+'</span></div>'
+        +'</div></div>'
+      +'</div></div></div>'
+      +'<div class="yl22-prog"><div style="font-size:13px;font-weight:700">'+(S.ylIdx+1)+' / '+deck.length+' aktif kart · <b>'+learned+'</b> öğrenildi (toplam '+total+')</div>'
+      +'<div class="yl22-pbar"><i style="width:'+donePct+'%"></i></div>'
+      +'<div class="yl22-nav">'
+        +'<button type="button" class="btn ghost sm" data-action="ylprev22"'+(deck.length<2?' disabled':'')+'>← Önceki</button>'
+        +'<button type="button" class="btn ghost sm" data-action="ylflip22">🔄 Çevir</button>'
+        +'<button type="button" class="btn ghost sm" data-action="ylnext22"'+(deck.length<2?' disabled':'')+'>Sonraki →</button>'
+        +(yaz&&learned>0?'<button type="button" class="btn ghost sm" data-action="ylgerial22">↺ Öğrenilenleri desteye geri al ('+learned+')</button>':'')
+      +'</div>'
+      +(yaz?'<div class="hint" style="text-align:center">Klavye: ← → gezinme · Boşluk/Enter çevir · 1 = Biliyorum · 2 = +1 Tekrar · Mobilde sağa/sola kaydır</div>':'')
+      +'</div>';
+  }
+  return '<div class="card">'+filt+'<div class="yl22-wrap">'+kocBar+body+'</div></div>';
+}
+function v22YanlisKartIslem(s,yid,eylem){
+  const R=S.yl&&s&&S.yl[s.id]; if(!R) return;
+  const item=R.liste.find(x=>x.id===yid); if(!item) return;
+  const prevKart=Object.assign({ogrenildi:false,tekrar:0,sonCalisma:''},item.kart||{});
+  const prevQueue=(S.ylQueue||[]).slice(), prevIdx=S.ylIdx||0;
+  // İyimser güncelleme
+  item.kart=Object.assign({},prevKart);
+  if(eylem==='biliyorum'){
+    item.kart.ogrenildi=true;
+    S.ylQueue=(S.ylQueue||[]).filter(id=>id!==yid);
+    if(S.ylIdx>=S.ylQueue.length) S.ylIdx=0;
+  } else if(eylem==='tekrar'){
+    item.kart.ogrenildi=false;
+    item.kart.tekrar=(item.kart.tekrar||0)+1;
+    S.ylQueue=(S.ylQueue||[]).filter(id=>id!==yid);
+    S.ylQueue.push(yid);
+    if(S.ylIdx>=S.ylQueue.length) S.ylIdx=0;
+  }
+  S.ylFlip=false;
+  render();
+  API('yanlisKartDurum',S.token,s.id,yid,eylem).then(r=>{
+    if(r&&r.kart) item.kart=r.kart;
+    toast(eylem==='biliyorum'?'✅ Öğrenildi olarak işaretlendi':'🔁 +1 Tekrar — destenin sonuna atıldı');
+  }).catch(e=>{
+    item.kart=prevKart; S.ylQueue=prevQueue; S.ylIdx=prevIdx;
+    render();
+    toast('⚠ Sunucuya kaydedilemedi: '+msgOf(e));
+  });
+}
 function yanlisHTML(s){
   if(!newApi15()) return '<div class="card loadingbox">Bu bölüm için sunucu kodunun güncellenmesi gerekiyor.</div>';
   const R=ylOf15(s); if(!R) return '<div class="card loadingbox">Yükleniyor…</div>';
   const yaz=S.role!=='veli'&&!S.parentPreview, koc=S.role==='koc';
+  if(!S.ylMod) S.ylMod=ls15.get('kh_yl_mod')||'liste';
   const dersList=[...new Set([...(typeof SORU_DERS!=='undefined'&&SORU_DERS[s.tur]?SORU_DERS[s.tur]:[]),...R.liste.map(x=>x.ders)])];
-  const fd=S.ylD||'',fu=S.ylU||'';
-  const l=ylFiltre15(R.liste,fd,fu);
+  const fd=S.ylD||'',fu=S.ylU||'',fk=S.ylK||'';
+  const konuList=[...new Set(R.liste.filter(x=>(!fd||x.ders===fd)&&x.konu).map(x=>String(x.konu)))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const l=ylFiltre15(R.liste,fd,fu,fk);
   const f=S.ylF||{};
+  const modSwitch='<div class="seg" style="margin:0 0 12px;display:inline-flex" role="tablist" aria-label="Yanlış defteri görünümü">'
+    +'<button type="button" role="tab" aria-selected="'+(S.ylMod!=='kart'?'true':'false')+'" class="'+(S.ylMod!=='kart'?'on':'')+'" data-action="ylmod22" data-m="liste">📋 Liste</button>'
+    +'<button type="button" role="tab" aria-selected="'+(S.ylMod==='kart'?'true':'false')+'" class="'+(S.ylMod==='kart'?'on':'')+'" data-action="ylmod22" data-m="kart">🃏 Kart Modu (Bilgi Kartları)</button></div>';
   const form=yaz?'<div class="card yl15form"><div class="h2">+ Yanlış soru ekle</div><div class="formrow" style="grid-template-columns:1fr 1.4fr"><div><label class="f" style="margin-top:0">Ders</label><select class="inp" id="yl-d">'+dersList.map(d=>'<option '+(d===f.ders?'selected':'')+'>'+e15(d)+'</option>').join('')+'</select></div>'
     +'<div><label class="f" style="margin-top:0">Konu</label><input class="inp" id="yl-k" maxlength="120" placeholder="Örn. Üslü İfadeler" value="'+e15(f.konu||'')+'"></div></div>'
     +'<label class="f">Kısa not / neden yanlış yaptım?</label><textarea class="inp" id="yl-n" rows="2" maxlength="500" placeholder="Örn. Negatif üssü yanlış çevirdim.">'+e15(f.not||'')+'</textarea>'
     +'<label class="f">Soru fotoğrafı (isteğe bağlı)</label><div class="ylfoto"><input type="file" id="yl-foto" accept="image/*" capture="environment"><span id="yl-fb" class="hint">'+(f.foto?'✓ Fotoğraf hazır (≈ '+Math.round(f.foto.length*3/4/1024)+' KB)':'Fotoğraf küçültülerek kaydedilir (en fazla 35 KB).')+'</span>'+(f.foto?'<img id="yl-fp" alt="Önizleme" src="'+e15(f.foto)+'"><button class="btn ghost xs" data-action="ylfotosil15">✕ Fotoğrafı kaldır</button>':'')+'</div>'
     +'<div class="btns" style="justify-content:flex-start"><button class="btn" data-action="ylekle15" data-id="'+e15(s.id)+'">Deftere ekle</button></div></div>':'';
   const filt='<div class="ylfilt"><select class="inp" id="yl-fd" aria-label="Derse göre"><option value="">Tüm dersler</option>'+dersList.filter(d=>R.liste.some(x=>x.ders===d)).map(d=>'<option '+(d===fd?'selected':'')+'>'+e15(d)+'</option>').join('')+'</select>'
+    +(konuList.length?'<select class="inp" id="yl-fk" aria-label="Konuya göre"><option value="">Tüm konular</option>'+konuList.map(k=>'<option value="'+e15(k)+'" '+(k===fk?'selected':'')+'>'+e15(k)+'</option>').join('')+'</select>':'')
     +'<select class="inp" id="yl-fu" aria-label="Duruma göre"><option value="">Tüm durumlar</option><option value="bekliyor" '+(fu==='bekliyor'?'selected':'')+'>⏳ Derste Bakılacak</option><option value="cozuldu" '+(fu==='cozuldu'?'selected':'')+'>✅ Derste Çözüldü</option></select></div>';
   const kart=x=>'<div class="ylk '+x.durum+'" data-yid="'+e15(x.id)+'"><div class="ylh"><span class="badge">'+e15(x.ders)+'</span><b>'+e15(x.konu||'—')+'</b><span class="badge '+YL_DURUM[x.durum][0]+'">'+YL_DURUM[x.durum][1]+'</span><small>'+trD15(x.tarih)+(x.ekleyen==='koc'?' · koç ekledi':'')+'</small></div>'
     +(x.not?'<div class="yln">📝 '+e15(x.not)+'</div>':'')+(x.aciklama?'<div class="yla">👨‍🏫 '+e15(x.aciklama)+'</div>':'')
@@ -7747,8 +7920,11 @@ function yanlisHTML(s){
       +(koc||x.ekleyen==='ogr'?'<button class="btn ghost xs" data-action="ylsil15" data-id="'+e15(x.id)+'" aria-label="Sil">🗑</button>':''):'')+'</div></div>';
   const rep18=typeof v18TekrarKart==='function'?v18TekrarKart(R.liste):'';
   const hata18=typeof v18HataAnalizKart==='function'?v18HataAnalizKart(R.liste):'';
+  const mainBody=S.ylMod==='kart'
+    ?v22YanlisKartModuHTML(s,R,l,yaz,koc,filt)
+    :'<div class="dgrid"><div>'+form+'</div><div><div class="card"><div class="h2">Kayıtlar <span class="badge">'+l.length+'</span></div>'+filt+(l.map(kart).join('')||'<div class="empty" style="padding:18px">Kayıt yok.</div>')+'</div></div></div>';
   return '<div class="pagehead"><div><h1>📕 Yanlış Defteri</h1><p>Yanlış yapılan soruları kaydet; 3–7–21 gün aralıklı tekrarla ve hata nedeni analiziyle kalıcı öğren. <b>'+R.sayi.bekliyor+'</b> bekliyor · <b>'+R.sayi.cozuldu+'</b> çözüldü.</p></div></div>'
-    +rep18+hata18+'<div class="dgrid"><div>'+form+'</div><div><div class="card"><div class="h2">Kayıtlar <span class="badge">'+l.length+'</span></div>'+filt+(l.map(kart).join('')||'<div class="empty" style="padding:18px">Kayıt yok.</div>')+'</div></div></div>';
+    +modSwitch+rep18+hata18+mainBody;
 }
 function fotoKucult15(file,max){
   max=max||YF_MAX;
@@ -7821,6 +7997,7 @@ function sinavModal15(sid){
 /* ---------- olaylar ---------- */
 function v15AfterRender(){
   try{ if(S.view==='netanaliz') drawNetAnaliz15(); }catch(e){}
+  try{ if(S.view==='yanlis'&&S.ylMod==='kart') v22YanlisFotoYukle(); }catch(e){}
   if(S.view==='hedef'&&S.role==='ogr'){ if(!p15T) p15T=setInterval(pomoTick15,1000); }
 }
 setInterval(()=>{ if(S&&S.role==='ogr'&&S.view!=='hedef'){ const st=pomoOku15(); if(st.faz!=='hazir') pomoTick15(); } },5000);
@@ -7853,6 +8030,23 @@ function v15Action(a,el,s,id,e){
      ylDurum15(id,t,undefined,el); return true; }
    case 'yldurumok15': ylDurum15(id,'cozuldu',$('#yl-a').value.trim(),el); return true;
    case 'ylsil15': if(!armDelete(el)) return true; call('deleteYanlis',id).then(()=>{const st=stu();const R=S.yl&&st&&S.yl[st.id];if(R){const x=R.liste.find(y=>y.id===id);R.liste=R.liste.filter(y=>y.id!==id);if(x)R.sayi[x.durum]--}render();toast('Silindi')}).catch(()=>{}); return true;
+   case 'ylmod22': S.ylMod=el.dataset.m==='kart'?'kart':'liste'; ls15.set('kh_yl_mod',S.ylMod); S.ylFlip=false; render(); return true;
+   case 'ylflip22': {
+     if(e&&e.target&&e.target.closest&&e.target.closest('.yl22-acts button')) return true;
+     S.ylFlip=!S.ylFlip; const c=document.getElementById('yl22-card'); if(c) c.classList.toggle('flip',S.ylFlip); return true;
+   }
+   case 'ylprev22': { const n=(S.ylQueue||[]).length; if(n>1){ S.ylIdx=(S.ylIdx-1+n)%n; S.ylFlip=false; render(); } return true; }
+   case 'ylnext22': { const n=(S.ylQueue||[]).length; if(n>1){ S.ylIdx=(S.ylIdx+1)%n; S.ylFlip=false; render(); } return true; }
+   case 'ylkart22': { const st=s||stu(); if(!st||S.role==='veli'||S.parentPreview) return true; v22YanlisKartIslem(st,id,el.dataset.e); return true; }
+   case 'ylgerial22': {
+     const st=s||stu(); if(!st||S.role==='veli'||S.parentPreview) return true;
+     btnBusy(el,true);
+     API('yanlisKartDurum',S.token,st.id,'','tumuGeriAl').then(()=>{
+       const R=S.yl&&S.yl[st.id]; if(R) R.liste.forEach(x=>{ x.kart=Object.assign({tekrar:0,sonCalisma:''},x.kart||{},{ogrenildi:false}); });
+       S.ylQKey=''; S.ylFlip=false; render(); toast('↺ Öğrenilen kartlar desteye geri alındı');
+     }).catch(err=>{ btnBusy(el,false); toast('⚠ '+msgOf(err)); });
+     return true;
+   }
   }
   return false;
 }
@@ -7865,10 +8059,47 @@ document.addEventListener('change',e=>{
   const t=e.target; if(!t||!t.id) return;
   if(t.id==='yl-foto'){ const f=t.files&&t.files[0]; if(!f) return; const fb=$('#yl-fb'); if(fb) fb.textContent='Fotoğraf küçültülüyor…';
     fotoKucult15(f).then(r=>{S.ylF=Object.assign({},S.ylF||{},ylFormOku15(),{foto:r.foto});render();toast('📷 Fotoğraf hazır (≈ '+Math.round(r.foto.length*3/4/1024)+' KB)')}).catch(x=>{if(fb)fb.textContent='⚠ '+msgOf(x);toast('⚠ '+msgOf(x))}); return; }
-  if(t.id==='yl-fd'){ S.ylD=t.value; S.ylF=Object.assign({},S.ylF||{},ylFormOku15()); render(); return; }
-  if(t.id==='yl-fu'){ S.ylU=t.value; S.ylF=Object.assign({},S.ylF||{},ylFormOku15()); render(); return; }
+  if(t.id==='yl-fd'){ S.ylD=t.value; S.ylK=''; S.ylQKey=''; S.ylF=Object.assign({},S.ylF||{},ylFormOku15()); render(); return; }
+  if(t.id==='yl-fk'){ S.ylK=t.value; S.ylQKey=''; render(); return; }
+  if(t.id==='yl-fu'){ S.ylU=t.value; S.ylQKey=''; S.ylF=Object.assign({},S.ylF||{},ylFormOku15()); render(); return; }
   if(t.id==='rp-ay'){ raporModal15(S.rpSid,t.value); return; }
 });
+/* v22 Faz 5: Kart Modu klavye ve mobil kaydırma (swipe) */
+document.addEventListener('keydown',e=>{
+  if(!S||S.view!=='yanlis'||S.ylMod!=='kart') return;
+  if(document.querySelector('#ov.on')) return;
+  const tag=(e.target&&e.target.tagName)||'';
+  if(/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+  const st=stu(); if(!st) return;
+  const yaz=S.role!=='veli'&&!S.parentPreview;
+  const q=S.ylQueue||[], curId=q[S.ylIdx||0];
+  if(!curId) return;
+  if(e.key==='ArrowLeft'){ e.preventDefault(); if(q.length>1){ S.ylIdx=(S.ylIdx-1+q.length)%q.length; S.ylFlip=false; render(); } }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); if(q.length>1){ S.ylIdx=(S.ylIdx+1)%q.length; S.ylFlip=false; render(); } }
+  else if(e.key===' '||e.key==='Enter'){
+    if(e.target&&e.target.tagName==='BUTTON'&&e.target.id!=='yl22-card') return;
+    e.preventDefault(); S.ylFlip=!S.ylFlip; const c=document.getElementById('yl22-card'); if(c) c.classList.toggle('flip',S.ylFlip);
+  }
+  else if(yaz&&e.key==='1'){ e.preventDefault(); v22YanlisKartIslem(st,curId,'biliyorum'); }
+  else if(yaz&&e.key==='2'){ e.preventDefault(); v22YanlisKartIslem(st,curId,'tekrar'); }
+});
+(function(){
+  let sx=0, sy=0, cid='';
+  document.addEventListener('touchstart',e=>{
+    if(!S||S.view!=='yanlis'||S.ylMod!=='kart') return;
+    const c=e.target&&e.target.closest&&e.target.closest('#yl22-card');
+    if(!c||!e.touches||!e.touches[0]) return;
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY; cid=c.dataset.id||'';
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!cid||!e.changedTouches||!e.changedTouches[0]) return;
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    const id=cid; cid='';
+    if(Math.abs(dx)<68||Math.abs(dx)<Math.abs(dy)*1.4) return;
+    const st=stu(); if(!st||S.role==='veli'||S.parentPreview) return;
+    v22YanlisKartIslem(st,id,dx>0?'biliyorum':'tekrar');
+  },{passive:true});
+})();
 
 
 /* =====================================================================
