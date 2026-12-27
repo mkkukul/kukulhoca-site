@@ -4,7 +4,7 @@
    (img/hedef/thumb/) ilk kullanımda önbelleğe alınır ve sonra önbellekten açılır. Diğer statik dosyalar: önbellek + arkada tazele.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz. Yalnızca aynı kökendeki dosyalar önbelleğe alınır.
    v21b: Faz 2 sunucu senkronizasyonu + kontrollü güncelleme + thumb runtime önbelleği. */
-var CACHE = 'kh-pwa-v22a';
+var CACHE = 'kh-pwa-v22b';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
