@@ -4,11 +4,12 @@
    (img/hedef/thumb/) ilk kullanımda önbelleğe alınır ve sonra önbellekten açılır. Diğer statik dosyalar: önbellek + arkada tazele.
    Apps Script / Google API ve tüm POST istekleri asla önbelleğe alınmaz. Yalnızca aynı kökendeki dosyalar önbelleğe alınır.
    v21b: Faz 2 sunucu senkronizasyonu + kontrollü güncelleme + thumb runtime önbelleği. */
-var CACHE = 'kh-pwa-v22-fix1';
+var CACHE = 'kh-pwa-v23';
 var NAV_TIMEOUT_MS = 3500;
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
   '/',
+  '/css/v23-app.css?v=23',
   '/offline.html',
   '/manifest.webmanifest',
   '/icon-192.png',
@@ -30,6 +31,7 @@ function isGoogleApi(url) {
     if (h === 'script.google.com' || h.endsWith('.script.google.com')) return true;
     if (h === 'script.googleusercontent.com' || h.endsWith('.googleusercontent.com')) return true;
     if (u.pathname.indexOf('/macros/') !== -1) return true;
+    if (h === 'ewhpvilramiopqsaletd.supabase.co' || h.endsWith('.supabase.co')) return true;
     return false;
   } catch (e) {
     return true;
