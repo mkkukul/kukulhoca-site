@@ -1,0 +1,4 @@
+exclude:
+  - 61lge
+  - 61lge/**
+  - README.md
