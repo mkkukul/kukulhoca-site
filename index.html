@@ -326,6 +326,31 @@ async function loadData(){
   try{ D=await API('getData',S.token); applyData(); render(); if(typeof dcSave==='function') dcSave(); if(typeof v12AfterLoad==='function') v12AfterLoad(); if(typeof v21Faz2GecisRun==='function') v21Faz2GecisRun(); }
   finally{ if(hasD){ if(typeof syncPill==='function') syncPill(false); } else setBusy(false); }
 }
+/* v23b: 61lge canlı ders SSO — yalnız Koç ve Öğrenci (veli görmez) */
+function sso61lgeBarHTML(){
+  if(S.role!=='ogr'||S.parentPreview) return '';
+  return '<div class="sso61lge-bar" style="display:flex;justify-content:flex-end;margin:0 0 12px"><button type="button" class="btn sm" data-action="open61lge" title="61lge canlı ders uygulamasını kendi hesabınla aç">🎥 Canlı Ders (61lge)</button></div>';
+}
+let SSO61_BUSY=false;
+async function open61lge(){
+  if(SSO61_BUSY) return;
+  if(!S.token||(S.role!=='koc'&&S.role!=='ogr')){ toast('Canlı ders yalnızca Koç ve Öğrenci hesapları içindir.'); return; }
+  SSO61_BUSY=true;
+  let w=null;
+  try{ w=window.open('about:blank','_blank'); }catch(_){ w=null; }
+  try{
+    const res=await API('create61lgeTicket',S.token);
+    const url=res&&res.url;
+    if(!url||!/^https:\/\/61lge\.kukulhoca\.com\/auth\/sso\?ticket=[0-9a-f]{64}$/.test(url)) throw new Error('Canlı ders bağlantısı alınamadı, lütfen tekrar dene.');
+    if(w&&!w.closed){ try{ w.opener=null; }catch(_){} w.location.href=url; }
+    else window.location.href=url;
+  }catch(e){
+    try{ if(w&&!w.closed) w.close(); }catch(_){}
+    const m=msgOf(e);
+    if(String((e&&e.message)||e).indexOf('OTURUM')>=0){ toast(m); doLogout(true); }
+    else toast('⚠ '+m);
+  }finally{ SSO61_BUSY=false; }
+}
 function doLogout(silent){ if(S.token&&!silent) API('logout',S.token).catch(()=>{}); store.del('kh_token'); if(typeof dcClear==='function') dcClear(); S.token=null;S.role=null;S.sid=null;S.parentPreview=false;S.view='panel';D=null;STUDENTS=[];closeModal();render(); }
 
 /* ---------- hesaplar ---------- */
@@ -536,7 +561,7 @@ function render(){
     <div class="content">
       <button type="button" class="side-open18" data-action="side18" title="Sol menüyü aç" aria-label="Sol menüyü aç">☰ Menü</button>
       <header class="top"><div class="logo">${logo('white','',32)}Kukul Hoca</div><div class="userchip">${coach&&typeof qsButton==='function'?qsButton():''}<button class="icb" data-action="v19langmodal" title="Tasarım dili seç" aria-label="Tasarım dili">🎨</button>${coach?'<button class="icb" data-action="moduller17" title="Modüller" aria-label="Modüller">⚙️</button>':''}${typeof v15TopToggles==='function'?v15TopToggles():''}<span class="nmx">${esc(who)}</span><button class="icb" data-action="pw" aria-label="Şifre değiştir">${ICON.key}</button><button data-action="logout">Çıkış</button></div></header>
-      <main class="main" id="main">${v19ShellTopStrip(nav)}${typeof v17OdakBanner==='function'?v17OdakBanner():''}${typeof v14Banner==='function'?v14Banner():''}${v20GamifyTopHTML(s,coach,parent)}${viewHTML()}</main>
+      <main class="main" id="main">${sso61lgeBarHTML()}${v19ShellTopStrip(nav)}${typeof v17OdakBanner==='function'?v17OdakBanner():''}${typeof v14Banner==='function'?v14Banner():''}${v20GamifyTopHTML(s,coach,parent)}${viewHTML()}</main>
     </div>
     ${showNav?`<nav class="bottom">${bottomHtml}</nav>`:''}
   </div>`;
@@ -890,6 +915,7 @@ function panelHTML(){
       ${typeof newApi14==='function'&&newApi14()?`<button class="btn ghost sm" data-action="nav" data-v="gelir">💳 Gelir Özeti</button>`:''}
       ${safeHref(D.dbUrl)?`<a class="btn ghost sm desk-only" style="text-decoration:none" href="${esc(safeHref(D.dbUrl))}" target="_blank" rel="noopener noreferrer">📊 Tabloyu Aç</a>`:''}
       ${typeof bulkBtn==='function'?bulkBtn():''}
+      <button type="button" class="btn ghost sm" data-action="open61lge" title="61lge canlı ders uygulamasını kendi hesabınla aç">🎥 Canlı Ders (61lge)</button>
     </div>
     ${typeof v18BransBar==='function'?v18BransBar():''}
     <div class="kpis">
@@ -6236,6 +6262,7 @@ document.addEventListener('click',e=>{
    case 'v19morenav': closeModal();S.parentPreview=false;S.view=el.dataset.v;if(S.view==='panel'||S.view==='koclar'||(S.role==='koc'&&typeof V11_KOC_VIEWS!=='undefined'&&V11_KOC_VIEWS.includes(S.view)&&S.view!=='evde'&&S.view!=='katalog'))S.sid=null;if(typeof v13NavRefresh==='function')v13NavRefresh(S.view);render();window.scrollTo(0,0);break;
    case 'login': e.preventDefault();doLogin();break;
    case 'logout': doLogout();break;
+   case 'open61lge': open61lge();break;
    case 'pw': pwModal(false);break;
    case 'savepw': {
      const o=$('#pw-o').value,n=$('#pw-n').value,n2=$('#pw-n2').value;
