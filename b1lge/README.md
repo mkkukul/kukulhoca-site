@@ -1,6 +1,6 @@
-# 61lge
+# b1lge
 
-61lge, öğretmen ve en fazla on öğrenci için Türkçe canlı ders sınıfıdır. Ekran paylaşımı, tahta çizimi, canlı test ve sınıf yönetimi tek odada toplanır.
+b1lge, öğretmen ve en fazla on öğrenci için Türkçe canlı ders sınıfıdır. Kaynak klasör `b1lge/` dizinindedir. Ekran paylaşımı, tahta çizimi, canlı test ve sınıf yönetimi tek odada toplanır.
 
 Grok Build yayını Next.js Node çalışma zamanını kullanır: `npm run build` ve `npm start`. Cloudflare Workers yayını aynı uygulamayı `@opennextjs/cloudflare` ile paketler. `npm run build` Grok Build için değişmez.
 
@@ -81,7 +81,7 @@ Cloudflare Workers Git bütünleşmesi için:
 
 - Depo: `mkkukul/61lge`
 - Üretim dalı: `main`
-- Kök dizin: depo kökü
+- Kök dizin: `b1lge/`
 - Derleme komutu: `npx opennextjs-cloudflare build`
 - Dağıtım komutu: `npx wrangler deploy`
 - Node sürümü: 20 veya üzeri

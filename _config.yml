@@ -1,4 +1,4 @@
 exclude:
-  - 61lge
-  - 61lge/**
+  - b1lge
+  - b1lge/**
   - README.md
