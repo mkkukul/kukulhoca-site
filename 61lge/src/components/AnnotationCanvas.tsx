@@ -148,7 +148,7 @@ export function AnnotationCanvas(props: Props) {
     <div className="pointer-events-none absolute inset-0">
       <canvas
         ref={canvasRef}
-        className={`annotate-canvas absolute inset-0 h-full w-full ${props.enabled ? "pointer-events-auto" : "pointer-events-none"}`}
+        className={`annotate-canvas tool-${props.tool} absolute inset-0 h-full w-full ${props.enabled ? "pointer-events-auto" : "pointer-events-none"}`}
         onPointerDown={(event) => {
           if (!props.enabled) return;
           event.currentTarget.setPointerCapture(event.pointerId);

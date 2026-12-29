@@ -155,7 +155,7 @@ export default function HomePage() {
     return (
       <main className="dash">
         <header className="dash-top">
-          <Logo compact />
+          <Logo />
           <div className="dash-user">
             <span>{user.name}</span>
             <button type="button" className="dash-chip" onClick={() => void signOut()}>
@@ -204,7 +204,7 @@ export default function HomePage() {
     return (
       <main className="dash">
         <header className="dash-top">
-          <Logo compact />
+          <Logo />
           <div className="dash-user">
             <span>{user.name}</span>
             <button type="button" className="dash-chip" onClick={() => void signOut()}>

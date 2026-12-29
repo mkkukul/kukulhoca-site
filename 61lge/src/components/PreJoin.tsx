@@ -166,7 +166,7 @@ export function PreJoin({
     <main className="prejoin">
       <header className="prejoin-top">
         <Logo compact />
-        <span className="muted" style={{ color: "#c5ced6" }}>
+        <span className="muted">
           {title}
         </span>
       </header>

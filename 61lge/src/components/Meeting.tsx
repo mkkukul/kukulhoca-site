@@ -498,7 +498,7 @@ export function Meeting({
     const url = `${window.location.origin}/k/${room.inviteCode}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "61lge canlı ders", text: "Derse katıl", url });
+        await navigator.share({ title: "b1lge canlı ders", text: "Derse katıl", url });
       } catch {
         /* dismissed */
       }
@@ -982,9 +982,20 @@ export function Meeting({
             Daha fazla
           </button>
         </div>
-        <button type="button" className="bar-btn end" data-anchor onClick={(event) => openMenu("end", event)}>
-          <Icon name="end" />
-          Sonlandır
+        <button
+          type="button"
+          className="bar-btn end"
+          data-anchor
+          onClick={(event) => {
+            if (!isTeacher) {
+              void leave(false);
+              return;
+            }
+            openMenu("end", event);
+          }}
+        >
+          <Icon name="leave" />
+          Ayrıl
         </button>
       </footer>
 
@@ -1174,16 +1185,14 @@ export function Meeting({
           ))}
         </div>
       )}
-      {panel === "end" && (
-        <div className="menu compact" data-pop style={menuStyle}>
+      {panel === "end" && isTeacher && (
+        <div className="menu compact leave-pop" data-pop style={menuStyle}>
           <button type="button" onClick={() => void leave(false)}>
-            Toplantıdan ayrıl
+            Dersten ayrıl
           </button>
-          {isTeacher && (
-            <button type="button" className="danger" onClick={() => void leave(true)}>
-              Herkes için sonlandır
-            </button>
-          )}
+          <button type="button" className="danger end-all" onClick={() => void leave(true)}>
+            Dersi herkes için bitir
+          </button>
         </div>
       )}
 

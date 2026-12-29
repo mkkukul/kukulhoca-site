@@ -1,7 +1,7 @@
-export function Icon({ name }: { name: string }) {
+export function Icon({ name, size = 22 }: { name: string; size?: number }) {
   const common = {
-    width: 22,
-    height: 22,
+    width: size,
+    height: size,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
@@ -88,27 +88,51 @@ export function Icon({ name }: { name: string }) {
         </svg>
       );
     case "end":
+    case "leave":
       return (
         <svg {...common}>
-          <path d="M4 10c4-4 12-4 16 0M7 13c2.5-2.2 7.5-2.2 10 0M12 16v3" />
+          <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+          <path d="M14 8l4 4-4 4M10 12h8" />
+          <circle cx="8.2" cy="9" r="1.3" />
+          <path d="M8.2 10.6v3.2l-1.4 2.2M8.2 13.2l1.6 2.4" />
         </svg>
       );
     case "pen":
       return (
         <svg {...common}>
-          <path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" />
+          <path d="M4 20l1.2-4.2L16.4 4.6a1.8 1.8 0 0 1 2.6 0l.4.4a1.8 1.8 0 0 1 0 2.6L8.2 18.8 4 20z" />
+          <path d="M14.6 6.4l3 3" />
+          <path d="M5.2 15.8l3 3" />
         </svg>
       );
     case "highlight":
       return (
         <svg {...common}>
-          <path d="M4 18h8M7 15l9-9 3 3-9 9H7v-3z" />
+          <path d="M3 20.5h18" stroke="#ED6720" strokeWidth="3.6" />
+          <path d="M5 15.2h6.2l6.4-6.4 2.6 2.6-6.4 6.4H8.2L5 15.2z" fill="#ffe08a" />
+          <path d="M15.4 6.6l2.8-2.8 2.4 2.4-2.8 2.8" />
         </svg>
       );
     case "eraser":
       return (
         <svg {...common}>
-          <path d="M4 15l8-8 7 7-5 5H8l-4-4z" />
+          <rect x="3" y="8" width="18" height="9" rx="2" fill="#f4c7b8" />
+          <path d="M9 8v9" />
+          <path d="M4 20h16" />
+        </svg>
+      );
+    case "shapes":
+      return (
+        <svg {...common}>
+          <rect x="3.5" y="8" width="9" height="9" rx="1.5" />
+          <circle cx="16" cy="10" r="4.2" />
+        </svg>
+      );
+    case "clear":
+      return (
+        <svg {...common}>
+          <path d="M5 7h14M9 7V5h6v2M8 7l1 13h6l1-13" />
+          <path d="M10 11v5M14 11v5" />
         </svg>
       );
     case "text":
@@ -151,13 +175,15 @@ export function Icon({ name }: { name: string }) {
     case "undo":
       return (
         <svg {...common}>
-          <path d="M9 8H5v4M5 12a7 7 0 1 0 2-5" />
+          <path d="M8 7 4 11l4 4" />
+          <path d="M5 11h8a5 5 0 1 1 0 10h-2" />
         </svg>
       );
     case "redo":
       return (
         <svg {...common}>
-          <path d="M15 8h4v4M19 12a7 7 0 1 1-2-5" />
+          <path d="M16 7l4 4-4 4" />
+          <path d="M19 11h-8a5 5 0 1 0 0 10h2" />
         </svg>
       );
     case "close":
