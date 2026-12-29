@@ -6,19 +6,22 @@ import { Logo } from "@/components/Logo";
 import { Meeting } from "@/components/Meeting";
 import { PreJoin, type JoinChoice } from "@/components/PreJoin";
 import type { SignedInUser } from "@/components/KukulhocaLogin";
+import { unlockAudio } from "@/lib/audio";
 import type { RoomPublic } from "@/lib/types";
 
 export function ClassroomApp({ roomId }: { roomId: string }) {
-  const [phase, setPhase] = useState<"loading" | "prejoin" | "waiting" | "class" | "gone" | "ended">("loading");
+  const [phase, setPhase] = useState<"loading" | "prejoin" | "connecting" | "waiting" | "class" | "gone" | "ended">("loading");
   const [room, setRoom] = useState<RoomPublic | null>(null);
   const [meta, setMeta] = useState<{ hasPin: boolean; locked: boolean }>({ hasPin: false, locked: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [account, setAccount] = useState<SignedInUser | null>(null);
+  const [accountReady, setAccountReady] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [speakerId, setSpeakerId] = useState("");
   const [now, setNow] = useState(Date.now());
   const [reconnecting, setReconnecting] = useState(false);
+  const [ssoTried, setSsoTried] = useState(false);
 
   const joinedKey = `61lge-joined-${roomId}`;
 
@@ -40,9 +43,9 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
       const resumed = sessionStorage.getItem(joinedKey) === "1";
       if (!data.room.you.admitted) setPhase("waiting");
       else if (resumed) setPhase("class");
-      else setPhase("prejoin");
+      else setPhase((current) => (current === "connecting" ? current : "prejoin"));
     } else {
-      setPhase("prejoin");
+      setPhase((current) => (current === "connecting" ? current : "prejoin"));
     }
   }, [roomId, joinedKey]);
 
@@ -52,7 +55,8 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
       .then((data: { user?: SignedInUser | null }) => {
         if (data.user) setAccount(data.user);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => setAccountReady(true));
   }, []);
 
   useEffect(() => {
@@ -68,12 +72,23 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
     if (phase !== "class" || stream) return;
     let cancelled = false;
     void navigator.mediaDevices
-      .getUserMedia({ video: true, audio: true })
+      .getUserMedia({
+        video: true,
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      })
       .then((next) => {
         if (cancelled) next.getTracks().forEach((track) => track.stop());
         else setStream(next);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        void navigator.mediaDevices
+          .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+          .then((next) => {
+            if (cancelled) next.getTracks().forEach((track) => track.stop());
+            else setStream(next);
+          })
+          .catch(() => undefined);
+      });
     return () => {
       cancelled = true;
     };
@@ -117,7 +132,10 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
   async function join(choice: JoinChoice) {
     setBusy(true);
     setError("");
+    setPhase("connecting");
     try {
+      await unlockAudio();
+      localStorage.setItem("61lge-name", choice.name);
       const res = await fetch(`/api/rooms/${roomId}/join`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -154,14 +172,51 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
       }
       setPhase(data.room.you?.admitted ? "class" : "waiting");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Katılım başarısız.");
+      setError(err instanceof Error ? err.message : "Bağlantı kurulamadı. Tekrar deneyin.");
+      setPhase("prejoin");
     } finally {
       setBusy(false);
     }
   }
 
-  if (phase === "loading") {
-    return <main className="center-screen">Oda hazırlanıyor…</main>;
+  useEffect(() => {
+    if (!accountReady || !account || ssoTried || phase !== "prejoin") return;
+    if (meta.locked || meta.hasPin) return;
+    setSsoTried(true);
+    setPhase("connecting");
+    void (async () => {
+      try {
+        await unlockAudio();
+        let media: MediaStream | null = null;
+        try {
+          media = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          });
+        } catch {
+          media = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null);
+        }
+        await join({
+          name: account.name,
+          pin: "",
+          micOn: true,
+          camOn: Boolean(media?.getVideoTracks().length),
+          stream: media,
+          cameraId: "",
+          micId: "",
+          speakerId: "",
+        });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Bağlantı kurulamadı.");
+        setPhase("prejoin");
+      }
+    })();
+    // join is recreated each render; SSO should run once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [account, accountReady, phase, meta.locked, meta.hasPin, ssoTried]);
+
+  if (phase === "loading" || phase === "connecting") {
+    return <main className="center-screen">{phase === "connecting" ? "Bağlanıyor…" : "Oda hazırlanıyor…"}</main>;
   }
 
   if (phase === "gone" || phase === "ended") {
@@ -189,6 +244,10 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
         error={error}
         busy={busy}
         onJoin={(choice) => void join(choice)}
+        onRetry={() => {
+          setError("");
+          setSsoTried(false);
+        }}
       />
     );
   }

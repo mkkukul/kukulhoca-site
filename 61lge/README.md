@@ -46,10 +46,12 @@ kukulhoca.com:
 - `KUKULHOCA_SSO_SECRET` — bilet doğrulamasında `x-sso-secret` başlığı için
 - `SESSION_SIGNING_SECRET` — oturum çerezini imzalar. Cloudflare Workers üzerinde zorunludur; birden fazla izolat aynı imzayı kullanmalıdır.
 
-İsteğe bağlı TURN anahtarları:
+İsteğe bağlı TURN anahtarları. İkisi de yoksa uygulama önceki gibi yalnızca STUN kullanır ve `/api/config` ile `/api/realtime/ice` `turn: false` döner. İkisi de varsa sunucu kısa ömürlü ICE kimlik bilgisi üretir; anahtarlar tarayıcıya gitmez.
 
 - `CLOUDFLARE_TURN_KEY_ID`
 - `CLOUDFLARE_TURN_KEY_API_TOKEN`
+
+Davet bağlantısı `/k/AB12CD` biçimindedir. Misafirler yine bekleme odası onayından geçer.
 
 Bu değerler tarayıcıya gönderilmez ve depoya yazılmaz. Grok Build oda durumunu süreç belleğinde tutar. Cloudflare Workers üzerinde oda durumu `ClassroomHub` Durable Object içinde tutulur.
 

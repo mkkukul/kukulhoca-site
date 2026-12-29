@@ -1,6 +1,7 @@
 export type Role = "teacher" | "student";
 export type ChatMode = "closed" | "teacher" | "open";
-export type Choice = "A" | "B" | "C" | "D";
+export type Choice = "A" | "B" | "C" | "D" | "E";
+export type QuestionKind = "abcd" | "abcde" | "blank";
 export type BoardMode = "light" | "dark" | "grid";
 export type StageMode = "screen" | "board";
 export type TimerOption = 0 | 30 | 60;
@@ -33,6 +34,8 @@ export type Participant = {
   canDraw: boolean;
   pinned: boolean;
   speaking: boolean;
+  micRequest: boolean;
+  cameraRequest: boolean;
   simulated: boolean;
   joinedAt: number;
   publishSessionId: string | null;
@@ -49,16 +52,20 @@ export type ChatMessage = {
 };
 
 export type QuizAnswer = {
-  choice: Choice;
+  choice?: Choice;
+  text?: string;
+  accepted?: boolean;
   at: number;
 };
 
 export type QuizQuestion = {
   id: string;
   index: number;
+  kind: QuestionKind;
   timer: TimerOption;
   startedAt: number;
   locked: boolean;
+  graded: boolean;
   correct: Choice | null;
   answers: Record<string, QuizAnswer>;
 };
@@ -114,6 +121,8 @@ export type RoomPublic = {
   chatMode: ChatMode;
   muteAll: boolean;
   studentsCannotUnmute: boolean;
+  studentsCannotCamera: boolean;
+  inviteCode: string;
   classPen: boolean;
   stageMode: StageMode;
   boardMode: BoardMode;
@@ -144,10 +153,10 @@ export type RoomPublic = {
     name: string;
   } | null;
   scores: { id: string; name: string; correct: number; wrong: number; blank: number; score: number }[];
-  distribution: Record<Choice, number> | null;
+  distribution: Partial<Record<Choice, number>> | null;
   markedCount: number;
 };
 
 export const MAX_STUDENTS = 10;
 export const MAX_PARTICIPANTS = 11;
-export const CHOICES: Choice[] = ["A", "B", "C", "D"];
+export const CHOICES: Choice[] = ["A", "B", "C", "D", "E"];

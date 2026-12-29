@@ -7,6 +7,7 @@ import {
   type Choice,
   type Participant,
   type PresenterLayout,
+  type QuestionKind,
   type QuizQuestion,
   type Role,
   type RoomPublic,
@@ -29,6 +30,8 @@ export type Room = {
   chatMode: ChatMode;
   muteAll: boolean;
   studentsCannotUnmute: boolean;
+  studentsCannotCamera: boolean;
+  inviteCode: string;
   classPen: boolean;
   stageMode: "screen" | "board";
   boardMode: "light" | "dark" | "grid";
@@ -79,6 +82,28 @@ function coachIndex(): Map<string, string> {
   return g.__61lgeCoaches;
 }
 
+function inviteIndex(): Map<string, string> {
+  const g = globalThis as typeof globalThis & { __61lgeInvites?: Map<string, string> };
+  if (!g.__61lgeInvites) g.__61lgeInvites = new Map();
+  return g.__61lgeInvites;
+}
+
+const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function newInviteCode(): string {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    let code = "";
+    for (let i = 0; i < 6; i += 1) code += INVITE_ALPHABET[Math.floor(Math.random() * INVITE_ALPHABET.length)];
+    if (!inviteIndex().has(code)) return code;
+  }
+  return newId(6).toUpperCase().replace(/[^A-Z0-9]/g, "X").slice(0, 6);
+}
+
+function bindInvite(room: Room) {
+  if (!room.inviteCode) room.inviteCode = newInviteCode();
+  inviteIndex().set(room.inviteCode, room.id);
+}
+
 function emptyQuiz(): RoomPublic["quiz"] {
   return {
     active: false,
@@ -104,6 +129,8 @@ function makeParticipant(id: string, name: string, role: Role, simulated = false
     canDraw: role === "teacher",
     pinned: role === "teacher",
     speaking: false,
+    micRequest: false,
+    cameraRequest: false,
     simulated,
     joinedAt: Date.now(),
     publishSessionId: null,
@@ -118,6 +145,7 @@ function unbindCoach(room: Room) {
 function dropRoom(room: Room) {
   for (const timer of room.demoTimers) clearTimeout(timer);
   unbindCoach(room);
+  if (room.inviteCode && inviteIndex().get(room.inviteCode) === room.id) inviteIndex().delete(room.inviteCode);
   rooms().delete(room.id);
 }
 
@@ -169,6 +197,8 @@ export function createRoom(
     chatMode: "open",
     muteAll: false,
     studentsCannotUnmute: false,
+    studentsCannotCamera: false,
+    inviteCode: newInviteCode(),
     classPen: false,
     stageMode: "board",
     boardMode: "light",
@@ -203,7 +233,23 @@ export function createRoom(
   room.strokes = room.boardPages[0];
   rooms().set(id, room);
   if (room.coachId) coachIndex().set(room.coachId, id);
+  bindInvite(room);
   return { room, teacher };
+}
+
+export function findInviteRoom(code: string): Room | undefined {
+  sweepRooms();
+  const normalized = code.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(normalized)) return undefined;
+  const id = inviteIndex().get(normalized);
+  if (!id) return undefined;
+  const room = rooms().get(id);
+  if (!room || room.ended) {
+    inviteIndex().delete(normalized);
+    return undefined;
+  }
+  room.lastActiveAt = Date.now();
+  return room;
 }
 
 export function findCoachRoom(coachId: string): Room | undefined {
@@ -259,8 +305,11 @@ function scheduleDemoAnswers(room: Room) {
       const live = currentQuestion(room);
       if (!live || live.id !== question.id || live.locked) return;
       if (live.answers[student.id]) return;
-      const choice = CHOICES[(index + live.index) % CHOICES.length];
-      live.answers[student.id] = { choice, at: Date.now() };
+      if (live.kind === "blank") live.answers[student.id] = { text: `yanıt ${index + 1}`, at: Date.now() };
+      else {
+        const pool = live.kind === "abcde" ? CHOICES : CHOICES.slice(0, 4);
+        live.answers[student.id] = { choice: pool[(index + live.index) % pool.length], at: Date.now() };
+      }
       broadcast(room);
     }, 700 + index * 450);
     room.demoTimers.push(timer);
@@ -285,6 +334,7 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
       const mine = viewerId ? question.answers[viewerId] : undefined;
       question.answers = mine && viewerId ? { [viewerId]: mine } : {};
       if (!question.correct) question.correct = null;
+      if (!question.graded) question.graded = Boolean(question.correct);
     }
   }
 
@@ -299,9 +349,11 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
   const question = currentQuestion(room);
   const showBoard = Boolean(viewer?.admitted || isTeacher);
   let distribution: RoomPublic["distribution"] = null;
-  if (question && (isTeacher ? question.locked || question.correct : Boolean(question.correct))) {
-    distribution = { A: 0, B: 0, C: 0, D: 0 };
-    for (const answer of Object.values(question.answers)) distribution[answer.choice] += 1;
+  if (question && question.kind !== "blank" && (isTeacher ? question.locked || question.correct : Boolean(question.correct))) {
+    distribution = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+    for (const answer of Object.values(question.answers)) {
+      if (answer.choice) distribution[answer.choice] = (distribution[answer.choice] || 0) + 1;
+    }
   }
 
   const strokes = currentStrokes(room);
@@ -316,6 +368,8 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
     chatMode: room.chatMode,
     muteAll: room.muteAll,
     studentsCannotUnmute: room.studentsCannotUnmute,
+    studentsCannotCamera: room.studentsCannotCamera,
+    inviteCode: isTeacher ? room.inviteCode : "",
     classPen: room.classPen,
     stageMode: room.stageMode,
     boardMode: room.boardMode,
@@ -522,7 +576,12 @@ export function applyAction(
     const denied = requireTeacher(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     room.muteAll = true;
-    for (const p of room.participants.values()) if (p.role === "student") p.muted = true;
+    for (const p of room.participants.values()) {
+      if (p.role === "student") {
+        p.muted = true;
+        p.micRequest = false;
+      }
+    }
     broadcast(room);
     return { ok: true };
   }
@@ -535,6 +594,14 @@ export function applyAction(
     return { ok: true };
   }
 
+  if (type === "studentsCannotCamera") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    room.studentsCannotCamera = Boolean(action.enabled);
+    broadcast(room);
+    return { ok: true };
+  }
+
   if (type === "mute") {
     const targetId = String(action.participantId || actor.id);
     const target = room.participants.get(targetId);
@@ -543,17 +610,89 @@ export function applyAction(
     if (target.id !== actor.id && actor.role !== "teacher") {
       return { ok: false, status: 403, error: "Başkasının sesini değiştiremezsiniz." };
     }
-    if (target.role === "student" && !muted && target.id === actor.id && room.studentsCannotUnmute) {
+    if (target.role === "student" && !muted && target.id === actor.id && room.studentsCannotUnmute && !target.micRequest) {
       return { ok: false, status: 403, error: "Öğretmen öğrencilerin ses açmasını kapattı." };
     }
+    if (target.id !== actor.id && actor.role === "teacher" && !muted) {
+      target.micRequest = true;
+      broadcast(room);
+      return { ok: true };
+    }
     target.muted = muted;
-    if (!muted) room.muteAll = false;
+    if (muted) target.micRequest = false;
+    if (!muted) {
+      target.micRequest = false;
+      room.muteAll = false;
+    }
     broadcast(room);
     return { ok: true };
   }
 
   if (type === "camera") {
-    actor.cameraOff = Boolean(action.cameraOff);
+    const targetId = String(action.participantId || actor.id);
+    const target = room.participants.get(targetId);
+    if (!target) return { ok: false, status: 404, error: "Katılımcı bulunamadı." };
+    const cameraOff = Boolean(action.cameraOff);
+    if (target.id !== actor.id && actor.role !== "teacher") {
+      return { ok: false, status: 403, error: "Başkasının kamerasını değiştiremezsiniz." };
+    }
+    if (target.role === "student" && !cameraOff && target.id === actor.id && room.studentsCannotCamera && !target.cameraRequest) {
+      return { ok: false, status: 403, error: "Öğretmen öğrencilerin kamera açmasını kapattı." };
+    }
+    if (target.id !== actor.id && actor.role === "teacher" && !cameraOff) {
+      target.cameraRequest = true;
+      broadcast(room);
+      return { ok: true };
+    }
+    target.cameraOff = cameraOff;
+    target.cameraRequest = false;
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "cameraAll") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    for (const person of room.participants.values()) {
+      if (person.role === "student") {
+        person.cameraOff = true;
+        person.cameraRequest = false;
+      }
+    }
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "requestMedia") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const mic = Boolean(action.mic);
+    const camera = Boolean(action.camera);
+    const targetId = action.participantId ? String(action.participantId) : "";
+    for (const person of room.participants.values()) {
+      if (person.role !== "student") continue;
+      if (targetId && person.id !== targetId) continue;
+      if (mic) person.micRequest = true;
+      if (camera) person.cameraRequest = true;
+    }
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "acceptMedia") {
+    if (action.mic && actor.micRequest) {
+      actor.muted = false;
+      actor.micRequest = false;
+      room.muteAll = false;
+    }
+    if (action.camera && actor.cameraRequest) {
+      actor.cameraOff = false;
+      actor.cameraRequest = false;
+    }
+    if (action.decline) {
+      actor.micRequest = false;
+      actor.cameraRequest = false;
+    }
     broadcast(room);
     return { ok: true };
   }
@@ -881,12 +1020,13 @@ export function applyAction(
     if (denied) return { ok: false, status: 403, error: denied };
     const count = Math.min(40, Math.max(1, Number(action.count) || 5));
     const timer = normalizeTimer(action.timer);
+    const kind = normalizeKind(action.kind);
     room.quiz = {
       active: true,
       finished: false,
       speedBonus: Boolean(action.speedBonus),
       plannedCount: count,
-      questions: [newQuestion(0, timer)],
+      questions: [newQuestion(0, timer, kind)],
       currentIndex: 0,
       showingBoard: false,
     };
@@ -918,10 +1058,20 @@ export function applyAction(
       broadcast(room);
       return { ok: false, status: 409, error: "Süre doldu." };
     }
-    const choice = String(action.choice || "") as Choice;
-    if (!CHOICES.includes(choice)) return { ok: false, status: 400, error: "Geçersiz şık." };
     if (question.answers[actor.id]) return { ok: false, status: 409, error: "Yanıtınız zaten alındı." };
-    question.answers[actor.id] = { choice, at: Date.now() };
+    if (question.kind === "blank") {
+      const text = String(action.text || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 80);
+      if (!text) return { ok: false, status: 400, error: "Kısa bir yanıt yazın." };
+      question.answers[actor.id] = { text, at: Date.now() };
+    } else {
+      const choice = String(action.choice || "") as Choice;
+      const allowed = question.kind === "abcde" ? CHOICES : CHOICES.slice(0, 4);
+      if (!allowed.includes(choice)) return { ok: false, status: 400, error: "Geçersiz şık." };
+      question.answers[actor.id] = { choice, at: Date.now() };
+    }
     broadcast(room);
     return { ok: true };
   }
@@ -931,10 +1081,37 @@ export function applyAction(
     if (denied) return { ok: false, status: 403, error: denied };
     const question = currentQuestion(room);
     if (!question) return { ok: false, status: 400, error: "Açık soru yok." };
+    if (question.kind === "blank") return { ok: false, status: 400, error: "Boşluk sorusunda şık işaretlenmez." };
     const choice = String(action.choice || "") as Choice;
-    if (!CHOICES.includes(choice)) return { ok: false, status: 400, error: "Geçersiz şık." };
+    const allowed = question.kind === "abcde" ? CHOICES : CHOICES.slice(0, 4);
+    if (!allowed.includes(choice)) return { ok: false, status: 400, error: "Geçersiz şık." };
     question.locked = true;
     question.correct = choice;
+    question.graded = true;
+    room.quiz.showingBoard = true;
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "quizMark") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const question = currentQuestion(room);
+    if (!question || question.kind !== "blank") return { ok: false, status: 400, error: "İşaretlenecek boşluk sorusu yok." };
+    const answer = question.answers[String(action.participantId || "")];
+    if (!answer) return { ok: false, status: 404, error: "Yanıt bulunamadı." };
+    answer.accepted = Boolean(action.accepted);
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "quizReveal") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const question = currentQuestion(room);
+    if (!question) return { ok: false, status: 400, error: "Açık soru yok." };
+    question.locked = true;
+    question.graded = true;
     room.quiz.showingBoard = true;
     broadcast(room);
     return { ok: true };
@@ -952,8 +1129,9 @@ export function applyAction(
       return { ok: true };
     }
     const timer = normalizeTimer(action.timer ?? currentQuestion(room)?.timer ?? 0);
+    const kind = normalizeKind(action.kind ?? currentQuestion(room)?.kind ?? "abcd");
     const nextIndex = room.quiz.questions.length;
-    room.quiz.questions.push(newQuestion(nextIndex, timer));
+    room.quiz.questions.push(newQuestion(nextIndex, timer, kind));
     room.quiz.currentIndex = nextIndex;
     room.quiz.showingBoard = false;
     scheduleDemoAnswers(room);
@@ -997,13 +1175,20 @@ function normalizeTimer(value: unknown): TimerOption {
   return 0;
 }
 
-function newQuestion(index: number, timer: TimerOption): QuizQuestion {
+function normalizeKind(value: unknown): QuestionKind {
+  if (value === "abcde" || value === "blank") return value;
+  return "abcd";
+}
+
+function newQuestion(index: number, timer: TimerOption, kind: QuestionKind = "abcd"): QuizQuestion {
   return {
     id: newId(8),
     index,
+    kind,
     timer,
     startedAt: Date.now(),
     locked: false,
+    graded: false,
     correct: null,
     answers: {},
   };
@@ -1018,13 +1203,15 @@ export function scoreboard(room: Room) {
       let blank = 0;
       let score = 0;
       for (const question of room.quiz.questions) {
-        if (!question.correct) continue;
+        const graded = question.kind === "blank" ? question.graded : Boolean(question.correct);
+        if (!graded) continue;
         const answer = question.answers[student.id];
         if (!answer) {
           blank += 1;
           continue;
         }
-        if (answer.choice === question.correct) {
+        const hit = question.kind === "blank" ? Boolean(answer.accepted) : answer.choice === question.correct;
+        if (hit) {
           correct += 1;
           let points = 1000;
           if (room.quiz.speedBonus && question.timer > 0) {
@@ -1071,6 +1258,10 @@ function hydrate(row: StoredRoom): Room {
   const page = Math.min(Math.max(0, row.boardPage || 0), pages.length - 1);
   const quiz = row.quiz || emptyQuiz();
   if (typeof quiz.showingBoard !== "boolean") quiz.showingBoard = false;
+  for (const question of quiz.questions) {
+    if (!question.kind) question.kind = "abcd";
+    if (typeof question.graded !== "boolean") question.graded = Boolean(question.correct);
+  }
   return {
     id: row.id,
     demo: row.demo,
@@ -1081,6 +1272,8 @@ function hydrate(row: StoredRoom): Room {
     chatMode: row.chatMode,
     muteAll: row.muteAll,
     studentsCannotUnmute: row.studentsCannotUnmute,
+    studentsCannotCamera: Boolean(row.studentsCannotCamera),
+    inviteCode: row.inviteCode || newInviteCode(),
     classPen: row.classPen,
     stageMode: row.stageMode,
     boardMode: row.boardMode,
@@ -1126,6 +1319,8 @@ export function exportRooms(): StoredRoom[] {
     chatMode: room.chatMode,
     muteAll: room.muteAll,
     studentsCannotUnmute: room.studentsCannotUnmute,
+    studentsCannotCamera: room.studentsCannotCamera,
+    inviteCode: room.inviteCode,
     classPen: room.classPen,
     stageMode: room.stageMode,
     boardMode: room.boardMode,
@@ -1162,10 +1357,16 @@ export function importRooms(rows: StoredRoom[]) {
   }
   rooms().clear();
   coachIndex().clear();
+  inviteIndex().clear();
   for (const row of rows) {
     const room = hydrate(row);
     if (room.ended) continue;
     rooms().set(room.id, room);
     if (room.coachId) coachIndex().set(room.coachId, room.id);
+    bindInvite(room);
+    for (const person of room.participants.values()) {
+      if (typeof person.micRequest !== "boolean") person.micRequest = false;
+      if (typeof person.cameraRequest !== "boolean") person.cameraRequest = false;
+    }
   }
 }

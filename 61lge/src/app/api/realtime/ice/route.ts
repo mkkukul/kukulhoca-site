@@ -25,9 +25,14 @@ export async function GET(request: Request) {
     return Response.json({ error: "Çok fazla bağlantı isteği. Biraz bekleyin." }, { status: 429 });
   }
 
+  const turn = Boolean(process.env.CLOUDFLARE_TURN_KEY_ID && process.env.CLOUDFLARE_TURN_KEY_API_TOKEN);
   if (!sfuReady()) {
-    return Response.json({ iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }], demo: true });
+    return Response.json({ iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }], demo: true, turn: false });
   }
   const servers = await iceServers();
-  return Response.json({ iceServers: servers, demo: false }, { headers: { "Cache-Control": "no-store" } });
+  const turnReady = servers.some((server) => {
+    const urls = Array.isArray(server.urls) ? server.urls : [server.urls];
+    return urls.some((url) => String(url).startsWith("turn:") || String(url).startsWith("turns:"));
+  });
+  return Response.json({ iceServers: servers, demo: false, turn: turn && turnReady }, { headers: { "Cache-Control": "no-store" } });
 }

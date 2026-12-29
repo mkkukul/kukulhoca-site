@@ -46,6 +46,28 @@ export async function enableAiNoise(input: MediaStream): Promise<NoiseHandle> {
   };
 }
 
+let unlocked = false;
+
+export function audioUnlocked() {
+  return unlocked;
+}
+
+export async function unlockAudio(): Promise<void> {
+  try {
+    const context = new AudioContext();
+    if (context.state === "suspended") await context.resume();
+    const buffer = context.createBuffer(1, 1, 22050);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    source.start(0);
+    unlocked = context.state === "running";
+    window.setTimeout(() => void context.close(), 400);
+  } catch {
+    unlocked = false;
+  }
+}
+
 export function micLevel(stream: MediaStream, onLevel: (value: number) => void): () => void {
   const track = stream.getAudioTracks()[0];
   if (!track) return () => undefined;

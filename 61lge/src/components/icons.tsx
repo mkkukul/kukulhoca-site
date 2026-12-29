@@ -175,6 +175,48 @@ export function Icon({ name }: { name: string }) {
           <rect x="13" y="13" width="8" height="7" rx="1" />
         </svg>
       );
+    case "invite":
+      return (
+        <svg {...common}>
+          <path d="M4 7h16v10H4z" />
+          <path d="M4 7l8 6 8-6" />
+        </svg>
+      );
+    case "noise":
+      return (
+        <svg {...common}>
+          <path d="M4 12h3l3-5v10l-3-5H4z" />
+          <path d="M15 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10" />
+        </svg>
+      );
+    case "blur":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="7" />
+          <path d="M8 12h8M12 8v8" />
+        </svg>
+      );
+    case "captions":
+      return (
+        <svg {...common}>
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <path d="M7 12h4M13 12h4" />
+        </svg>
+      );
+    case "lock":
+      return (
+        <svg {...common}>
+          <rect x="5" y="11" width="14" height="9" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+      );
+    case "copy":
+      return (
+        <svg {...common}>
+          <rect x="8" y="8" width="11" height="11" rx="2" />
+          <path d="M5 15V5h10" />
+        </svg>
+      );
     case "hand":
       return (
         <svg {...common}>

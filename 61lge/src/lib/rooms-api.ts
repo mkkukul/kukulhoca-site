@@ -3,6 +3,7 @@ import {
   createRoom,
   ensureCoachRoom,
   findCoachRoom,
+  findInviteRoom,
   getRoom,
   joinStudent,
   publicRoom,
@@ -32,6 +33,7 @@ type HubOp =
   | { op: "create"; name: string; pin: string }
   | { op: "ensure"; name: string; coachId: string }
   | { op: "lookup"; coachId: string }
+  | { op: "invite"; code: string }
   | { op: "view"; roomId: string }
   | { op: "snapshot"; roomId: string; viewerId: string | null; scores: boolean }
   | {
@@ -130,6 +132,13 @@ export async function lookupCoachRoomApi(coachId: string) {
   if (!coachId) return null;
   if (await hub()) return callHub<{ roomId: string } | null>({ op: "lookup", coachId });
   const room = findCoachRoom(coachId);
+  return room ? { roomId: room.id } : null;
+}
+
+export async function lookupInviteApi(code: string) {
+  if (!code) return null;
+  if (await hub()) return callHub<{ roomId: string } | null>({ op: "invite", code });
+  const room = findInviteRoom(code);
   return room ? { roomId: room.id } : null;
 }
 

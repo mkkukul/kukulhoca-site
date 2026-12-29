@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { Icon } from "@/components/icons";
-import { micLevel } from "@/lib/audio";
+import { micLevel, unlockAudio } from "@/lib/audio";
 
 export type JoinChoice = {
   name: string;
@@ -25,6 +25,7 @@ export function PreJoin({
   error,
   busy,
   onJoin,
+  onRetry,
 }: {
   title: string;
   hasPin: boolean;
@@ -34,6 +35,7 @@ export function PreJoin({
   error: string;
   busy: boolean;
   onJoin: (choice: JoinChoice) => void;
+  onRetry?: () => void;
 }) {
   const [name, setName] = useState(accountName || defaultName || "Katılımcı");
   const [pin, setPin] = useState("");
@@ -51,8 +53,11 @@ export function PreJoin({
   const handed = useRef(false);
 
   useEffect(() => {
+    const saved = localStorage.getItem("61lge-name");
     if (accountName) setName(accountName);
-  }, [accountName]);
+    else if (saved) setName(saved);
+    else if (defaultName) setName(defaultName);
+  }, [accountName, defaultName]);
 
   useEffect(() => {
     let stop = () => {};
@@ -137,6 +142,8 @@ export function PreJoin({
   function submit(event: FormEvent) {
     event.preventDefault();
     handed.current = true;
+    void unlockAudio();
+    localStorage.setItem("61lge-name", name);
     onJoin({
       name,
       pin,
@@ -229,8 +236,13 @@ export function PreJoin({
           {locked && <p className="err">Oda kilitli. Yeni girişler kapalı.</p>}
           {(error || localError) && <p className="err">{error || localError}</p>}
           <button className="join-btn" disabled={busy || locked}>
-            {busy ? "Katılıyor…" : "Katıl"}
+            {busy ? "Bağlanıyor…" : "Katıl"}
           </button>
+          {(error || localError) && onRetry && (
+            <button type="button" className="btn full" onClick={onRetry}>
+              Tekrar dene
+            </button>
+          )}
         </form>
       </div>
     </main>

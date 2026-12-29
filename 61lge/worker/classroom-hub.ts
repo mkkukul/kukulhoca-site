@@ -5,6 +5,7 @@ import {
   ensureCoachRoom,
   exportRooms,
   findCoachRoom,
+  findInviteRoom,
   getRoom,
   importRooms,
   joinStudent,
@@ -21,6 +22,7 @@ type HubOp =
   | { op: "create"; name: string; pin: string }
   | { op: "ensure"; name: string; coachId: string }
   | { op: "lookup"; coachId: string }
+  | { op: "invite"; code: string }
   | { op: "view"; roomId: string }
   | { op: "snapshot"; roomId: string; viewerId: string | null; scores: boolean }
   | {
@@ -58,7 +60,7 @@ export class ClassroomHub extends DurableObject {
     if (request.method !== "POST") return new Response("Not found", { status: 404 });
     const body = (await request.json()) as HubOp;
     const result = this.run(body);
-    if (body.op !== "view" && body.op !== "snapshot" && body.op !== "lookup") await this.save();
+    if (body.op !== "view" && body.op !== "snapshot" && body.op !== "lookup" && body.op !== "invite") await this.save();
     return Response.json(result);
   }
 
@@ -106,6 +108,10 @@ export class ClassroomHub extends DurableObject {
     }
     if (body.op === "lookup") {
       const room = findCoachRoom(body.coachId);
+      return room ? { roomId: room.id } : null;
+    }
+    if (body.op === "invite") {
+      const room = findInviteRoom(body.code);
       return room ? { roomId: room.id } : null;
     }
     if (body.op === "view") {

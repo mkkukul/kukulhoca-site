@@ -36,6 +36,7 @@ export default function HomePage() {
       .then(async (data: { user?: SignedInUser | null }) => {
         if (!data.user) {
           if (params.get("bekle") === "1") setWaiting("Öğretmeniniz henüz canlı dersi açmadı.");
+          if (params.get("davet") === "yok") setError("Davet bulunamadı veya ders sona erdi.");
           setReady(true);
           return;
         }
@@ -65,10 +66,15 @@ export default function HomePage() {
   function joinRoom(event: FormEvent) {
     event.preventDefault();
     const raw = roomCode.trim();
+    const short = raw.match(/\/k\/([a-z0-9]{6})/i) || raw.match(/^([a-z0-9]{6})$/i);
+    if (short) {
+      router.push(`/k/${short[1].toUpperCase()}`);
+      return;
+    }
     const fromLink = raw.match(/\/oda\/([a-f0-9]{32})/i);
     const code = (fromLink?.[1] || raw).toLowerCase();
     if (!/^[a-f0-9]{32}$/.test(code)) {
-      setError("Oda bağlantısını veya 32 karakterlik kodu girin.");
+      setError("Oda bağlantısını, davet kodunu veya 32 karakterlik kodu girin.");
       return;
     }
     router.push(`/oda/${code}`);

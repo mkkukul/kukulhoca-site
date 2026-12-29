@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import type { Tool } from "@/components/AnnotationCanvas";
 
@@ -49,13 +49,46 @@ export function DrawBar({
   onClear: (scope: "mine" | "students" | "text" | "all") => void;
   onClose: () => void;
 }) {
-  const [pos, setPos] = useState({ x: 10, y: 12 });
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState({ x: 8, y: 72 });
   const [styleOpen, setStyleOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setStyleOpen(false);
+        setClearOpen(false);
+        setOpen(false);
+      }
+    };
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (root.current?.contains(target)) return;
+      setStyleOpen(false);
+      setClearOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
+  if (!open) {
+    return (
+      <button type="button" className="draw-fab" aria-label="Çizim araçlarını aç" onClick={() => setOpen(true)}>
+        <Icon name="pen" />
+      </button>
+    );
+  }
 
   return (
-    <>
+    <div ref={root}>
       <div className="drawbar" style={{ left: pos.x, top: pos.y }} role="toolbar" aria-label="Çizim araçları">
         <div
           className="handle"
@@ -67,8 +100,8 @@ export function DrawBar({
           onPointerMove={(event) => {
             if (!drag.current) return;
             setPos({
-              x: Math.max(4, event.clientX - drag.current.dx),
-              y: Math.max(4, event.clientY - drag.current.dy),
+              x: Math.max(4, Math.min(window.innerWidth - 52, event.clientX - drag.current.dx)),
+              y: Math.max(4, Math.min(window.innerHeight - 80, event.clientY - drag.current.dy)),
             });
           }}
           onPointerUp={() => {
@@ -77,6 +110,9 @@ export function DrawBar({
         >
           ::
         </div>
+        <button type="button" title="Daralt" aria-label="Daralt" onClick={() => setOpen(false)}>
+          <Icon name="close" />
+        </button>
         {TOOLS.map((item) => (
           <button
             key={item.id}
@@ -115,19 +151,37 @@ export function DrawBar({
           <Icon name="redo" />
         </button>
         {teacher && (
-          <button type="button" title="Toplu sil" aria-label="Toplu sil" onClick={() => setClearOpen((v) => !v)}>
+          <button
+            type="button"
+            title="Toplu sil"
+            aria-label="Toplu sil"
+            onClick={() => {
+              setClearOpen((v) => !v);
+              setStyleOpen(false);
+            }}
+          >
             <Icon name="eraser" />
           </button>
         )}
         <button type="button" title="Tahtayı kapat" aria-label="Tahtayı kapat" onClick={onClose}>
-          <Icon name="close" />
+          <Icon name="board" />
         </button>
       </div>
       {styleOpen && (
-        <div className="popover" style={{ left: pos.x + 54, top: pos.y + 220 }}>
+        <div className="popover" data-pop style={{ left: Math.min(pos.x + 52, window.innerWidth - 200), top: Math.min(pos.y + 180, window.innerHeight - 140) }}>
           <div className="swatches">
             {COLORS.map((item) => (
-              <button key={item} type="button" className={color === item ? "on" : ""} style={{ background: item }} aria-label={item} onClick={() => onColor(item)} />
+              <button
+                key={item}
+                type="button"
+                className={color === item ? "on" : ""}
+                style={{ background: item }}
+                aria-label={item}
+                onClick={() => {
+                  onColor(item);
+                  setStyleOpen(false);
+                }}
+              />
             ))}
           </div>
           <label className="field" style={{ color: "#d5dde6" }}>
@@ -137,21 +191,29 @@ export function DrawBar({
         </div>
       )}
       {clearOpen && teacher && (
-        <div className="popover" style={{ left: pos.x + 54, top: pos.y + 280 }}>
-          <button type="button" className="btn ghost full" onClick={() => onClear("mine")}>
-            Çizimlerimi sil
-          </button>
-          <button type="button" className="btn ghost full" onClick={() => onClear("students")}>
-            Öğrenci çizimlerini sil
-          </button>
-          <button type="button" className="btn ghost full" onClick={() => onClear("text")}>
-            Metinleri sil
-          </button>
-          <button type="button" className="btn red full" onClick={() => onClear("all")}>
-            Tümünü sil
-          </button>
+        <div className="popover clear-pop" data-pop style={{ left: Math.min(pos.x + 52, window.innerWidth - 220), top: Math.min(pos.y + 220, window.innerHeight - 200) }}>
+          {(
+            [
+              ["mine", "Çizimlerimi sil"],
+              ["students", "Öğrenci çizimlerini sil"],
+              ["text", "Metinleri sil"],
+              ["all", "Tümünü sil"],
+            ] as const
+          ).map(([scope, label]) => (
+            <button
+              key={scope}
+              type="button"
+              className={scope === "all" ? "danger" : ""}
+              onClick={() => {
+                onClear(scope);
+                setClearOpen(false);
+              }}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
