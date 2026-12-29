@@ -9,6 +9,7 @@ import {
   publicRoom,
   scoreboard,
   setPublishSession,
+  setRoomLive,
   subscribe,
   takeSessionSlot,
   teacherToken,
@@ -33,6 +34,7 @@ type HubOp =
   | { op: "create"; name: string; pin: string }
   | { op: "ensure"; name: string; coachId: string }
   | { op: "lookup"; coachId: string }
+  | { op: "live"; roomId: string; live: boolean }
   | { op: "invite"; code: string }
   | { op: "view"; roomId: string }
   | { op: "snapshot"; roomId: string; viewerId: string | null; scores: boolean }
@@ -111,7 +113,15 @@ export async function createRoomApi(name: string, pin: string) {
 
 export async function ensureCoachRoomApi(name: string, coachId: string) {
   if (await hub()) {
-    return callHub<{ roomId: string; teacherId: string; teacherToken: string; demo: boolean; created: boolean } | null>({
+    return callHub<{
+      roomId: string;
+      teacherId: string;
+      teacherToken: string;
+      demo: boolean;
+      created: boolean;
+      inviteCode: string;
+      live: boolean;
+    } | null>({
       op: "ensure",
       name,
       coachId,
@@ -125,14 +135,21 @@ export async function ensureCoachRoomApi(name: string, coachId: string) {
     teacherToken: teacherToken(created.room),
     demo: created.room.demo,
     created: created.created,
+    inviteCode: created.room.inviteCode,
+    live: created.room.live,
   };
 }
 
 export async function lookupCoachRoomApi(coachId: string) {
   if (!coachId) return null;
-  if (await hub()) return callHub<{ roomId: string } | null>({ op: "lookup", coachId });
+  if (await hub()) return callHub<{ roomId: string; live: boolean } | null>({ op: "lookup", coachId });
   const room = findCoachRoom(coachId);
-  return room ? { roomId: room.id } : null;
+  return room ? { roomId: room.id, live: room.live } : null;
+}
+
+export async function setRoomLiveApi(roomId: string, live: boolean) {
+  if (await hub()) return callHub<boolean>({ op: "live", roomId, live });
+  return setRoomLive(roomId, live);
 }
 
 export async function lookupInviteApi(code: string) {

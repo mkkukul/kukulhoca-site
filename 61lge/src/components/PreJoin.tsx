@@ -22,6 +22,7 @@ export function PreJoin({
   locked,
   accountName,
   defaultName,
+  defaultMicOn = false,
   error,
   busy,
   onJoin,
@@ -32,6 +33,7 @@ export function PreJoin({
   locked: boolean;
   accountName: string | null;
   defaultName: string;
+  defaultMicOn?: boolean;
   error: string;
   busy: boolean;
   onJoin: (choice: JoinChoice) => void;
@@ -43,7 +45,7 @@ export function PreJoin({
   const [cameraId, setCameraId] = useState("");
   const [micId, setMicId] = useState("");
   const [speakerId, setSpeakerId] = useState("");
-  const [micOn, setMicOn] = useState(true);
+  const [micOn, setMicOn] = useState(defaultMicOn);
   const [camOn, setCamOn] = useState(true);
   const [level, setLevel] = useState(0);
   const [localError, setLocalError] = useState("");

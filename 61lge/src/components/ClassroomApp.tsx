@@ -64,7 +64,6 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
   const [speakerId, setSpeakerId] = useState("");
   const [now, setNow] = useState(Date.now());
   const [reconnecting, setReconnecting] = useState(false);
-  const [ssoTried, setSsoTried] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const attemptRef = useRef(0);
   attemptRef.current = attempt;
@@ -256,36 +255,8 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
     }
   }
 
-  useEffect(() => {
-    if (!accountReady || !account || ssoTried || phase !== "prejoin") return;
-    if (meta.locked || meta.hasPin) return;
-    setSsoTried(true);
-    setPhase("connecting");
-    void (async () => {
-      try {
-        void unlockAudio();
-        const media = await readMedia();
-        await join({
-          name: account.name,
-          pin: "",
-          micOn: true,
-          camOn: Boolean(media?.getVideoTracks().length),
-          stream: media,
-          cameraId: "",
-          micId: "",
-          speakerId: "",
-        });
-      } catch (err) {
-        fail(err instanceof Error ? err.message : "Bağlantı kurulamadı.");
-      }
-    })();
-    // join is recreated each render; SSO should run once per attempt.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [account, accountReady, phase, meta.locked, meta.hasPin, ssoTried, attempt]);
-
   function retry() {
     setError("");
-    setSsoTried(false);
     setAccountReady(false);
     setPhase("loading");
     setAttempt((value) => value + 1);
@@ -324,6 +295,15 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
   }
 
   if (phase === "prejoin") {
+    if (!accountReady) {
+      return (
+        <main className="center-screen room-status">
+          <Logo compact />
+          <p>Oda hazırlanıyor…</p>
+        </main>
+      );
+    }
+    const teacher = account?.role === "teacher" || room?.you?.role === "teacher";
     return (
       <PreJoin
         title="Canlı ders"
@@ -331,6 +311,7 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
         locked={meta.locked}
         accountName={account?.name || room?.you?.name || null}
         defaultName={account?.name || ""}
+        defaultMicOn={teacher}
         error={error}
         busy={busy}
         onJoin={(choice) => void join(choice)}

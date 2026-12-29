@@ -26,6 +26,7 @@ export type Room = {
   ended: boolean;
   pinHash: string | null;
   locked: boolean;
+  live: boolean;
   waitingRoom: boolean;
   chatMode: ChatMode;
   muteAll: boolean;
@@ -193,6 +194,7 @@ export function createRoom(
     ended: false,
     pinHash: pin ? hashPin(id, pin) : null,
     locked: false,
+    live: false,
     waitingRoom: true,
     chatMode: "open",
     muteAll: false,
@@ -263,6 +265,15 @@ export function findCoachRoom(coachId: string): Room | undefined {
   }
   room.lastActiveAt = Date.now();
   return room;
+}
+
+export function setRoomLive(roomId: string, live: boolean): boolean {
+  const room = getRoom(roomId);
+  if (!room) return false;
+  room.live = live;
+  room.lastActiveAt = Date.now();
+  broadcast(room);
+  return true;
 }
 
 export function ensureCoachRoom(name: string, coachId: string): { room: Room; teacher: Participant; created: boolean } | null {
@@ -1268,6 +1279,7 @@ function hydrate(row: StoredRoom): Room {
     ended: Boolean(row.ended),
     pinHash: row.pinHash,
     locked: row.locked,
+    live: typeof row.live === "boolean" ? row.live : true,
     waitingRoom: row.waitingRoom,
     chatMode: row.chatMode,
     muteAll: row.muteAll,
@@ -1315,6 +1327,7 @@ export function exportRooms(): StoredRoom[] {
     ended: room.ended,
     pinHash: room.pinHash,
     locked: room.locked,
+    live: room.live,
     waitingRoom: room.waitingRoom,
     chatMode: room.chatMode,
     muteAll: room.muteAll,

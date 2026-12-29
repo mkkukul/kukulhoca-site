@@ -1,6 +1,6 @@
 import { assertSameOrigin, newId, readSession, sessionCookie } from "@/lib/auth";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { joinRoomApi, snapshotRoomApi, viewRoomApi } from "@/lib/rooms-api";
+import { joinRoomApi, setRoomLiveApi, snapshotRoomApi, viewRoomApi } from "@/lib/rooms-api";
 import { cleanName, cleanPin } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +18,7 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
   const session = readSession(request);
   const membership = session.rooms[roomId];
   if (membership?.role === "teacher" && membership.token === room.teacherToken && session.pid === room.teacherId) {
+    await setRoomLiveApi(roomId, true);
     const snapshot = await snapshotRoomApi(roomId, session.pid, false);
     return Response.json(
       { room: snapshot?.room },

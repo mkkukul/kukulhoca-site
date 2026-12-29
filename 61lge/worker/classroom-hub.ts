@@ -12,6 +12,7 @@ import {
   publicRoom,
   scoreboard,
   setPublishSession,
+  setRoomLive,
   subscribe,
   takeSessionSlot,
   teacherToken,
@@ -22,6 +23,7 @@ type HubOp =
   | { op: "create"; name: string; pin: string }
   | { op: "ensure"; name: string; coachId: string }
   | { op: "lookup"; coachId: string }
+  | { op: "live"; roomId: string; live: boolean }
   | { op: "invite"; code: string }
   | { op: "view"; roomId: string }
   | { op: "snapshot"; roomId: string; viewerId: string | null; scores: boolean }
@@ -104,11 +106,16 @@ export class ClassroomHub extends DurableObject {
         teacherToken: teacherToken(created.room),
         demo: created.room.demo,
         created: created.created,
+        inviteCode: created.room.inviteCode,
+        live: created.room.live,
       };
     }
     if (body.op === "lookup") {
       const room = findCoachRoom(body.coachId);
-      return room ? { roomId: room.id } : null;
+      return room ? { roomId: room.id, live: room.live } : null;
+    }
+    if (body.op === "live") {
+      return setRoomLive(body.roomId, Boolean(body.live));
     }
     if (body.op === "invite") {
       const room = findInviteRoom(body.code);
