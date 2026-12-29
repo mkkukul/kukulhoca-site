@@ -131,7 +131,7 @@ export class ClassroomHub extends DurableObject {
       if (!room) return null;
       return {
         room: publicRoom(room, body.viewerId),
-        scores: body.scores ? scoreboard(room) : [],
+        scores: body.scores ? publicRoom(room, body.viewerId).scores : [],
         hasPin: Boolean(room.pinHash),
         locked: room.locked,
       };
@@ -165,7 +165,7 @@ export class ClassroomHub extends DurableObject {
       }
       const live = getRoom(body.roomId);
       if (!live) return { ok: false, status: 404, error: "Oda bulunamadı." };
-      return { ok: true, room: publicRoom(live, actor.id), scores: scoreboard(live) };
+      return { ok: true, room: publicRoom(live, actor.id), scores: publicRoom(live, actor.id).scores };
     }
     if (body.op === "slot") {
       const room = getRoom(body.roomId);

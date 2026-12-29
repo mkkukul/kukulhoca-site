@@ -6,11 +6,13 @@ import {
   type ChatMode,
   type Choice,
   type Participant,
+  type PodiumMode,
   type PresenterLayout,
   type QuestionKind,
   type QuizQuestion,
   type Role,
   type RoomPublic,
+  type ScoreRow,
   type Stroke,
   type TimerOption,
   type ViewMode,
@@ -22,6 +24,12 @@ export type OwnedSession = { id: string; participantId: string; at: number };
 
 export type Room = {
   id: string;
+  alias: string;
+  lessonTitle: string;
+  frozenFrame: string | null;
+  focusRunning: boolean;
+  focusEndsAt: number | null;
+  focusRemainingMs: number;
   demo: boolean;
   ended: boolean;
   pinHash: string | null;
@@ -109,12 +117,31 @@ function emptyQuiz(): RoomPublic["quiz"] {
   return {
     active: false,
     finished: false,
-    speedBonus: false,
+    speedBonus: true,
     plannedCount: 5,
     questions: [],
+    archive: [],
     currentIndex: 0,
     showingBoard: false,
+    presentation: "mini",
+    podiumOn: true,
+    podiumMode: "each",
+    podiumEvery: 2,
+    timesPublished: false,
   };
+}
+
+function newAlias(): string {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const part = () => Array.from({ length: 3 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+  return `${part()}-${part()}`;
+}
+
+function cleanFrame(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  if (!value.startsWith("data:image/jpeg;base64,")) return null;
+  if (value.length > 450_000) return null;
+  return value;
 }
 
 function makeParticipant(id: string, name: string, role: Role, simulated = false): Participant {
@@ -128,6 +155,7 @@ function makeParticipant(id: string, name: string, role: Role, simulated = false
     handRaised: false,
     handAt: null,
     canDraw: role === "teacher",
+    canQuiz: false,
     pinned: role === "teacher",
     speaking: false,
     micRequest: false,
@@ -190,6 +218,12 @@ export function createRoom(
   teacher.muted = false;
   const room: Room = {
     id,
+    alias: newAlias(),
+    lessonTitle: "Canlı ders",
+    frozenFrame: null,
+    focusRunning: false,
+    focusEndsAt: null,
+    focusRemainingMs: 25 * 60 * 1000,
     demo: !realtimeConfigured(),
     ended: false,
     pinHash: pin ? hashPin(id, pin) : null,
@@ -340,12 +374,18 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
     : [];
 
   const quiz = structuredClone(room.quiz);
-  if (!isTeacher) {
+  const quizHost = Boolean(isTeacher || viewer?.canQuiz);
+  const stripAnswers = (question: QuizQuestion) => {
+    const mine = viewerId ? question.answers[viewerId] : undefined;
+    question.answers = mine && viewerId ? { [viewerId]: mine } : {};
+    if (!question.graded) question.correct = null;
+  };
+  if (!quizHost) {
+    for (const question of quiz.questions) stripAnswers(question);
+    for (const question of quiz.archive) stripAnswers(question);
+  } else if (!isTeacher) {
     for (const question of quiz.questions) {
-      const mine = viewerId ? question.answers[viewerId] : undefined;
-      question.answers = mine && viewerId ? { [viewerId]: mine } : {};
-      if (!question.correct) question.correct = null;
-      if (!question.graded) question.graded = Boolean(question.correct);
+      if (!question.graded) question.correct = null;
     }
   }
 
@@ -358,19 +398,41 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
         });
 
   const question = currentQuestion(room);
-  const showBoard = Boolean(viewer?.admitted || isTeacher);
+  const revealed = Boolean(question?.locked && question.graded) || Boolean(!room.quiz.active && room.quiz.finished && lastGraded(room));
   let distribution: RoomPublic["distribution"] = null;
-  if (question && question.kind !== "blank" && (isTeacher ? question.locked || question.correct : Boolean(question.correct))) {
+  if (question && question.kind !== "blank" && (quizHost || question.locked)) {
     distribution = { A: 0, B: 0, C: 0, D: 0, E: 0 };
     for (const answer of Object.values(question.answers)) {
       if (answer.choice) distribution[answer.choice] = (distribution[answer.choice] || 0) + 1;
     }
   }
+  const board = revealed ? scoreboard(room) : [];
+  const visibleScores = isTeacher ? board : board.slice(0, 3);
+  const answeredIndex = question ? question.index + 1 : room.quiz.questions.length;
+  const showPodium = Boolean(
+    revealed &&
+      room.quiz.podiumOn &&
+      (room.quiz.podiumMode === "end"
+        ? room.quiz.finished
+        : room.quiz.podiumMode === "every"
+          ? answeredIndex % Math.max(1, room.quiz.podiumEvery) === 0 || room.quiz.finished
+          : true),
+  );
+  const timesVisible = Boolean(isTeacher || room.quiz.timesPublished);
 
   const strokes = currentStrokes(room);
 
   return {
     id: room.id,
+    alias: room.alias,
+    lessonTitle: room.lessonTitle,
+    frozenFrame: room.frozenFrame,
+    focus: {
+      running: room.focusRunning,
+      endsAt: room.focusEndsAt,
+      remainingMs: room.focusRunning && room.focusEndsAt ? Math.max(0, room.focusEndsAt - Date.now()) : room.focusRemainingMs,
+      durationMs: 25 * 60 * 1000,
+    },
     demo: room.demo,
     ended: room.ended,
     locked: room.locked,
@@ -407,9 +469,19 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
     you: viewer
       ? { id: viewer.id, role: viewer.role, admitted: viewer.admitted, name: viewer.name }
       : null,
-    scores: showBoard ? scoreboard(room) : [],
+    scores: visibleScores,
+    scoreReveal: revealed,
+    showPodium,
+    awards: revealed
+      ? {
+          climber: [...board].sort((a, b) => b.rankGain - a.rankGain || b.delta - a.delta)[0] || null,
+          scorer: [...board].sort((a, b) => b.delta - a.delta || a.rank - b.rank)[0] || null,
+        }
+      : { climber: null, scorer: null },
+    answerTimes: timesVisible ? answerTimes(room) : null,
     distribution,
     markedCount: question ? Object.keys(question.answers).length : 0,
+    studentCount: [...room.participants.values()].filter((p) => p.role === "student" && p.admitted).length,
   };
 }
 
@@ -498,6 +570,36 @@ export function joinStudent(
 function requireTeacher(room: Room, actor: Participant): string | null {
   if (actor.role !== "teacher" || actor.id !== room.teacherId) return "Bu işlem yalnızca öğretmene açıktır.";
   return null;
+}
+
+function requireQuizHost(room: Room, actor: Participant): string | null {
+  if (actor.role === "teacher" && actor.id === room.teacherId) return null;
+  if (actor.role === "student" && actor.admitted && actor.canQuiz) return null;
+  return "Test yetkiniz yok.";
+}
+
+function lastGraded(room: Room): boolean {
+  const all = [...room.quiz.archive, ...room.quiz.questions];
+  const last = all[all.length - 1];
+  return Boolean(last?.graded);
+}
+
+function answerTimes(room: Room): RoomPublic["answerTimes"] {
+  const rows: NonNullable<RoomPublic["answerTimes"]> = [];
+  for (const question of [...room.quiz.archive, ...room.quiz.questions]) {
+    for (const [id, answer] of Object.entries(question.answers)) {
+      const person = room.participants.get(id);
+      rows.push({
+        question: question.index + 1,
+        id,
+        name: person?.name || "Öğrenci",
+        ms: Math.max(0, answer.at - question.startedAt),
+        choice: answer.choice,
+        text: answer.text,
+      });
+    }
+  }
+  return rows;
 }
 
 function canDraw(room: Room, actor: Participant): boolean {
@@ -912,7 +1014,7 @@ export function applyAction(
       text: stroke.text ? String(stroke.text).slice(0, 180) : undefined,
       stamp: stroke.stamp,
     };
-    const allowed = ["pen", "highlighter", "line", "arrow", "rect", "ellipse", "stamp", "text"];
+    const allowed = ["pen", "highlighter", "line", "arrow", "rect", "ellipse", "stamp", "text", "ruler"];
     if (!allowed.includes(clean.tool)) return { ok: false, status: 400, error: "Geçersiz araç." };
     const strokes = currentStrokes(room);
     strokes.push(clean);
@@ -963,9 +1065,10 @@ export function applyAction(
   }
 
   if (type === "clear") {
-    const denied = requireTeacher(room, actor);
-    if (denied) return { ok: false, status: 403, error: denied };
     const scope = String(action.scope || "");
+    if (actor.role !== "teacher") {
+      if (!canDraw(room, actor) || scope !== "mine") return { ok: false, status: 403, error: "Yalnızca kendi çizimlerinizi silebilirsiniz." };
+    }
     if (scope === "mine") mapAllStrokes(room, (s) => s.authorId !== actor.id);
     else if (scope === "students") mapAllStrokes(room, (s) => s.authorId === actor.id);
     else if (scope === "text") mapAllStrokes(room, (s) => s.tool !== "text");
@@ -1026,18 +1129,85 @@ export function applyAction(
     return { ok: true };
   }
 
-  if (type === "quizStart") {
+  if (type === "lessonTitle") {
     const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const title = String(action.title || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 60);
+    room.lessonTitle = title || "Canlı ders";
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "freeze") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    if (action.clear) room.frozenFrame = null;
+    else {
+      const frame = cleanFrame(action.frame);
+      if (!frame) return { ok: false, status: 400, error: "Kare dondurulamadı." };
+      room.frozenFrame = frame;
+      room.boardOpen = true;
+      room.boardRev += 1;
+    }
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "focus") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const now = Date.now();
+    if (action.running) {
+      const remain = room.focusRunning && room.focusEndsAt ? Math.max(0, room.focusEndsAt - now) : room.focusRemainingMs;
+      room.focusRunning = true;
+      room.focusEndsAt = now + (remain || 25 * 60 * 1000);
+    } else {
+      if (room.focusRunning && room.focusEndsAt) room.focusRemainingMs = Math.max(0, room.focusEndsAt - now);
+      room.focusRunning = false;
+      room.focusEndsAt = null;
+    }
+    if (action.reset) {
+      room.focusRunning = false;
+      room.focusEndsAt = null;
+      room.focusRemainingMs = 25 * 60 * 1000;
+    }
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "testAuth") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const target = room.participants.get(String(action.participantId || ""));
+    if (!target || target.role !== "student") return { ok: false, status: 404, error: "Öğrenci bulunamadı." };
+    target.canQuiz = Boolean(action.enabled);
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "quizStart") {
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     const count = Math.min(40, Math.max(1, Number(action.count) || 5));
     const timer = normalizeTimer(action.timer);
     const kind = normalizeKind(action.kind);
+    const kept = emptyQuiz();
+    kept.archive = [...room.quiz.archive, ...room.quiz.questions];
+    kept.podiumOn = room.quiz.podiumOn;
+    kept.podiumMode = room.quiz.podiumMode;
+    kept.podiumEvery = room.quiz.podiumEvery;
+    kept.timesPublished = room.quiz.timesPublished;
+    kept.presentation = action.presentation === "full" ? "full" : "mini";
     room.quiz = {
+      ...kept,
       active: true,
       finished: false,
-      speedBonus: Boolean(action.speedBonus),
+      speedBonus: action.speedBonus !== false,
       plannedCount: count,
-      questions: [newQuestion(0, timer, kind)],
+      questions: [newQuestion(kept.archive.length, timer, kind, action)],
       currentIndex: 0,
       showingBoard: false,
     };
@@ -1046,8 +1216,53 @@ export function applyAction(
     return { ok: true };
   }
 
+  if (type === "quizSettings") {
+    const denied = requireQuizHost(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    if (typeof action.podiumOn === "boolean") room.quiz.podiumOn = action.podiumOn;
+    if (action.podiumMode === "each" || action.podiumMode === "every" || action.podiumMode === "end") {
+      room.quiz.podiumMode = action.podiumMode as PodiumMode;
+    }
+    if (action.podiumEvery != null) room.quiz.podiumEvery = Math.min(20, Math.max(1, Number(action.podiumEvery) || 2));
+    if (action.presentation === "mini" || action.presentation === "full") room.quiz.presentation = action.presentation;
+    const question = currentQuestion(room);
+    if (question && typeof action.prompt === "string") question.prompt = action.prompt.replace(/\s+/g, " ").trim().slice(0, 240);
+    if (question && action.options && typeof action.options === "object") {
+      const next: QuizQuestion["options"] = {};
+      for (const choice of CHOICES) {
+        const value = (action.options as Record<string, unknown>)[choice];
+        if (typeof value === "string" && value.trim()) next[choice] = value.trim().slice(0, 80);
+      }
+      question.options = next;
+    }
+    if (question && action.snapshot) question.snapshot = cleanFrame(action.snapshot);
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "quizReset") {
+    const denied = requireQuizHost(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    if (!action.confirm) return { ok: false, status: 400, error: "Sıfırlamak için onay gerekli." };
+    const settings = room.quiz;
+    room.quiz = emptyQuiz();
+    room.quiz.podiumOn = settings.podiumOn;
+    room.quiz.podiumMode = settings.podiumMode;
+    room.quiz.podiumEvery = settings.podiumEvery;
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "quizPublishTimes") {
+    const denied = requireQuizHost(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    room.quiz.timesPublished = Boolean(action.enabled);
+    broadcast(room);
+    return { ok: true };
+  }
+
   if (type === "quizLock") {
-    const denied = requireTeacher(room, actor);
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     const question = currentQuestion(room);
     if (!question) return { ok: false, status: 400, error: "Açık soru yok." };
@@ -1088,7 +1303,7 @@ export function applyAction(
   }
 
   if (type === "quizCorrect") {
-    const denied = requireTeacher(room, actor);
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     const question = currentQuestion(room);
     if (!question) return { ok: false, status: 400, error: "Açık soru yok." };
@@ -1105,7 +1320,7 @@ export function applyAction(
   }
 
   if (type === "quizMark") {
-    const denied = requireTeacher(room, actor);
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     const question = currentQuestion(room);
     if (!question || question.kind !== "blank") return { ok: false, status: 400, error: "İşaretlenecek boşluk sorusu yok." };
@@ -1117,7 +1332,7 @@ export function applyAction(
   }
 
   if (type === "quizReveal") {
-    const denied = requireTeacher(room, actor);
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     const question = currentQuestion(room);
     if (!question) return { ok: false, status: 400, error: "Açık soru yok." };
@@ -1129,7 +1344,7 @@ export function applyAction(
   }
 
   if (type === "quizNext") {
-    const denied = requireTeacher(room, actor);
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     if (!room.quiz.active) return { ok: false, status: 400, error: "Test açık değil." };
     if (room.quiz.questions.length >= room.quiz.plannedCount) {
@@ -1141,9 +1356,9 @@ export function applyAction(
     }
     const timer = normalizeTimer(action.timer ?? currentQuestion(room)?.timer ?? 0);
     const kind = normalizeKind(action.kind ?? currentQuestion(room)?.kind ?? "abcd");
-    const nextIndex = room.quiz.questions.length;
-    room.quiz.questions.push(newQuestion(nextIndex, timer, kind));
-    room.quiz.currentIndex = nextIndex;
+    const nextIndex = room.quiz.archive.length + room.quiz.questions.length;
+    room.quiz.questions.push(newQuestion(nextIndex, timer, kind, action));
+    room.quiz.currentIndex = room.quiz.questions.length - 1;
     room.quiz.showingBoard = false;
     scheduleDemoAnswers(room);
     broadcast(room);
@@ -1151,7 +1366,7 @@ export function applyAction(
   }
 
   if (type === "quizFinish") {
-    const denied = requireTeacher(room, actor);
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     room.quiz.active = false;
     room.quiz.finished = true;
@@ -1161,7 +1376,7 @@ export function applyAction(
   }
 
   if (type === "quizDismiss") {
-    const denied = requireTeacher(room, actor);
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     room.quiz.showingBoard = false;
     room.quiz.active = false;
@@ -1170,7 +1385,7 @@ export function applyAction(
   }
 
   if (type === "quizBonus") {
-    const denied = requireTeacher(room, actor);
+    const denied = requireQuizHost(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     room.quiz.speedBonus = Boolean(action.enabled);
     broadcast(room);
@@ -1191,7 +1406,8 @@ function normalizeKind(value: unknown): QuestionKind {
   return "abcd";
 }
 
-function newQuestion(index: number, timer: TimerOption, kind: QuestionKind = "abcd"): QuizQuestion {
+function newQuestion(index: number, timer: TimerOption, kind: QuestionKind = "abcd", action: Record<string, unknown> = {}): QuizQuestion {
+  const prompt = typeof action.prompt === "string" ? action.prompt.replace(/\s+/g, " ").trim().slice(0, 240) : "";
   return {
     id: newId(8),
     index,
@@ -1202,42 +1418,77 @@ function newQuestion(index: number, timer: TimerOption, kind: QuestionKind = "ab
     graded: false,
     correct: null,
     answers: {},
+    prompt,
+    options: {},
+    snapshot: cleanFrame(action.snapshot),
   };
 }
 
-export function scoreboard(room: Room) {
+function questionPoints(question: QuizQuestion, studentId: string, streakBefore: number): { points: number; hit: boolean; answered: boolean; streak: number } {
+  const answer = question.answers[studentId];
+  if (!answer) return { points: 0, hit: false, answered: false, streak: 0 };
+  const hit = question.kind === "blank" ? Boolean(answer.accepted) : answer.choice === question.correct;
+  if (!hit) return { points: 0, hit: false, answered: true, streak: 0 };
+  const elapsed = Math.max(0, answer.at - question.startedAt);
+  let points = 1000;
+  if (question.timer > 0) {
+    const ratio = Math.min(1, elapsed / (question.timer * 1000));
+    points = Math.round(1000 - ratio * 500);
+  }
+  const streak = streakBefore + 1;
+  if (streak > 1) points += Math.min(500, (streak - 1) * 100);
+  return { points, hit: true, answered: true, streak };
+}
+
+export function scoreboard(room: Room): ScoreRow[] {
   const students = [...room.participants.values()].filter((p) => p.role === "student" && p.admitted);
+  const graded = [...room.quiz.archive, ...room.quiz.questions].filter((question) =>
+    question.kind === "blank" ? question.graded : Boolean(question.correct),
+  );
+  const previous = graded.slice(0, -1);
+  const rankBefore = new Map<string, number>();
+  previousScoreboard(students, previous).forEach((row, index) => rankBefore.set(row.id, index + 1));
+
+  const rows = students.map((student) => {
+    let correct = 0;
+    let wrong = 0;
+    let blank = 0;
+    let score = 0;
+    let streak = 0;
+    let delta = 0;
+    graded.forEach((question, index) => {
+      const result = questionPoints(question, student.id, streak);
+      streak = result.streak;
+      if (!result.answered) blank += 1;
+      else if (result.hit) correct += 1;
+      else wrong += 1;
+      score += result.points;
+      if (index === graded.length - 1) delta = result.points;
+    });
+    return { id: student.id, name: student.name, correct, wrong, blank, score, delta, rank: 0, rankGain: 0 };
+  });
+  rows.sort((a, b) => b.score - a.score || b.correct - a.correct || a.name.localeCompare(b.name, "tr"));
+  rows.forEach((row, index) => {
+    row.rank = index + 1;
+    const before = rankBefore.get(row.id) || rows.length;
+    row.rankGain = Math.max(0, before - row.rank);
+  });
+  return rows;
+}
+
+function previousScoreboard(students: Participant[], questions: QuizQuestion[]): { id: string; score: number }[] {
   return students
     .map((student) => {
-      let correct = 0;
-      let wrong = 0;
-      let blank = 0;
       let score = 0;
-      for (const question of room.quiz.questions) {
-        const graded = question.kind === "blank" ? question.graded : Boolean(question.correct);
-        if (!graded) continue;
-        const answer = question.answers[student.id];
-        if (!answer) {
-          blank += 1;
-          continue;
-        }
-        const hit = question.kind === "blank" ? Boolean(answer.accepted) : answer.choice === question.correct;
-        if (hit) {
-          correct += 1;
-          let points = 1000;
-          if (room.quiz.speedBonus && question.timer > 0) {
-            const elapsed = Math.max(0, answer.at - question.startedAt);
-            const remain = Math.max(0, question.timer * 1000 - elapsed);
-            points += Math.round((remain / (question.timer * 1000)) * 500);
-          }
-          score += points;
-        } else {
-          wrong += 1;
-        }
+      let streak = 0;
+      for (const question of questions) {
+        const result = questionPoints(question, student.id, streak);
+        streak = result.streak;
+        score += result.points;
       }
-      return { id: student.id, name: student.name, correct, wrong, blank, score };
+      return { id: student.id, score };
     })
-    .sort((a, b) => b.score - a.score || b.correct - a.correct || a.name.localeCompare(b.name, "tr"));
+    .sort((a, b) => b.score - a.score);
 }
 
 export function teacherToken(room: Room): string {
@@ -1269,12 +1520,27 @@ function hydrate(row: StoredRoom): Room {
   const page = Math.min(Math.max(0, row.boardPage || 0), pages.length - 1);
   const quiz = row.quiz || emptyQuiz();
   if (typeof quiz.showingBoard !== "boolean") quiz.showingBoard = false;
-  for (const question of quiz.questions) {
+  if (!Array.isArray(quiz.archive)) quiz.archive = [];
+  if (quiz.presentation !== "full") quiz.presentation = "mini";
+  if (typeof quiz.podiumOn !== "boolean") quiz.podiumOn = true;
+  if (quiz.podiumMode !== "every" && quiz.podiumMode !== "end") quiz.podiumMode = "each";
+  if (!quiz.podiumEvery) quiz.podiumEvery = 2;
+  if (typeof quiz.timesPublished !== "boolean") quiz.timesPublished = false;
+  for (const question of [...quiz.questions, ...quiz.archive]) {
     if (!question.kind) question.kind = "abcd";
     if (typeof question.graded !== "boolean") question.graded = Boolean(question.correct);
+    if (typeof question.prompt !== "string") question.prompt = "";
+    if (!question.options) question.options = {};
+    if (typeof question.snapshot !== "string") question.snapshot = null;
   }
   return {
     id: row.id,
+    alias: row.alias || newAlias(),
+    lessonTitle: row.lessonTitle || "Canlı ders",
+    frozenFrame: row.frozenFrame || null,
+    focusRunning: Boolean(row.focusRunning),
+    focusEndsAt: row.focusEndsAt || null,
+    focusRemainingMs: row.focusRemainingMs || 25 * 60 * 1000,
     demo: row.demo,
     ended: Boolean(row.ended),
     pinHash: row.pinHash,
@@ -1323,6 +1589,12 @@ export function exportRooms(): StoredRoom[] {
   sweepRooms();
   return [...rooms().values()].map((room) => ({
     id: room.id,
+    alias: room.alias,
+    lessonTitle: room.lessonTitle,
+    frozenFrame: room.frozenFrame,
+    focusRunning: room.focusRunning,
+    focusEndsAt: room.focusEndsAt,
+    focusRemainingMs: room.focusRemainingMs,
     demo: room.demo,
     ended: room.ended,
     pinHash: room.pinHash,
@@ -1375,6 +1647,9 @@ export function importRooms(rows: StoredRoom[]) {
     const room = hydrate(row);
     if (room.ended) continue;
     rooms().set(room.id, room);
+    for (const person of room.participants.values()) {
+      if (typeof person.canQuiz !== "boolean") person.canQuiz = false;
+    }
     if (room.coachId) coachIndex().set(room.coachId, room.id);
     bindInvite(room);
     for (const person of room.participants.values()) {

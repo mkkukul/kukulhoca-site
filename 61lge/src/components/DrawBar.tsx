@@ -27,6 +27,7 @@ const TOOL_LABEL: Record<Tool, string> = {
   ellipse: "Şekiller",
   stamp: "Şekiller",
   laser: "Lazer",
+  ruler: "Cetvel",
 };
 
 export function DrawBar({

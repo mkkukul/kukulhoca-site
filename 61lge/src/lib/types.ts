@@ -14,7 +14,7 @@ export type Stroke = {
   id: string;
   authorId: string;
   authorName: string;
-  tool: "pen" | "highlighter" | "line" | "arrow" | "rect" | "ellipse" | "stamp" | "text";
+  tool: "pen" | "highlighter" | "line" | "arrow" | "rect" | "ellipse" | "stamp" | "text" | "ruler";
   color: string;
   width: number;
   points: Point[];
@@ -32,6 +32,7 @@ export type Participant = {
   handRaised: boolean;
   handAt: number | null;
   canDraw: boolean;
+  canQuiz: boolean;
   pinned: boolean;
   speaking: boolean;
   micRequest: boolean;
@@ -58,6 +59,8 @@ export type QuizAnswer = {
   at: number;
 };
 
+export type PodiumMode = "each" | "every" | "end";
+
 export type QuizQuestion = {
   id: string;
   index: number;
@@ -68,6 +71,9 @@ export type QuizQuestion = {
   graded: boolean;
   correct: Choice | null;
   answers: Record<string, QuizAnswer>;
+  prompt: string;
+  options: Partial<Record<Choice, string>>;
+  snapshot: string | null;
 };
 
 export type QuizState = {
@@ -76,8 +82,42 @@ export type QuizState = {
   speedBonus: boolean;
   plannedCount: number;
   questions: QuizQuestion[];
+  archive: QuizQuestion[];
   currentIndex: number;
   showingBoard: boolean;
+  presentation: "mini" | "full";
+  podiumOn: boolean;
+  podiumMode: PodiumMode;
+  podiumEvery: number;
+  timesPublished: boolean;
+};
+
+export type ScoreRow = {
+  id: string;
+  name: string;
+  correct: number;
+  wrong: number;
+  blank: number;
+  score: number;
+  delta: number;
+  rank: number;
+  rankGain: number;
+};
+
+export type AnswerTimeRow = {
+  question: number;
+  id: string;
+  name: string;
+  ms: number;
+  choice?: Choice;
+  text?: string;
+};
+
+export type FocusState = {
+  running: boolean;
+  endsAt: number | null;
+  remainingMs: number;
+  durationMs: number;
 };
 
 export type Reaction = {
@@ -113,6 +153,10 @@ export type Caption = {
 
 export type RoomPublic = {
   id: string;
+  alias: string;
+  lessonTitle: string;
+  frozenFrame: string | null;
+  focus: FocusState;
   demo: boolean;
   ended: boolean;
   locked: boolean;
@@ -152,9 +196,14 @@ export type RoomPublic = {
     admitted: boolean;
     name: string;
   } | null;
-  scores: { id: string; name: string; correct: number; wrong: number; blank: number; score: number }[];
+  scores: ScoreRow[];
+  scoreReveal: boolean;
+  showPodium: boolean;
+  awards: { climber: ScoreRow | null; scorer: ScoreRow | null };
+  answerTimes: AnswerTimeRow[] | null;
   distribution: Partial<Record<Choice, number>> | null;
   markedCount: number;
+  studentCount: number;
 };
 
 export const MAX_STUDENTS = 10;

@@ -179,7 +179,7 @@ export async function snapshotRoomApi(roomId: string, viewerId: string | null, s
   const snapshot = publicRoom(room, viewerId);
   return {
     room: snapshot,
-    scores: scores ? scoreboard(room) : [],
+    scores: scores ? snapshot.scores : [],
     hasPin: Boolean(room.pinHash),
     locked: room.locked,
   };
@@ -233,7 +233,7 @@ export async function actionRoomApi(
   return {
     ok: true as const,
     room: ended ? { ...publicRoom({ ...room, ended: true, participants: room.participants }, actor.id), ended: true } : publicRoom(room, actor.id),
-    scores: ended ? [] : scoreboard(room),
+    scores: ended ? [] : publicRoom(room, actor.id).scores,
   };
 }
 

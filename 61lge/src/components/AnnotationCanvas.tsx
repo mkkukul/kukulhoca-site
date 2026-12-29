@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { CursorBadge, Laser, Point, Stroke } from "@/lib/types";
 
-export type Tool = "pen" | "highlighter" | "line" | "arrow" | "rect" | "ellipse" | "stamp" | "text" | "eraser" | "laser";
+export type Tool = "pen" | "highlighter" | "line" | "arrow" | "rect" | "ellipse" | "stamp" | "text" | "eraser" | "laser" | "ruler";
 
 type Props = {
   strokes: Stroke[];
@@ -50,10 +50,20 @@ function drawStroke(ctx: CanvasRenderingContext2D, stroke: Stroke, w: number, h:
     return;
   }
 
-  if (stroke.tool === "line" || stroke.tool === "arrow" || stroke.tool === "rect" || stroke.tool === "ellipse") {
+  if (stroke.tool === "line" || stroke.tool === "arrow" || stroke.tool === "rect" || stroke.tool === "ellipse" || stroke.tool === "ruler") {
     const a = pts[0];
     const b = pts[pts.length - 1];
     ctx.beginPath();
+    if (stroke.tool === "ruler") {
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      const len = Math.round(Math.hypot(b.x - a.x, b.y - a.y));
+      ctx.font = "700 13px Nunito, sans-serif";
+      ctx.fillText(`${len}`, (a.x + b.x) / 2 + 6, (a.y + b.y) / 2 - 6);
+      ctx.restore();
+      return;
+    }
     if (stroke.tool === "rect") ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
     else if (stroke.tool === "ellipse") {
       ctx.ellipse((a.x + b.x) / 2, (a.y + b.y) / 2, Math.abs(b.x - a.x) / 2, Math.abs(b.y - a.y) / 2, 0, 0, Math.PI * 2);
@@ -195,7 +205,7 @@ export function AnnotationCanvas(props: Props) {
             id: "live",
             authorId: "me",
             authorName: props.authorName,
-            tool: props.tool === "highlighter" ? "highlighter" : props.tool === "pen" ? "pen" : props.tool,
+            tool: props.tool === "highlighter" ? "highlighter" : props.tool === "pen" ? "pen" : props.tool === "ruler" ? "ruler" : props.tool,
             color: props.color,
             width: Math.max(1, props.width * (0.6 + pressure)),
             points: [point],
@@ -230,7 +240,7 @@ export function AnnotationCanvas(props: Props) {
           if (points.current.length > 0) {
             props.onStroke({
               id: crypto.randomUUID(),
-              tool: props.tool === "highlighter" ? "highlighter" : props.tool === "pen" ? "pen" : props.tool,
+              tool: props.tool === "highlighter" ? "highlighter" : props.tool === "pen" ? "pen" : props.tool === "ruler" ? "ruler" : props.tool,
               color: props.color,
               width: live.current?.width || props.width,
               points: points.current.slice(0, 2500),
@@ -246,7 +256,9 @@ export function AnnotationCanvas(props: Props) {
           className="laser-dot absolute"
           style={{ left: `${laser.x * 100}%`, top: `${laser.y * 100}%`, transform: "translate(-50%, -50%)" }}
           title={laser.authorName}
-        />
+        >
+          <span className="laser-name">{laser.authorName}</span>
+        </div>
       ))}
       {props.cursors.map((cursor) => (
         <div

@@ -229,6 +229,33 @@ export function Icon({ name, size = 22 }: { name: string; size?: number }) {
           <path d="M7 12h4M13 12h4" />
         </svg>
       );
+    case "ruler":
+      return (
+        <svg {...common}>
+          <path d="M4 16 16 4l4 4L8 20z" />
+          <path d="M8 12l2 2M11 9l2 2M14 6l2 2" />
+        </svg>
+      );
+    case "stamp":
+      return (
+        <svg {...common}>
+          <path d="M9 4h6v5l2 3H7l2-3V4z" />
+          <path d="M6 16h12v3H6z" />
+        </svg>
+      );
+    case "freeze":
+      return (
+        <svg {...common}>
+          <path d="M12 3v18M5 7l14 10M19 7 5 17" />
+        </svg>
+      );
+    case "unlock":
+      return (
+        <svg {...common}>
+          <rect x="5" y="11" width="14" height="9" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 7.5-1.5" />
+        </svg>
+      );
     case "lock":
       return (
         <svg {...common}>

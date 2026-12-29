@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnnotationCanvas, type Tool } from "@/components/AnnotationCanvas";
-import { DrawBar } from "@/components/DrawBar";
+import { DrawRail } from "@/components/DrawRail";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { QuizStage } from "@/components/QuizStage";
@@ -69,7 +69,9 @@ function Tile({
         <Level value={level} on={person.speaking || level > 0.08} />
         <span>{self ? "Siz" : person.name}</span>
         {person.muted && <span>Sessiz</span>}
-        {person.handRaised && <span>Söz</span>}
+        {person.handRaised && <span>✋</span>}
+        {person.canDraw && person.role === "student" && <span>✎</span>}
+        {person.cameraOff && <span>Kamera kapalı</span>}
       </div>
     </div>
   );
@@ -123,7 +125,7 @@ export function Meeting({
   const [chatText, setChatText] = useState("");
   const [toast, setToast] = useState("");
   const [screen, setScreen] = useState<MediaStream | null>(null);
-  const [localView, setLocalView] = useState<ViewMode>("gallery");
+  const [localView, setLocalView] = useState<ViewMode>("side");
   const [boardHiddenRev, setBoardHiddenRev] = useState<number | null>(null);
   const [quizCount, setQuizCount] = useState(5);
   const [quizTimer, setQuizTimer] = useState<0 | 30 | 60>(30);
@@ -131,6 +133,10 @@ export function Meeting({
   const [soundBlocked, setSoundBlocked] = useState(false);
   const [barOn, setBarOn] = useState(true);
   const [phone, setPhone] = useState(false);
+  const [tablet, setTablet] = useState(false);
+  const [railOpen, setRailOpen] = useState(true);
+  void tablet;
+  const [titleDraft, setTitleDraft] = useState("");
   const [canShare, setCanShare] = useState(false);
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const [corner, setCorner] = useState<"tl" | "tr" | "bl" | "br">("br");
@@ -151,6 +157,7 @@ export function Meeting({
   const audioCache = useRef(new Map<string, { key: string; stream: MediaStream }>());
   const markBlocked = useCallback(() => setSoundBlocked(true), []);
   const lastPointer = useRef(0);
+  const lastLaser = useRef(0);
   const lastSpeaking = useRef(false);
   const silentSince = useRef(0);
   const lastLevelPaint = useRef(0);
@@ -166,10 +173,15 @@ export function Meeting({
   const act = useCallback(
     async (body: Record<string, unknown>) => {
       const type = String(body.type || "");
-      if (type === "cursor" || type === "laser" || type === "erase") {
+      if (type === "cursor" || type === "erase") {
         const stampMs = Date.now();
         if (stampMs - lastPointer.current < 80) return;
         lastPointer.current = stampMs;
+      }
+      if (type === "laser") {
+        const stampMs = Date.now();
+        if (stampMs - lastLaser.current < 80) return;
+        lastLaser.current = stampMs;
       }
       try {
         const next = await postAction(roomId, body);
@@ -194,14 +206,20 @@ export function Meeting({
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 720px)");
+    const tabletMedia = window.matchMedia("(max-width: 1100px)");
     const apply = () => {
       const phoneNow = media.matches;
       setPhone(phoneNow);
+      setTablet(!phoneNow && tabletMedia.matches);
       setCanShare(!phoneNow && typeof navigator.mediaDevices?.getDisplayMedia === "function");
     };
     apply();
     media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
+    tabletMedia.addEventListener("change", apply);
+    return () => {
+      media.removeEventListener("change", apply);
+      tabletMedia.removeEventListener("change", apply);
+    };
   }, []);
 
   useEffect(() => {
@@ -566,8 +584,43 @@ export function Meeting({
     return talking;
   }, [admitted, teacher]);
 
-  const contentOn = room.screenSharing || boardVisible;
-  const showAnnotate = boardVisible || room.screenSharing;
+  const contentOn = view !== "gallery" && (room.screenSharing || boardVisible || Boolean(room.frozenFrame));
+  const showAnnotate = boardVisible || room.screenSharing || Boolean(room.frozenFrame);
+  const quizHost = isTeacher || Boolean(me?.canQuiz);
+
+  function captureStage(): string | null {
+    const stage = document.querySelector(".content-stage");
+    if (!stage) return null;
+    const rect = stage.getBoundingClientRect();
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 900 / Math.max(1, rect.width));
+    canvas.width = Math.max(1, Math.round(rect.width * scale));
+    canvas.height = Math.max(1, Math.round(rect.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    const board = stage.querySelector(".board-surface");
+    ctx.fillStyle = board ? getComputedStyle(board).backgroundColor || "#f7f4ec" : "#f7f4ec";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const video = stage.querySelector("video");
+    const image = stage.querySelector("img.frozen-frame") as HTMLImageElement | null;
+    const drawing = stage.querySelector("canvas.annotate-canvas") as HTMLCanvasElement | null;
+    try {
+      if (image) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      else if (video && video.videoWidth) ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      if (drawing) ctx.drawImage(drawing, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.55);
+    } catch {
+      return null;
+    }
+  }
+
+  function focusLabel() {
+    const ms = room.focus.running && room.focus.endsAt ? Math.max(0, room.focus.endsAt - now) : room.focus.remainingMs;
+    const total = Math.ceil(ms / 1000);
+    const m = String(Math.floor(total / 60)).padStart(2, "0");
+    const s = String(total % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
 
   function renderCameras() {
     if (view === "speaker" && speaker) {
@@ -585,7 +638,7 @@ export function Meeting({
       );
     }
     const count = admitted.length;
-    const cls = count <= 1 ? "n1" : count <= 4 ? `n${count}` : count <= 6 ? "n6" : "more";
+    const cls = count <= 6 ? "six" : "more";
     return (
       <div className={`gallery ${cls}`}>
         {admitted.map((person) => (
@@ -599,7 +652,9 @@ export function Meeting({
     const boardClass = room.boardMode === "dark" ? "dark" : room.boardMode === "grid" ? "grid" : "light";
     return (
       <div className="content-stage">
-        {room.screenSharing ? (
+        {room.frozenFrame ? (
+          <img className="frozen-frame" src={room.frozenFrame} alt="" />
+        ) : room.screenSharing ? (
           <video ref={screenVideo} autoPlay playsInline muted />
         ) : (
           <div className={`board-surface ${boardClass}`} />
@@ -637,23 +692,63 @@ export function Meeting({
         <RemoteAudio key={person.id} stream={audioFor(person)} onBlocked={markBlocked} />
       ))}
       <RemoteAudio stream={screenAudio} onBlocked={markBlocked} />
-      <header className="meet-top">
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <header className="meet-top lesson-head">
+        <div className="head-left">
           <Logo compact />
-          <span className="meta">Ders süresi {formatClock(room.startedAt, now)}</span>
-          {room.locked && <span className="meta">Kilitli</span>}
-          {lowBw && <span className="meta">Düşük bant</span>}
-          {room.demo && <span className="meta">Önizleme</span>}
+          <span className="room-alias">Oda: {room.alias}</span>
+          <span className="lesson-timer">{formatClock(room.startedAt, now)}</span>
+          {isTeacher ? (
+            <form
+              className="title-chip"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void act({ type: "lessonTitle", title: titleDraft || room.lessonTitle });
+              }}
+            >
+              <input
+                value={titleDraft || room.lessonTitle}
+                onChange={(e) => setTitleDraft(e.target.value)}
+                onFocus={() => setTitleDraft(room.lessonTitle)}
+                maxLength={60}
+                aria-label="Ders başlığı"
+              />
+            </form>
+          ) : (
+            <span className="title-chip">{room.lessonTitle}</span>
+          )}
         </div>
-        <div className="top-actions">
-          {isTeacher && (
-            <button type="button" className="view-btn" data-anchor onClick={(event) => openMenu("invite", event)}>
-              <Icon name="invite" /> Davet et
+        <div className="head-right">
+          {isTeacher && room.waiting.length > 0 && (
+            <button type="button" className="wait-chip" onClick={() => void act({ type: "admitAll" })}>
+              Bekleme odası: {room.waiting.length} öğrenci — Kabul et
             </button>
           )}
-          <button type="button" className="view-btn" data-anchor onClick={(event) => openMenu("view", event)}>
-            <Icon name="view" /> Görünüm
-          </button>
+          {isTeacher && <span className="name-chip">Öğretmen: {you.name}</span>}
+          {isTeacher && (
+            <button type="button" className={`lock-chip ${room.locked ? "on" : ""}`} onClick={() => void act({ type: "lock", locked: !room.locked })}>
+              {room.locked ? "Oda kilitli" : "Oda açık"}
+            </button>
+          )}
+          <span className="integre-chip">kukulhoca.com Entegre</span>
+          {!isTeacher && canDraw && <span className="pen-chip">Kalem izni: AÇIK</span>}
+          {!isTeacher && (
+            <>
+              <button type="button" className={`head-btn ${me?.handRaised ? "on" : ""}`} onClick={() => void act({ type: "hand", raised: !me?.handRaised })}>
+                Söz iste
+              </button>
+              <button type="button" className="head-btn" data-anchor onClick={(event) => openMenu("chat", event)}>
+                Sohbet
+              </button>
+              <button type="button" className="head-btn leave" onClick={() => void leave(false)}>
+                Ayrıl
+              </button>
+            </>
+          )}
+          {isTeacher && (
+            <button type="button" className="head-btn" data-anchor onClick={(event) => openMenu("invite", event)}>
+              Davet et
+            </button>
+          )}
         </div>
       </header>
 
@@ -687,39 +782,68 @@ export function Meeting({
             </div>
           )}
 
-          {contentOn && renderContent()}
-          {contentOn && (
-            <div
-              className={`float-dock ${corner}`}
-              onPointerDown={(event) => {
-                const startX = event.clientX;
-                const startY = event.clientY;
-                const move = (next: PointerEvent) => {
-                  if (Math.hypot(next.clientX - startX, next.clientY - startY) < 8) return;
-                };
-                const up = (next: PointerEvent) => {
-                  window.removeEventListener("pointermove", move);
-                  window.removeEventListener("pointerup", up);
-                  const left = next.clientX < window.innerWidth / 2;
-                  const top = next.clientY < window.innerHeight / 2;
-                  setCorner(top ? (left ? "tl" : "tr") : left ? "bl" : "br");
-                };
-                window.addEventListener("pointermove", move);
-                window.addEventListener("pointerup", up);
-              }}
-            >
-              {admitted.map((person) => (
-                <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} />
+          {isTeacher && (
+            <div className="view-switch" data-pop>
+              {(
+                [
+                  ["side", "Yan yana"],
+                  ["gallery", "Galeri"],
+                  ["speaker", "Konuşmacı"],
+                  ["content", "Yalnızca içerik"],
+                ] as [ViewMode, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={view === id ? "on" : ""}
+                  onClick={() => {
+                    setLocalView(id);
+                    void act({ type: "view", mode: id, force: room.viewForced });
+                  }}
+                >
+                  {label}
+                </button>
               ))}
             </div>
           )}
+          {(view === "gallery" || room.focus.running) && (
+            <button
+              type="button"
+              className={`focus-chip ${room.focus.running ? "on" : ""}`}
+              onClick={() => isTeacher && void act({ type: "focus", running: !room.focus.running })}
+            >
+              Odak sayacı {focusLabel()}
+            </button>
+          )}
 
-          {boardVisible && (
+          {contentOn && renderContent()}
+          {contentOn && !isTeacher && teacher && (
+            <div className="student-cams">
+              <div className="teacher-float">
+                <Tile person={teacher} stream={videoFor(teacher)} level={levels[teacher.id] || 0} self={false} />
+              </div>
+              <div className="mate-row">
+                {admitted
+                  .filter((person) => person.role === "student" && person.id !== you.id)
+                  .slice(0, 3)
+                  .map((person) => (
+                    <span key={person.id} className="mate-avatar" title={person.name}>
+                      {person.name.slice(0, 1)}
+                    </span>
+                  ))}
+                {admitted.filter((person) => person.role === "student").length > 4 && (
+                  <span className="mate-avatar">+{admitted.filter((person) => person.role === "student").length - 4}</span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {boardVisible && contentOn && (
             <button type="button" className="icon-btn board-close" onClick={() => (isTeacher ? void act({ type: "stage", boardOpen: false }) : setBoardHiddenRev(room.boardRev))}>
               Tahtayı kapat
             </button>
           )}
-          {boardVisible && isTeacher && (
+          {boardVisible && contentOn && isTeacher && (
             <div className="page-chip">
               <button type="button" onClick={() => void act({ type: "page", dir: "prev" })}>
                 Önceki
@@ -739,22 +863,44 @@ export function Meeting({
             </div>
           )}
 
-          {showAnnotate && (
-            <DrawBar
+          {contentOn && showAnnotate && (canDraw || isTeacher) && !phone && (
+            <DrawRail
               tool={tool}
-              color={color}
-              width={strokeWidth}
               stamp={stamp}
               canDraw={canDraw}
               teacher={isTeacher}
+              penOpen={room.classPen}
+              frozen={Boolean(room.frozenFrame)}
               onTool={setTool}
-              onColor={setColor}
-              onWidth={setStrokeWidth}
               onStamp={setStamp}
               onUndo={() => void act({ type: "undo" })}
-              onRedo={() => void act({ type: "redo" })}
               onClear={(scope) => void act({ type: "clear", scope })}
-              onClose={() => (isTeacher && boardVisible ? void act({ type: "stage", boardOpen: false }) : setBoardHiddenRev(room.boardRev))}
+              onFreeze={() => {
+                if (room.frozenFrame) void act({ type: "freeze", clear: true });
+                else {
+                  const frame = captureStage();
+                  if (frame) void act({ type: "freeze", frame });
+                  else setToast("Kare alınamadı.");
+                }
+              }}
+              onPenLock={() => void act({ type: "pen", scope: "class", enabled: !room.classPen })}
+            />
+          )}
+          {contentOn && showAnnotate && canDraw && phone && (
+            <DrawRail
+              horizontal
+              tool={tool}
+              stamp={stamp}
+              canDraw={canDraw}
+              teacher={isTeacher}
+              penOpen={room.classPen}
+              frozen={Boolean(room.frozenFrame)}
+              onTool={setTool}
+              onStamp={setStamp}
+              onUndo={() => void act({ type: "undo" })}
+              onClear={(scope) => void act({ type: "clear", scope })}
+              onFreeze={() => undefined}
+              onPenLock={() => undefined}
             />
           )}
 
@@ -773,6 +919,9 @@ export function Meeting({
               room={room}
               now={now}
               teacher={isTeacher}
+              host={quizHost}
+              phone={phone}
+              setup={panel === "quizsetup"}
               count={quizCount}
               timer={quizTimer}
               kind={quizKind}
@@ -781,7 +930,16 @@ export function Meeting({
               onKind={setQuizKind}
               onStart={() => {
                 setPanel("none");
-                void act({ type: "quizStart", count: quizCount, timer: quizTimer, kind: quizKind, speedBonus: true });
+                const snapshot = captureStage();
+                void act({
+                  type: "quizStart",
+                  count: quizCount,
+                  timer: quizTimer,
+                  kind: quizKind,
+                  speedBonus: true,
+                  presentation: "full",
+                  snapshot,
+                });
               }}
               onAnswer={(choice: Choice) => void act({ type: "quizAnswer", choice })}
               onText={(text) => void act({ type: "quizAnswer", text })}
@@ -789,15 +947,44 @@ export function Meeting({
               onCorrect={(choice) => void act({ type: "quizCorrect", choice })}
               onMark={(participantId, accepted) => void act({ type: "quizMark", participantId, accepted })}
               onReveal={() => void act({ type: "quizReveal" })}
-              onNext={() => void act({ type: "quizNext", timer: quizTimer, kind: quizKind })}
+              onNext={() => void act({ type: "quizNext", timer: quizTimer, kind: quizKind, snapshot: captureStage() })}
               onFinish={() => void act({ type: "quizFinish" })}
               onDismiss={() => {
                 setPanel("none");
-                if (isTeacher) void act({ type: "quizDismiss" });
+                if (quizHost) void act({ type: "quizDismiss" });
               }}
+              onReset={() => void act({ type: "quizReset", confirm: true })}
+              onPublishTimes={() => void act({ type: "quizPublishTimes", enabled: !room.quiz.timesPublished })}
+              onSettings={(patch) => void act({ type: "quizSettings", ...patch })}
+              onPrompt={(prompt) => void act({ type: "quizSettings", prompt })}
             />
           )}
         </section>
+
+        {isTeacher && railOpen && view !== "gallery" && view !== "content" && !(room.quiz.presentation === "full" && (room.quiz.active || room.quiz.showingBoard || room.quiz.finished)) && (
+          <aside className="cam-rail">
+            <button type="button" className="rail-toggle" onClick={() => setRailOpen(false)} aria-label="Kamera sütununu kapat">
+              ›
+            </button>
+            {teacher && (
+              <div className="cam-teacher">
+                <Tile person={teacher} stream={videoFor(teacher)} level={levels[teacher.id] || 0} self />
+              </div>
+            )}
+            <div className="cam-students">
+              {admitted
+                .filter((person) => person.role === "student")
+                .map((person) => (
+                  <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={false} />
+                ))}
+            </div>
+          </aside>
+        )}
+        {isTeacher && !railOpen && (
+          <button type="button" className="rail-toggle closed" onClick={() => setRailOpen(true)} aria-label="Kamera sütununu aç">
+            ‹
+          </button>
+        )}
 
         {panel === "people" && (
           <aside className="panel anchored" data-pop style={menuStyle}>
@@ -851,6 +1038,14 @@ export function Meeting({
                           type="checkbox"
                           checked={person.canDraw}
                           onChange={(e) => void act({ type: "pen", participantId: person.id, enabled: e.target.checked })}
+                        />
+                      </label>
+                      <label>
+                        Test yetkisi
+                        <input
+                          type="checkbox"
+                          checked={person.canQuiz}
+                          onChange={(e) => void act({ type: "testAuth", participantId: person.id, enabled: e.target.checked })}
                         />
                       </label>
                     </span>
@@ -925,60 +1120,65 @@ export function Meeting({
         )}
       </div>
 
-      <footer className="meet-bar">
+      <footer className="meet-bar round-bar">
         <div className="bar-scroll">
           <button type="button" className={`bar-btn ${me?.muted && !ptt ? "hot" : ""}`} onClick={() => void act({ type: "mute", muted: !me?.muted })}>
-            <Icon name={me?.muted && !ptt ? "micOff" : "mic"} />
-            Ses
+            <span className="round-ico"><Icon name={me?.muted && !ptt ? "micOff" : "mic"} /></span>
+            Mikrofon
           </button>
           <button type="button" className={`bar-btn ${me?.cameraOff ? "hot" : ""}`} onClick={() => void act({ type: "camera", cameraOff: !me?.cameraOff })}>
-            <Icon name={me?.cameraOff ? "videoOff" : "video"} />
-            Video
-          </button>
-          <button type="button" className={`bar-btn desk-only ${panel === "people" ? "on" : ""}`} data-anchor onClick={(event) => openMenu("people", event)}>
-            <Icon name="people" />
-            Katılımcılar
-          </button>
-          <button type="button" className={`bar-btn desk-only ${panel === "chat" ? "on" : ""}`} data-anchor onClick={(event) => openMenu("chat", event)}>
-            <Icon name="chat" />
-            Sohbet
-          </button>
-          <button type="button" className="bar-btn desk-only" data-anchor onClick={(event) => openMenu("react", event)}>
-            <Icon name="react" />
-            Tepki
-          </button>
-          {isTeacher && canShare && (
-            <button type="button" className={`bar-btn desk-only ${screen ? "on" : ""}`} onClick={() => void shareScreen()}>
-              <Icon name="share" />
-              Paylaş
-            </button>
-          )}
-          <button
-            type="button"
-            className={`bar-btn ${boardVisible ? "on" : ""}`}
-            onClick={() => {
-              if (isTeacher) void act({ type: "stage", boardOpen: !room.boardOpen });
-              else if (boardVisible) setBoardHiddenRev(room.boardRev);
-              else setBoardHiddenRev(null);
-            }}
-          >
-            <Icon name="board" />
-            Tahta
+            <span className="round-ico"><Icon name={me?.cameraOff ? "videoOff" : "video"} /></span>
+            Kamera
           </button>
           {isTeacher && (
-            <button type="button" className="bar-btn desk-only" onClick={() => setPanel("quizsetup")}>
-              <Icon name="quiz" />
+            <button type="button" className={`bar-btn ${screen ? "on" : ""}`} onClick={() => (canShare ? void shareScreen() : setToast("Ekran paylaşımı için bilgisayar kullanın."))}>
+              <span className="round-ico"><Icon name="share" /></span>
+              Ekran paylaş
+            </button>
+          )}
+          {isTeacher && (
+            <button
+              type="button"
+              className={`bar-btn ${boardVisible ? "on" : ""}`}
+              onClick={() => void act({ type: "stage", boardOpen: !room.boardOpen })}
+            >
+              <span className="round-ico"><Icon name="board" /></span>
+              Tahta
+            </button>
+          )}
+          {(isTeacher || quizHost) && (
+            <button
+              type="button"
+              className="bar-btn"
+              onClick={() => {
+                if (room.quiz.active || room.quiz.showingBoard) void act({ type: "quizSettings", presentation: "full" });
+                else setPanel("quizsetup");
+              }}
+            >
+              <span className="round-ico"><Icon name="quiz" /></span>
               Test
             </button>
           )}
           {!isTeacher && (
-            <button type="button" className={`bar-btn desk-only ${me?.handRaised ? "on" : ""}`} onClick={() => void act({ type: "hand", raised: !me?.handRaised })}>
-              <Icon name="hand" />
-              Söz
-            </button>
+            <>
+              <button type="button" className={`bar-btn ${me?.handRaised ? "on" : ""}`} onClick={() => void act({ type: "hand", raised: !me?.handRaised })}>
+                <span className="round-ico"><Icon name="hand" /></span>
+                Söz iste
+              </button>
+              <button type="button" className="bar-btn" data-anchor onClick={(event) => openMenu("react", event)}>
+                <span className="round-ico"><Icon name="react" /></span>
+                Tepkiler
+              </button>
+              {!phone && (
+                <button type="button" className="bar-btn" data-anchor onClick={(event) => openMenu("chat", event)}>
+                  <span className="round-ico"><Icon name="chat" /></span>
+                  Sohbet
+                </button>
+              )}
+            </>
           )}
           <button type="button" className="bar-btn" data-anchor onClick={(event) => openMenu("more", event)}>
-            <Icon name="more" />
+            <span className="round-ico"><Icon name="more" /></span>
             Daha fazla
           </button>
         </div>
@@ -994,8 +1194,8 @@ export function Meeting({
             openMenu("end", event);
           }}
         >
-          <Icon name="leave" />
-          Ayrıl
+          <span className="round-ico end-ico"><Icon name="leave" /></span>
+          {isTeacher ? "Dersi bitir" : "Ayrıl"}
         </button>
       </footer>
 
@@ -1019,7 +1219,7 @@ export function Meeting({
       )}
       {panel === "more" && (
         <div className="menu compact" data-pop style={menuStyle}>
-          {phone && (
+          {(phone || isTeacher) && (
             <>
               <button type="button" onClick={(event) => openMenu("people", event)}>
                 <Icon name="people" /> Katılımcılar
