@@ -1,4 +1,5 @@
 import { assertSameOrigin, readExistingSession } from "@/lib/auth";
+import { canEnterRoom, deniedRoomResponse } from "@/lib/access";
 import { rateLimit } from "@/lib/rate-limit";
 import { participantOf, publishSessionApi, takeSlotApi, viewRoomApi } from "@/lib/rooms-api";
 import { createSfuSession, sfuReady } from "@/lib/sfu";
@@ -15,6 +16,7 @@ export async function POST(request: Request) {
   if (!room) return Response.json({ error: "Oda bulunamadı." }, { status: 404 });
   const session = readExistingSession(request);
   if (!session) return Response.json({ error: "Oturum gerekli." }, { status: 401 });
+  if (!canEnterRoom(session, room)) return deniedRoomResponse();
   const membership = session.rooms[roomId];
   const actor = participantOf(room, session.pid);
   if (!membership || !actor || !actor.admitted) {

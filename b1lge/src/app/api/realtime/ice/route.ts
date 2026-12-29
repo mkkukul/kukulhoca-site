@@ -1,4 +1,5 @@
 import { readExistingSession } from "@/lib/auth";
+import { canEnterRoom, deniedRoomResponse } from "@/lib/access";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { participantOf, viewRoomApi } from "@/lib/rooms-api";
 import { iceServers, sfuReady } from "@/lib/sfu";
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
   const room = await viewRoomApi(roomId);
   if (!room) return Response.json({ error: "Oda bulunamadı." }, { status: 404 });
 
+  if (!canEnterRoom(session, room)) return deniedRoomResponse();
   const membership = session.rooms[roomId];
   const actor = participantOf(room, session.pid);
   if (!membership || !actor || !actor.admitted) {

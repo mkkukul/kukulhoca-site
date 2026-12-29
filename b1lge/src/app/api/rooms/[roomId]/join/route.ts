@@ -1,6 +1,7 @@
 import { assertSameOrigin, newId, readSession, sessionCookie } from "@/lib/auth";
+import { accountCanEnterRoom, canEnterRoom, coachIdOf, deniedRoomResponse, teacherMembershipValid } from "@/lib/access";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { joinRoomApi, setRoomLiveApi, snapshotRoomApi, viewRoomApi } from "@/lib/rooms-api";
+import { ensureCoachRoomApi, joinRoomApi, setRoomLiveApi, snapshotRoomApi, viewRoomApi } from "@/lib/rooms-api";
 import { cleanName, cleanPin } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
@@ -16,8 +17,19 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
   if (!room) return Response.json({ error: "Oda bulunamadı." }, { status: 404 });
 
   const session = readSession(request);
-  const membership = session.rooms[roomId];
-  if (membership?.role === "teacher" && membership.token === room.teacherToken && session.pid === room.teacherId) {
+  if (!canEnterRoom(session, room)) return deniedRoomResponse();
+
+  const teacherAccount = session.account?.role === "teacher" && accountCanEnterRoom(session, room);
+  if (teacherAccount || teacherMembershipValid(session, room)) {
+    if (teacherAccount && !teacherMembershipValid(session, room)) {
+      const coachId = coachIdOf(session);
+      const created = coachId ? await ensureCoachRoomApi(session.account!.name, coachId) : null;
+      if (!created || created.roomId !== roomId) {
+        return Response.json({ error: "Öğretmen oturumu geçersiz." }, { status: 403 });
+      }
+      session.pid = created.teacherId;
+      session.rooms[roomId] = { role: "teacher", token: created.teacherToken };
+    }
     await setRoomLiveApi(roomId, true);
     const snapshot = await snapshotRoomApi(roomId, session.pid, false);
     return Response.json(
@@ -26,12 +38,17 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
     );
   }
 
+  if (session.rooms[roomId]?.role === "teacher") {
+    return Response.json({ error: "Öğretmen oturumu geçersiz." }, { status: 403 });
+  }
+
   const body = (await request.json().catch(() => ({}))) as {
     name?: string;
     pin?: string;
     muted?: boolean;
     cameraOff?: boolean;
   };
+  const membership = session.rooms[roomId];
   const participantId = membership?.role === "student" ? session.pid : newId(12);
   const joinName = session.account?.name ? session.account.name : body.name;
   const trusted =

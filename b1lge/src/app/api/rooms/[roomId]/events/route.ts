@@ -1,4 +1,5 @@
-import { readSession } from "@/lib/auth";
+import { readExistingSession } from "@/lib/auth";
+import { canEnterRoom, deniedRoomResponse } from "@/lib/access";
 import { getRoom, teacherToken } from "@/lib/store";
 import { localEventStream, participantOf, roomEventsApi, viewRoomApi } from "@/lib/rooms-api";
 
@@ -8,7 +9,8 @@ export async function GET(request: Request, context: { params: Promise<{ roomId:
   const { roomId } = await context.params;
   const room = await viewRoomApi(roomId);
   if (!room) return Response.json({ error: "Oda bulunamadı." }, { status: 404 });
-  const session = readSession(request);
+  const session = readExistingSession(request);
+  if (!session || !canEnterRoom(session, room)) return deniedRoomResponse();
   const membership = session.rooms[roomId];
   if (!membership) return Response.json({ error: "Oturum gerekli." }, { status: 401 });
   if (membership.role === "teacher" && membership.token !== room.teacherToken) {

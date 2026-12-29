@@ -1,7 +1,7 @@
-import { assertSameOrigin, newId, readSession, sessionCookie } from "@/lib/auth";
+import { assertSameOrigin, readExistingSession, sessionCookie } from "@/lib/auth";
+import { coachIdOf } from "@/lib/access";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { createRoomApi } from "@/lib/rooms-api";
-import { cleanName, cleanPin } from "@/lib/sanitize";
+import { ensureCoachRoomApi } from "@/lib/rooms-api";
 
 export const dynamic = "force-dynamic";
 
@@ -11,24 +11,28 @@ export async function POST(request: Request) {
   if (!rateLimit(clientKey(request, "create"), 8, 60_000)) {
     return Response.json({ error: "Çok fazla oda oluşturuldu. Biraz bekleyin." }, { status: 429 });
   }
-  const body = (await request.json().catch(() => ({}))) as { name?: string; pin?: string };
-  const session = readSession(request);
-  if (session.account?.role === "student") {
+  const session = readExistingSession(request);
+  if (!session?.account) {
+    return Response.json({ error: "Ders odası açmak için kukulhoca.com Koç girişi gerekli." }, { status: 401 });
+  }
+  if (session.account.role !== "teacher") {
     return Response.json(
-      { error: "Öğrenci hesabıyla ders odası açılamaz. Oda bağlantısıyla öğrenci olarak katılın." },
+      { error: "Öğrenci hesabıyla ders odası açılamaz. Öğretmenin paylaştığı davet bağlantısıyla katılın." },
       { status: 403 },
     );
   }
-  if (!session.pid) session.pid = newId(12);
-  const fallbackName = session.account?.role === "teacher" ? session.account.name : "Öğretmen";
-  const created = await createRoomApi(cleanName(body.name || fallbackName), cleanPin(body.pin));
+  const coachId = coachIdOf(session);
+  if (!coachId) {
+    return Response.json({ error: "Koç kimliği alınamadı." }, { status: 403 });
+  }
+  const created = await ensureCoachRoomApi(session.account.name, coachId);
   if (!created) {
     return Response.json({ error: "Şu anda yeni oda açılamıyor. Biraz sonra yeniden deneyin." }, { status: 503 });
   }
   session.pid = created.teacherId;
   session.rooms[created.roomId] = { role: "teacher", token: created.teacherToken };
   return Response.json(
-    { roomId: created.roomId, demo: created.demo },
+    { roomId: created.roomId, demo: created.demo, inviteCode: created.inviteCode },
     { headers: { "Set-Cookie": sessionCookie(session, request), "Cache-Control": "no-store" } },
   );
 }

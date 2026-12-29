@@ -19,14 +19,11 @@ type Lobby = {
 export default function HomePage() {
   const router = useRouter();
   const [roomCode, setRoomCode] = useState("");
-  const [name, setName] = useState("Öğretmen");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [user, setUser] = useState<SignedInUser | null>(null);
   const [lobby, setLobby] = useState<Lobby | null>(null);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [guestNote, setGuestNote] = useState("");
   const [ready, setReady] = useState(false);
 
   async function loadLobby() {
@@ -39,18 +36,15 @@ export default function HomePage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("giris") === "1") setLoginOpen(true);
+    if (params.get("davet") === "yok") setError("Davet bulunamadı veya ders sona erdi.");
     fetch("/api/auth/me")
       .then((res) => res.json())
       .then(async (data: { user?: SignedInUser | null }) => {
         if (!data.user) {
-          if (params.get("bekle") === "1") setGuestNote("Öğretmeniniz henüz canlı dersi açmadı.");
-          if (params.get("davet") === "yok") setError("Davet bulunamadı veya ders sona erdi.");
           setReady(true);
           return;
         }
         setUser(data.user);
-        if (data.user.role === "teacher") setName(data.user.name);
         try {
           await Promise.race([
             loadLobby(),
@@ -82,32 +76,7 @@ export default function HomePage() {
       router.push(`/k/${short[1].toUpperCase()}`);
       return;
     }
-    const fromLink = raw.match(/\/oda\/([a-f0-9]{32})/i);
-    const code = (fromLink?.[1] || raw).toLowerCase();
-    if (!/^[a-f0-9]{32}$/.test(code)) {
-      setError("Oda bağlantısını, davet kodunu veya 32 karakterlik kodu girin.");
-      return;
-    }
-    router.push(`/oda/${code}`);
-  }
-
-  async function createGuestRoom(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/rooms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, pin: "" }),
-      });
-      const data = (await res.json()) as { roomId?: string; error?: string };
-      if (!res.ok || !data.roomId) throw new Error(data.error || "Oda açılamadı.");
-      router.push(`/oda/${data.roomId}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Oda açılamadı.");
-      setBusy(false);
-    }
+    setError("Davet kodunu veya davet bağlantısını girin.");
   }
 
   async function startLesson() {
@@ -139,7 +108,7 @@ export default function HomePage() {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
     setLobby(null);
-    setGuestNote("");
+    setError("");
   }
 
   if (!ready) {
@@ -177,7 +146,7 @@ export default function HomePage() {
           )}
           <form className="dash-card" onSubmit={joinRoom}>
             <label className="dash-field">
-              Kod veya linkle katıl
+              Davet kodu veya bağlantı
               <input
                 className="dash-input"
                 value={roomCode}
@@ -229,55 +198,18 @@ export default function HomePage() {
   }
 
   return (
-    <main className="home">
-      <header className="home-top">
-        <Logo />
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button type="button" className="btn" onClick={() => setLoginOpen(true)}>
-            Giriş
-          </button>
-        </div>
-      </header>
-
-      <section className="home-main">
-        <div className="card">
-          <h1>Canlı ders</h1>
-          {guestNote ? <p className="ok">{guestNote}</p> : <p className="muted">Oda bağlantısıyla katılın.</p>}
-          <form onSubmit={joinRoom}>
-            <label className="field">
-              Oda kodu veya bağlantı
-              <input className="inp" value={roomCode} onChange={(e) => setRoomCode(e.target.value)} placeholder="Bağlantı veya kod" />
-            </label>
-            <button className="btn green full">Katıl</button>
-          </form>
-        </div>
-
-        <form onSubmit={createGuestRoom} className="card">
-          <h2>Öğretmen odası</h2>
-          <p className="muted">kukulhoca.com girişi olmadan deneme odası açın. Misafir öğrenciler bekleme odasında onay bekler.</p>
-          <label className="field">
-            Görünen ad
-            <input className="inp" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
-          </label>
-          <button className="btn full" disabled={busy}>
-            {busy ? "Açılıyor…" : "Oda aç"}
-          </button>
-        </form>
-        {error && <p className="err">{error}</p>}
-      </section>
-
-      <KukulhocaLogin
-        open={loginOpen}
-        onClose={() => setLoginOpen(false)}
-        onSignedIn={(next) => {
-          setUser(next);
-          setLoginOpen(false);
-          setReady(false);
-          void loadLobby()
-            .catch((err: unknown) => setError(err instanceof Error ? err.message : "Ders bilgisi alınamadı."))
-            .finally(() => setReady(true));
-        }}
-      />
-    </main>
+    <KukulhocaLogin
+      open
+      variant="page"
+      note={error}
+      onSignedIn={(next) => {
+        setUser(next);
+        setError("");
+        setReady(false);
+        void loadLobby()
+          .catch((err: unknown) => setError(err instanceof Error ? err.message : "Ders bilgisi alınamadı."))
+          .finally(() => setReady(true));
+      }}
+    />
   );
 }

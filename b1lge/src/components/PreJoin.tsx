@@ -27,6 +27,7 @@ export function PreJoin({
   busy,
   onJoin,
   onRetry,
+  onAccountLogin,
 }: {
   title: string;
   hasPin: boolean;
@@ -38,6 +39,7 @@ export function PreJoin({
   busy: boolean;
   onJoin: (choice: JoinChoice) => void;
   onRetry?: () => void;
+  onAccountLogin?: () => void;
 }) {
   const [name, setName] = useState(accountName || defaultName || "Katılımcı");
   const [pin, setPin] = useState("");
@@ -240,6 +242,11 @@ export function PreJoin({
           <button className="join-btn" disabled={busy || locked}>
             {busy ? "Bağlanıyor…" : "Katıl"}
           </button>
+          {onAccountLogin && (
+            <button type="button" className="btn full pre-account" onClick={onAccountLogin}>
+              kukulhoca hesabıyla gir
+            </button>
+          )}
           {(error || localError) && onRetry && (
             <button type="button" className="btn full" onClick={onRetry}>
               Tekrar dene

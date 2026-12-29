@@ -1,4 +1,5 @@
-import { assertSameOrigin, readSession } from "@/lib/auth";
+import { assertSameOrigin, readExistingSession } from "@/lib/auth";
+import { canEnterRoom, deniedRoomResponse } from "@/lib/access";
 import { rateLimit } from "@/lib/rate-limit";
 import { actionRoomApi, participantOf, viewRoomApi } from "@/lib/rooms-api";
 
@@ -11,7 +12,8 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
   const room = await viewRoomApi(roomId);
   if (!room) return Response.json({ error: "Oda bulunamadı." }, { status: 404 });
 
-  const session = readSession(request);
+  const session = readExistingSession(request);
+  if (!session || !canEnterRoom(session, room)) return deniedRoomResponse();
   const membership = session.rooms[roomId];
   if (!membership) return Response.json({ error: "Oturum gerekli." }, { status: 401 });
   if (membership.role === "teacher" && (membership.token !== room.teacherToken || session.pid !== room.teacherId)) {

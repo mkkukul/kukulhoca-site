@@ -79,6 +79,7 @@ export class ClassroomHub extends DurableObject {
       locked: room.locked,
       ended: room.ended,
       coachId: room.coachId,
+      inviteCode: room.inviteCode,
       teacherId: room.teacherId,
       teacherToken: teacherToken(room),
       participants: [...room.participants.values()],

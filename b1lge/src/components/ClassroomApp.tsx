@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { Meeting } from "@/components/Meeting";
 import { PreJoin, type JoinChoice } from "@/components/PreJoin";
-import type { SignedInUser } from "@/components/KukulhocaLogin";
+import { KukulhocaLogin, type SignedInUser } from "@/components/KukulhocaLogin";
 import { unlockAudio } from "@/lib/audio";
 import type { RoomPublic } from "@/lib/types";
 
@@ -52,14 +52,15 @@ async function readMedia(): Promise<MediaStream | null> {
   }
 }
 
-export function ClassroomApp({ roomId }: { roomId: string }) {
-  const [phase, setPhase] = useState<"loading" | "prejoin" | "connecting" | "waiting" | "class" | "gone" | "ended" | "failed">("loading");
+export function ClassroomApp({ roomId, invite = false }: { roomId: string; invite?: boolean }) {
+  const [phase, setPhase] = useState<"loading" | "prejoin" | "connecting" | "waiting" | "class" | "gone" | "ended" | "failed" | "denied">("loading");
   const [room, setRoom] = useState<RoomPublic | null>(null);
   const [meta, setMeta] = useState<{ hasPin: boolean; locked: boolean }>({ hasPin: false, locked: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [account, setAccount] = useState<SignedInUser | null>(null);
   const [accountReady, setAccountReady] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [speakerId, setSpeakerId] = useState("");
   const [now, setNow] = useState(Date.now());
@@ -80,6 +81,10 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
     const res = await withTimeout(fetch(`/api/rooms/${roomId}`), CONNECT_TIMEOUT_MS, "Oda bilgisi zaman aşımına uğradı.");
     if (res.status === 404) {
       setPhase((current) => (current === "ended" ? "ended" : "gone"));
+      return;
+    }
+    if (res.status === 403 || res.status === 401) {
+      setPhase("denied");
       return;
     }
     if (!res.ok) {
@@ -271,13 +276,15 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
     );
   }
 
-  if (phase === "failed" || phase === "gone" || phase === "ended") {
+  if (phase === "failed" || phase === "gone" || phase === "ended" || phase === "denied") {
     const message =
       phase === "ended"
         ? "Ders herkes için sonlandırıldı."
-        : phase === "gone"
-          ? "Bu oda bulunamadı veya oturum sona erdi."
-          : error || "Derse bağlanılamadı.";
+        : phase === "denied"
+          ? "Bu derse yalnızca davet bağlantısıyla veya kukulhoca.com hesabıyla katılabilirsiniz."
+          : phase === "gone"
+            ? "Bu oda bulunamadı veya oturum sona erdi."
+            : error || "Derse bağlanılamadı.";
     return (
       <main className="center-screen room-status">
         <div className="status-card">
@@ -305,18 +312,30 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
     }
     const teacher = account?.role === "teacher" || room?.you?.role === "teacher";
     return (
-      <PreJoin
-        title="Canlı ders"
-        hasPin={meta.hasPin}
-        locked={meta.locked}
-        accountName={account?.name || room?.you?.name || null}
-        defaultName={account?.name || ""}
-        defaultMicOn={teacher}
-        error={error}
-        busy={busy}
-        onJoin={(choice) => void join(choice)}
-        onRetry={retry}
-      />
+      <>
+        <PreJoin
+          title="Canlı ders"
+          hasPin={meta.hasPin}
+          locked={meta.locked}
+          accountName={account?.name || room?.you?.name || null}
+          defaultName={account?.name || ""}
+          defaultMicOn={teacher}
+          error={error}
+          busy={busy}
+          onJoin={(choice) => void join(choice)}
+          onRetry={retry}
+          onAccountLogin={invite && !account ? () => setLoginOpen(true) : undefined}
+        />
+        <KukulhocaLogin
+          open={loginOpen}
+          onClose={() => setLoginOpen(false)}
+          onSignedIn={() => {
+            setLoginOpen(false);
+            setAccountReady(false);
+            setAttempt((value) => value + 1);
+          }}
+        />
+      </>
     );
   }
 

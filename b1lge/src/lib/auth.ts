@@ -18,6 +18,7 @@ export type SessionPayload = {
   pid: string;
   rooms: Record<string, { role: "teacher" | "student"; token: string }>;
   account?: AccountIdentity;
+  invites?: Record<string, string>;
 };
 
 function secret(): string {
@@ -62,6 +63,7 @@ export function readExistingSession(request: Request): SessionPayload | null {
     const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as SessionPayload;
     if (!parsed?.pid || typeof parsed.rooms !== "object") return null;
     parsed.account = readAccount(parsed.account);
+    parsed.invites = readInvites(parsed.invites);
     return parsed;
   } catch {
     return null;
@@ -70,6 +72,31 @@ export function readExistingSession(request: Request): SessionPayload | null {
 
 export function readSession(request: Request): SessionPayload {
   return readExistingSession(request) ?? { pid: newId(12), rooms: {} };
+}
+
+function readInvites(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const invites: Record<string, string> = {};
+  for (const [roomId, code] of Object.entries(value as Record<string, unknown>)) {
+    if (!/^[a-f0-9]{32}$/.test(roomId) || typeof code !== "string") continue;
+    const normalized = code.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(normalized)) continue;
+    invites[roomId] = normalized;
+    if (Object.keys(invites).length >= 8) break;
+  }
+  return Object.keys(invites).length ? invites : undefined;
+}
+
+export function bindInvite(session: SessionPayload, roomId: string, code: string) {
+  const normalized = code.trim().toUpperCase();
+  if (!/^[a-f0-9]{32}$/.test(roomId) || !/^[A-Z0-9]{6}$/.test(normalized)) return;
+  const invites = { ...(session.invites || {}) };
+  invites[roomId] = normalized;
+  const ids = Object.keys(invites);
+  if (ids.length > 8) {
+    for (const extra of ids.slice(0, ids.length - 8)) delete invites[extra];
+  }
+  session.invites = invites;
 }
 
 function readAccount(value: unknown): AccountIdentity | undefined {

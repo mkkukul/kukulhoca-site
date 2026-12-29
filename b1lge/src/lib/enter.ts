@@ -38,7 +38,7 @@ export async function destinationForAccount(session: SessionPayload, account: Ac
       role: "student",
       name: account.name,
       lessonOpen: false,
-      message: coachId ? "Hocan henüz dersi başlatmadı" : "Koç bilginiz alınamadı. Öğretmenin paylaştığı oda bağlantısıyla katılın.",
+      message: coachId ? "Hocan henüz dersi başlatmadı" : "Koç bilginiz alınamadı. Öğretmenin paylaştığı davet bağlantısıyla katılın.",
     };
   }
   return {

@@ -865,10 +865,15 @@ button:disabled { opacity: 0.55; cursor: default; }
   z-index: 50;
   padding: 16px;
 }
-.login-modal .card { width: min(420px, 100%); }
+.login-modal .card, .login-page .card { width: min(420px, 100%); }
+.login-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.login-card h1 { font-size: 24px; }
+.login-roles { margin-top: 16px; }
+.login-roles button { min-height: 48px; font-size: 16px; }
+.pre-account { margin-top: 10px; }
 .seg { display: flex; background: #eef2f9; border-radius: 12px; padding: 4px; gap: 4px; }
 .seg button { flex: 1; border: 0; background: transparent; min-height: 40px; border-radius: 10px; font-weight: 800; color: var(--mute); }
-.seg button.on { background: #fff; color: var(--navy); }
+.seg button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(22, 50, 79, 0.08); }
 
 .remote-audio {
   position: absolute;

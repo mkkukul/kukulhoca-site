@@ -24,6 +24,7 @@ export type RoomView = {
   locked: boolean;
   ended: boolean;
   coachId: string | null;
+  inviteCode: string;
   teacherId: string;
   teacherToken: string;
   participants: Participant[];
@@ -92,6 +93,7 @@ function viewOf(room: Room): RoomView {
     locked: room.locked,
     ended: room.ended,
     coachId: room.coachId,
+    inviteCode: room.inviteCode,
     teacherId: room.teacherId,
     teacherToken: teacherToken(room),
     participants: [...room.participants.values()],
