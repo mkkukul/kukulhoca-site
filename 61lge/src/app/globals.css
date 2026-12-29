@@ -272,6 +272,19 @@ button:disabled { opacity: 0.55; cursor: default; }
 }
 .filmstrip .tile { width: 148px; flex: none; }
 .side-layout { height: 100%; display: grid; grid-template-columns: 1fr 220px; }
+.side-empty { height: 100%; display: grid; place-items: center; }
+.phone-cam-strip {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.phone-cam-strip .tile { width: 112px; height: 72px; min-height: 72px; flex: none; }
+.phone-cam-strip .tile .avatar { min-height: 0; height: 100%; font-size: 22px; }
 @media (max-width: 800px) {
   .side-layout { grid-template-columns: 1fr; grid-template-rows: 1fr 140px; }
 }

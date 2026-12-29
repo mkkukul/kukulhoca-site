@@ -587,6 +587,8 @@ export function Meeting({
   const contentOn = view !== "gallery" && (room.screenSharing || boardVisible || Boolean(room.frozenFrame));
   const showAnnotate = boardVisible || room.screenSharing || Boolean(room.frozenFrame);
   const quizHost = isTeacher || Boolean(me?.canQuiz);
+  const fullQuiz = room.quiz.presentation === "full" && (room.quiz.active || room.quiz.showingBoard || room.quiz.finished);
+  const railHoldsCameras = isTeacher && !phone && (view === "side" || (view === "speaker" && contentOn)) && !fullQuiz;
 
   function captureStage(): string | null {
     const stage = document.querySelector(".content-stage");
@@ -772,13 +774,22 @@ export function Meeting({
             <div style={{ height: "100%", display: "grid", placeItems: "center", color: "#b7c0c9" }}>Paylaşılan içerik yok</div>
           )}
           {!contentOn && view === "side" && (
-            <div className="side-layout">
+            <div className={railHoldsCameras ? "side-empty" : "side-layout"}>
               <div style={{ display: "grid", placeItems: "center", color: "#b7c0c9", fontWeight: 800 }}>Paylaşılan içerik yok</div>
-              <div style={{ overflow: "auto", padding: 8, display: "grid", gap: 8, alignContent: "start" }}>
-                {admitted.map((person) => (
-                  <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} />
-                ))}
-              </div>
+              {!railHoldsCameras && (
+                <div style={{ overflow: "auto", padding: 8, display: "grid", gap: 8, alignContent: "start" }}>
+                  {admitted.map((person) => (
+                    <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          {isTeacher && phone && contentOn && view !== "content" && !fullQuiz && (
+            <div className="phone-cam-strip">
+              {admitted.map((person) => (
+                <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} />
+              ))}
             </div>
           )}
 
@@ -961,7 +972,7 @@ export function Meeting({
           )}
         </section>
 
-        {isTeacher && railOpen && view !== "gallery" && view !== "content" && !(room.quiz.presentation === "full" && (room.quiz.active || room.quiz.showingBoard || room.quiz.finished)) && (
+        {railHoldsCameras && railOpen && (
           <aside className="cam-rail">
             <button type="button" className="rail-toggle" onClick={() => setRailOpen(false)} aria-label="Kamera sütununu kapat">
               ›
@@ -980,7 +991,7 @@ export function Meeting({
             </div>
           </aside>
         )}
-        {isTeacher && !railOpen && (
+        {railHoldsCameras && !railOpen && (
           <button type="button" className="rail-toggle closed" onClick={() => setRailOpen(true)} aria-label="Kamera sütununu aç">
             ‹
           </button>
