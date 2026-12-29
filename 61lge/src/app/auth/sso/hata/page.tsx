@@ -9,17 +9,14 @@ export default async function SsoErrorPage({
   const { neden } = await searchParams;
   const message = (neden || "Geçersiz veya süresi dolmuş SSO bileti.").slice(0, 180);
   return (
-    <main className="grid min-h-dvh place-items-center px-6">
-      <div className="w-full max-w-md rounded-3xl border border-[#243041] bg-[#10151d] p-8 text-center">
-        <div className="flex justify-center">
+    <main className="center-screen">
+      <div className="card" style={{ width: "min(420px, 100%)" }}>
+        <div style={{ display: "flex", justifyContent: "center" }}>
           <Logo />
         </div>
-        <h1 className="mt-6 text-2xl font-semibold">Giriş tamamlanamadı</h1>
-        <p className="mt-3 text-sm leading-6 text-[#9aa8b8]">{message}</p>
-        <Link
-          href="/?giris=1"
-          className="mt-6 inline-block rounded-xl bg-[#3ee0b2] px-4 py-2.5 font-semibold text-[#06231b]"
-        >
+        <h1 style={{ marginTop: 18 }}>Giriş tamamlanamadı</h1>
+        <p className="muted">{message}</p>
+        <Link href="/?giris=1" className="btn full" style={{ textDecoration: "none" }}>
           kukulhoca.com hesabıyla giriş yap
         </Link>
       </div>

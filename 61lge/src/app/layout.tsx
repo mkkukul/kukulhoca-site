@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Nunito } from "next/font/google";
 import "./globals.css";
 
-const manrope = Manrope({
+const nunito = Nunito({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-manrope",
+  variable: "--font-nunito",
 });
 
 export const metadata: Metadata = {
-  title: "61lge — Canlı ders sınıfı",
-  description: "Öğretmen ve öğrenciler için canlı video ders, ekran paylaşımı, tahta ve canlı test.",
+  title: "61lge — Canlı ders",
+  description: "Kukul Hoca canlı ders sınıfı.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
       </head>
-      <body className={`${manrope.variable} antialiased`}>{children}</body>
+      <body className={`${nunito.variable} antialiased`}>{children}</body>
     </html>
   );
 }

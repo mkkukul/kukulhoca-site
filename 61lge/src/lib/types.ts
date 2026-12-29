@@ -4,6 +4,8 @@ export type Choice = "A" | "B" | "C" | "D";
 export type BoardMode = "light" | "dark" | "grid";
 export type StageMode = "screen" | "board";
 export type TimerOption = 0 | 30 | 60;
+export type ViewMode = "speaker" | "gallery" | "content" | "side";
+export type PresenterLayout = "content" | "shoulder" | "background" | "side";
 
 export type Point = { x: number; y: number };
 
@@ -68,6 +70,7 @@ export type QuizState = {
   plannedCount: number;
   questions: QuizQuestion[];
   currentIndex: number;
+  showingBoard: boolean;
 };
 
 export type Reaction = {
@@ -93,9 +96,18 @@ export type CursorBadge = {
   at: number;
 };
 
+export type Caption = {
+  id: string;
+  authorId: string;
+  authorName: string;
+  text: string;
+  at: number;
+};
+
 export type RoomPublic = {
   id: string;
   demo: boolean;
+  ended: boolean;
   locked: boolean;
   waitingRoom: boolean;
   hasPin: boolean;
@@ -105,9 +117,17 @@ export type RoomPublic = {
   classPen: boolean;
   stageMode: StageMode;
   boardMode: BoardMode;
+  boardOpen: boolean;
+  boardRev: number;
+  boardPage: number;
+  boardPageCount: number;
   screenSharing: boolean;
+  viewMode: ViewMode;
+  viewForced: boolean;
+  presenterLayout: PresenterLayout;
   startedAt: number;
   teacherId: string;
+  coachId: string | null;
   participants: Participant[];
   waiting: { id: string; name: string; joinedAt: number }[];
   strokes: Stroke[];
@@ -116,6 +136,7 @@ export type RoomPublic = {
   reactions: Reaction[];
   lasers: Laser[];
   cursors: CursorBadge[];
+  captions: Caption[];
   you: {
     id: string;
     role: Role;

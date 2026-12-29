@@ -190,13 +190,14 @@ export function AnnotationCanvas(props: Props) {
             });
             return;
           }
+          const pressure = event.pointerType === "pen" && event.pressure > 0 ? event.pressure : 0.5;
           live.current = {
             id: "live",
             authorId: "me",
             authorName: props.authorName,
             tool: props.tool === "highlighter" ? "highlighter" : props.tool === "pen" ? "pen" : props.tool,
             color: props.color,
-            width: props.width,
+            width: Math.max(1, props.width * (0.6 + pressure)),
             points: [point],
           };
         }}
@@ -231,7 +232,7 @@ export function AnnotationCanvas(props: Props) {
               id: crypto.randomUUID(),
               tool: props.tool === "highlighter" ? "highlighter" : props.tool === "pen" ? "pen" : props.tool,
               color: props.color,
-              width: props.width,
+              width: live.current?.width || props.width,
               points: points.current.slice(0, 2500),
             });
           }

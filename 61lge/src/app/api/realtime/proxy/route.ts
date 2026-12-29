@@ -1,6 +1,6 @@
 import { assertSameOrigin, readExistingSession } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
-import { participantOf, viewRoomApi } from "@/lib/rooms-api";
+import { ownsSfuSession, participantOf, viewRoomApi } from "@/lib/rooms-api";
 import { sfuProxy, sfuReady } from "@/lib/sfu";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   if (membership.role === "teacher" && (membership.token !== room.teacherToken || session.pid !== room.teacherId)) {
     return Response.json({ error: "Öğretmen oturumu geçersiz." }, { status: 403 });
   }
-  if (!rateLimit(`${actor.id}:sfu-proxy`, 40, 10_000)) {
+  if (!rateLimit(`${actor.id}:sfu-proxy`, 60, 10_000)) {
     return Response.json({ error: "Çok fazla medya isteği. Biraz bekleyin." }, { status: 429 });
   }
 
@@ -46,9 +46,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "İzin verilmeyen SFU yolu." }, { status: 400 });
   }
   const sessionId = path.split("/")[2];
-  const owns = actor.publishSessionId === sessionId;
-  if (!owns) {
-    return Response.json({ error: "Bu SFU oturumu size ait değil." }, { status: 403 });
+  if (!ownsSfuSession(room, actor.id, sessionId)) {
+    return Response.json({ error: "Bu SFU oturumu size ait değil.", code: "session_mismatch" }, { status: 403 });
   }
 
   const method = body.method === "GET" || body.method === "PUT" ? body.method : "POST";

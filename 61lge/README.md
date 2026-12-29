@@ -25,9 +25,10 @@ Cloudflare Realtime kimlik bilgileri yoksa uygulama önizleme kipinde açılır.
 - `kukulhoca.com` düğmesi kullanıcıyı `https://61lge.kukulhoca.com/auth/sso?ticket=<64 hex>` adresine gönderir.
 - Bilet `/^[0-9a-f]{64}$/i` biçiminde değilse üst sistem çağrılmaz. Geçerli bilet tek seferliktir ve 60 saniye yaşar; doğrulama yinelenmez.
 - Doğrudan giriş: ana sayfa veya yeşil odadaki **kukulhoca.com Hesabı ile Giriş**
-- Doğrulanan Koç öğretmen yetkisi alır ve oda açabilir.
-- Doğrulanan Öğrenci gerçek adıyla öğrenci olarak katılır.
-- Oda bağlantısıyla gelen misafir öğrenci girişi durmaya devam eder.
+- Doğrulanan Koç kendi canlı ders odasına iner. Oda, koç kimliğine bağlıdır ve ders sürerken aynı kalır.
+- Doğrulanan Öğrenci, hesabındaki koç kimliğiyle öğretmeninin odasına (gerekirse bekleme odasına) kod yazmadan girer.
+- Oda bağlantısıyla gelen misafir öğrenci girişi durmaya devam eder. Misafirler öğretmen onayını bekler.
+- Öğretmen **Herkes için sonlandır** dediğinde oda kapanır ve eski bağlantı çalışmaz.
 - Öğretmen yetkisi yalnızca sunucunun doğruladığı Koç oturumuna veya odayı açan imzalı oturuma verilir. `?role=teacher` yetki vermez.
 
 Üst sistem jetonu tarayıcıya gönderilmez. Kimlik, `HttpOnly` ve `SameSite=Lax` oturum çerezinde tutulur.

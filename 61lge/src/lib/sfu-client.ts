@@ -1,8 +1,17 @@
 type ProxyResult = {
   sessionDescription?: { type: string; sdp: string };
   requiresImmediateRenegotiation?: boolean;
-  tracks?: { mid?: string; trackName?: string; errorCode?: string }[];
+  tracks?: { mid?: string; trackName?: string; sessionId?: string; errorCode?: string }[];
   errorDescription?: string;
+  error?: string;
+  code?: string;
+};
+
+export type RemoteMedia = {
+  sessionId: string;
+  trackName: string;
+  track: MediaStreamTrack;
+  stream: MediaStream;
 };
 
 async function proxy(roomId: string, path: string, method: string, payload?: unknown): Promise<ProxyResult> {
@@ -11,8 +20,12 @@ async function proxy(roomId: string, path: string, method: string, payload?: unk
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ roomId, path, method, payload }),
   });
-  const data = (await res.json()) as ProxyResult & { error?: string };
-  if (!res.ok) throw new Error(data.error || data.errorDescription || "SFU isteği başarısız.");
+  const data = (await res.json()) as ProxyResult;
+  if (!res.ok) {
+    const err = new Error(data.error || data.errorDescription || "SFU isteği başarısız.") as Error & { code?: string };
+    err.code = data.code;
+    throw err;
+  }
   return data;
 }
 
@@ -29,6 +42,249 @@ async function waitForIce(pc: RTCPeerConnection) {
   });
 }
 
+export class RoomConnection {
+  sessionId: string | null = null;
+  pc: RTCPeerConnection | null = null;
+  remotes = new Map<string, RemoteMedia>();
+  onChange: () => void = () => {};
+  onState: (state: RTCPeerConnectionState) => void = () => {};
+  private roomId = "";
+  private gen = 0;
+  private pending = new Map<string, { sessionId: string; trackName: string }>();
+  private subscribed = new Set<string>();
+  private localNames = new Map<MediaStreamTrack, string>();
+  private busy: Promise<void> | null = null;
+
+  remoteKey(sessionId: string, trackName: string) {
+    return `${sessionId}:${trackName}`;
+  }
+
+  async connect(options: {
+    roomId: string;
+    stream: MediaStream | null;
+    screen?: MediaStream | null;
+    iceServers: RTCIceServer[];
+  }): Promise<Record<string, string>> {
+    const gen = ++this.gen;
+    this.closePc();
+    this.roomId = options.roomId;
+    this.subscribed.clear();
+    this.pending.clear();
+    this.remotes.clear();
+    this.localNames.clear();
+
+    const sessionRes = await fetch("/api/realtime/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ roomId: options.roomId }),
+    });
+    const sessionData = (await sessionRes.json()) as { sessionId?: string; error?: string };
+    if (!sessionRes.ok || !sessionData.sessionId) throw new Error(sessionData.error || "Oturum açılamadı.");
+    if (gen !== this.gen) throw new Error("Bağlantı yenilendi.");
+
+    const pc = new RTCPeerConnection({ iceServers: options.iceServers });
+    this.pc = pc;
+    this.sessionId = sessionData.sessionId;
+    pc.addEventListener("connectionstatechange", () => this.onState(pc.connectionState));
+    pc.addEventListener("track", (event) => {
+      const mid = event.transceiver.mid || "";
+      const meta = this.pending.get(mid);
+      if (!meta) return;
+      const stream = new MediaStream([event.track]);
+      this.remotes.set(this.remoteKey(meta.sessionId, meta.trackName), {
+        sessionId: meta.sessionId,
+        trackName: meta.trackName,
+        track: event.track,
+        stream,
+      });
+      event.track.addEventListener("ended", () => {
+        this.remotes.delete(this.remoteKey(meta.sessionId, meta.trackName));
+        this.onChange();
+      });
+      this.onChange();
+    });
+
+    const tracks: Record<string, string> = {};
+    const named: { track: MediaStreamTrack; trackName: string }[] = [];
+    const add = (track: MediaStreamTrack | undefined, trackName: string) => {
+      if (!track) return;
+      pc.addTransceiver(track, { direction: "sendonly" });
+      tracks[trackName] = trackName;
+      named.push({ track, trackName });
+      this.localNames.set(track, trackName);
+    };
+    add(options.stream?.getVideoTracks()[0], "camera");
+    add(options.stream?.getAudioTracks()[0], "mic");
+    add(options.screen?.getVideoTracks()[0], "screen");
+    add(options.screen?.getAudioTracks()[0], "screenAudio");
+
+    if (named.length === 0) {
+      pc.addTransceiver("audio", { direction: "recvonly" });
+    }
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await waitForIce(pc);
+    if (gen !== this.gen) {
+      pc.close();
+      throw new Error("Bağlantı yenilendi.");
+    }
+
+    const payloadTracks = pc
+      .getTransceivers()
+      .filter((item) => item.mid && item.sender.track)
+      .map((item) => ({
+        location: "local",
+        mid: item.mid,
+        trackName: named.find((entry) => entry.track === item.sender.track)?.trackName || "camera",
+      }));
+
+    if (payloadTracks.length > 0) {
+      const answer = await proxy(options.roomId, `/sessions/${sessionData.sessionId}/tracks/new`, "POST", {
+        sessionDescription: pc.localDescription,
+        tracks: payloadTracks,
+      });
+      if (gen !== this.gen) {
+        pc.close();
+        throw new Error("Bağlantı yenilendi.");
+      }
+      if (answer.sessionDescription) {
+        await pc.setRemoteDescription(answer.sessionDescription as RTCSessionDescriptionInit);
+      }
+    }
+
+    return tracks;
+  }
+
+  async subscribe(remote: { sessionId: string; trackName: string }[]): Promise<void> {
+    const pc = this.pc;
+    const sessionId = this.sessionId;
+    if (!pc || !sessionId) return;
+    const fresh = remote.filter((item) => {
+      const key = this.remoteKey(item.sessionId, item.trackName);
+      if (this.subscribed.has(key) || item.sessionId === sessionId) return false;
+      this.subscribed.add(key);
+      return true;
+    });
+    if (fresh.length === 0) return;
+
+    const run = async () => {
+      const offer = await proxy(this.roomId, `/sessions/${sessionId}/tracks/new`, "POST", {
+        tracks: fresh.map((item) => ({
+          location: "remote",
+          sessionId: item.sessionId,
+          trackName: item.trackName,
+        })),
+      });
+      for (const track of offer.tracks || []) {
+        if (!track.mid || !track.trackName) continue;
+        const match = fresh.find((item) => item.trackName === track.trackName && (!track.sessionId || item.sessionId === track.sessionId));
+        this.pending.set(track.mid, {
+          sessionId: match?.sessionId || track.sessionId || "",
+          trackName: track.trackName,
+        });
+      }
+      if (!offer.sessionDescription) return;
+      await pc.setRemoteDescription(offer.sessionDescription as RTCSessionDescriptionInit);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await waitForIce(pc);
+      await proxy(this.roomId, `/sessions/${sessionId}/renegotiate`, "PUT", {
+        sessionDescription: pc.localDescription,
+      });
+    };
+
+    this.busy = (this.busy || Promise.resolve()).then(run, run);
+    await this.busy;
+  }
+
+  async replaceLocal(kind: "camera" | "mic", track: MediaStreamTrack | null) {
+    const pc = this.pc;
+    if (!pc) return;
+    const sender = pc.getSenders().find((item) => this.localNames.get(item.track as MediaStreamTrack) === kind || item.track?.kind === (kind === "mic" ? "audio" : "video"));
+    if (sender) {
+      if (sender.track) this.localNames.delete(sender.track);
+      await sender.replaceTrack(track);
+      if (track) this.localNames.set(track, kind);
+    }
+  }
+
+  setTrackEnabled(kind: "camera" | "mic", enabled: boolean) {
+    const pc = this.pc;
+    if (!pc) return;
+    for (const sender of pc.getSenders()) {
+      const name = sender.track ? this.localNames.get(sender.track) : undefined;
+      if (name === kind && sender.track) sender.track.enabled = enabled;
+      if (!name && sender.track?.kind === (kind === "mic" ? "audio" : "video") && sender.track) {
+        sender.track.enabled = enabled;
+      }
+    }
+  }
+
+  async setLowBandwidth(low: boolean) {
+    const pc = this.pc;
+    if (!pc) return;
+    for (const sender of pc.getSenders()) {
+      if (!sender.track || sender.track.kind !== "video") continue;
+      const name = this.localNames.get(sender.track) || "camera";
+      const params = sender.getParameters();
+      if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
+      if (name === "screen") {
+        params.encodings[0].maxBitrate = low ? 700_000 : 2_000_000;
+        params.encodings[0].maxFramerate = low ? 12 : 20;
+      } else {
+        params.encodings[0].maxBitrate = low ? 140_000 : 900_000;
+        params.encodings[0].maxFramerate = low ? 8 : 24;
+        params.encodings[0].scaleResolutionDownBy = low ? 2 : 1;
+      }
+      try {
+        await sender.setParameters(params);
+      } catch {
+        /* encoder may reject until negotiated */
+      }
+    }
+  }
+
+  async quality(): Promise<{ loss: number; rtt: number }> {
+    const pc = this.pc;
+    if (!pc) return { loss: 0, rtt: 0 };
+    const stats = await pc.getStats();
+    let lost = 0;
+    let sent = 0;
+    let rtt = 0;
+    stats.forEach((report) => {
+      const row = report as RTCStats & {
+        packetsLost?: number;
+        packetsSent?: number;
+        currentRoundTripTime?: number;
+        state?: string;
+        kind?: string;
+      };
+      if (row.type === "outbound-rtp") {
+        lost += row.packetsLost || 0;
+        sent += row.packetsSent || 0;
+      }
+      if (row.type === "candidate-pair" && row.state === "succeeded") {
+        rtt = Math.max(rtt, row.currentRoundTripTime || 0);
+      }
+    });
+    const loss = sent > 40 ? lost / (sent + lost) : 0;
+    return { loss, rtt };
+  }
+
+  close() {
+    this.gen += 1;
+    this.closePc();
+  }
+
+  private closePc() {
+    this.pc?.close();
+    this.pc = null;
+    this.sessionId = null;
+    this.remotes.clear();
+  }
+}
+
 export async function connectPublisher(options: {
   roomId: string;
   stream: MediaStream;
@@ -36,57 +292,18 @@ export async function connectPublisher(options: {
   iceServers: RTCIceServer[];
   onRemote: (track: MediaStreamTrack, mid: string) => void;
 }): Promise<{ pc: RTCPeerConnection; sessionId: string; tracks: Record<string, string> }> {
-  const sessionRes = await fetch("/api/realtime/session", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ roomId: options.roomId }),
-  });
-  const sessionData = (await sessionRes.json()) as { sessionId?: string; error?: string };
-  if (!sessionRes.ok || !sessionData.sessionId) throw new Error(sessionData.error || "Oturum açılamadı.");
-
-  const pc = new RTCPeerConnection({ iceServers: options.iceServers });
-  pc.addEventListener("track", (event) => {
-    const mid = event.transceiver.mid || "";
-    options.onRemote(event.track, mid);
-  });
-
-  const tracks: Record<string, string> = {};
-  const named: { track: MediaStreamTrack; trackName: string }[] = [];
-
-  const add = (track: MediaStreamTrack | undefined, trackName: string) => {
-    if (!track) return;
-    pc.addTransceiver(track, { direction: "sendonly" });
-    tracks[trackName] = trackName;
-    named.push({ track, trackName });
+  const conn = new RoomConnection();
+  conn.onChange = () => {
+    for (const remote of conn.remotes.values()) options.onRemote(remote.track, remote.trackName);
   };
-
-  add(options.stream.getVideoTracks()[0], "camera");
-  add(options.stream.getAudioTracks()[0], "mic");
-  add(options.screen?.getVideoTracks()[0], "screen");
-  add(options.screen?.getAudioTracks()[0], "screenAudio");
-
-  const offer = await pc.createOffer();
-  await pc.setLocalDescription(offer);
-  await waitForIce(pc);
-
-  const payloadTracks = pc
-    .getTransceivers()
-    .filter((item) => item.mid && item.sender.track)
-    .map((item) => ({
-      location: "local",
-      mid: item.mid,
-      trackName: named.find((entry) => entry.track === item.sender.track)?.trackName || "camera",
-    }));
-
-  const answer = await proxy(options.roomId, `/sessions/${sessionData.sessionId}/tracks/new`, "POST", {
-    sessionDescription: pc.localDescription,
-    tracks: payloadTracks,
+  const tracks = await conn.connect({
+    roomId: options.roomId,
+    stream: options.stream,
+    screen: options.screen,
+    iceServers: options.iceServers,
   });
-  if (answer.sessionDescription) {
-    await pc.setRemoteDescription(answer.sessionDescription as RTCSessionDescriptionInit);
-  }
-
-  return { pc, sessionId: sessionData.sessionId, tracks };
+  if (!conn.pc || !conn.sessionId) throw new Error("Oturum açılamadı.");
+  return { pc: conn.pc, sessionId: conn.sessionId, tracks };
 }
 
 export async function subscribeTracks(options: {

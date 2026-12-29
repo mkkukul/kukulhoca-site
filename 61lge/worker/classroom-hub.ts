@@ -2,7 +2,9 @@ import { DurableObject } from "cloudflare:workers";
 import {
   applyAction,
   createRoom,
+  ensureCoachRoom,
   exportRooms,
+  findCoachRoom,
   getRoom,
   importRooms,
   joinStudent,
@@ -17,9 +19,20 @@ import {
 
 type HubOp =
   | { op: "create"; name: string; pin: string }
+  | { op: "ensure"; name: string; coachId: string }
+  | { op: "lookup"; coachId: string }
   | { op: "view"; roomId: string }
   | { op: "snapshot"; roomId: string; viewerId: string | null; scores: boolean }
-  | { op: "join"; roomId: string; participantId: string; name: string; pin: string }
+  | {
+      op: "join";
+      roomId: string;
+      participantId: string;
+      name: string;
+      pin: string;
+      trusted?: boolean;
+      muted?: boolean;
+      cameraOff?: boolean;
+    }
   | { op: "action"; roomId: string; participantId: string; teacher: boolean; token: string; body: Record<string, unknown> }
   | { op: "slot"; roomId: string; participantId: string }
   | { op: "publish"; roomId: string; participantId: string; sessionId: string };
@@ -45,8 +58,28 @@ export class ClassroomHub extends DurableObject {
     if (request.method !== "POST") return new Response("Not found", { status: 404 });
     const body = (await request.json()) as HubOp;
     const result = this.run(body);
-    if (body.op !== "view" && body.op !== "snapshot") await this.save();
+    if (body.op !== "view" && body.op !== "snapshot" && body.op !== "lookup") await this.save();
     return Response.json(result);
+  }
+
+  private viewOf(room: NonNullable<ReturnType<typeof getRoom>>) {
+    const sessionOwners: Record<string, string> = {};
+    for (const item of room.ownedSessions) sessionOwners[item.id] = item.participantId;
+    for (const person of room.participants.values()) {
+      if (person.publishSessionId) sessionOwners[person.publishSessionId] = person.id;
+    }
+    return {
+      id: room.id,
+      demo: room.demo,
+      hasPin: Boolean(room.pinHash),
+      locked: room.locked,
+      ended: room.ended,
+      coachId: room.coachId,
+      teacherId: room.teacherId,
+      teacherToken: teacherToken(room),
+      participants: [...room.participants.values()],
+      sessionOwners,
+    };
   }
 
   private run(body: HubOp) {
@@ -60,18 +93,25 @@ export class ClassroomHub extends DurableObject {
         demo: created.room.demo,
       };
     }
+    if (body.op === "ensure") {
+      const created = ensureCoachRoom(body.name, body.coachId);
+      if (!created) return null;
+      return {
+        roomId: created.room.id,
+        teacherId: created.teacher.id,
+        teacherToken: teacherToken(created.room),
+        demo: created.room.demo,
+        created: created.created,
+      };
+    }
+    if (body.op === "lookup") {
+      const room = findCoachRoom(body.coachId);
+      return room ? { roomId: room.id } : null;
+    }
     if (body.op === "view") {
       const room = getRoom(body.roomId);
       if (!room) return null;
-      return {
-        id: room.id,
-        demo: room.demo,
-        hasPin: Boolean(room.pinHash),
-        locked: room.locked,
-        teacherId: room.teacherId,
-        teacherToken: teacherToken(room),
-        participants: [...room.participants.values()],
-      };
+      return this.viewOf(room);
     }
     if (body.op === "snapshot") {
       const room = getRoom(body.roomId);
@@ -86,7 +126,11 @@ export class ClassroomHub extends DurableObject {
     if (body.op === "join") {
       const room = getRoom(body.roomId);
       if (!room) return { ok: false, status: 404, error: "Oda bulunamadı." };
-      const result = joinStudent(room, body.participantId, body.name, body.pin);
+      const result = joinStudent(room, body.participantId, body.name, body.pin, {
+        trusted: body.trusted,
+        muted: body.muted,
+        cameraOff: body.cameraOff,
+      });
       if (!result.ok) return result;
       return { ok: true, participant: result.participant, room: publicRoom(room, result.participant.id) };
     }
@@ -99,9 +143,16 @@ export class ClassroomHub extends DurableObject {
       const actor = room.participants.get(body.participantId);
       if (!actor) return { ok: false, status: 403, error: "Bu odadan çıkarıldınız veya engellendiniz." };
       if (body.teacher) actor.role = "teacher";
+      const ending = String(body.body.type || "") === "end";
+      const snapshot = ending ? publicRoom(room, actor.id) : null;
       const result = applyAction(room, actor, body.body);
       if (!result.ok) return result;
-      return { ok: true, room: publicRoom(room, actor.id), scores: scoreboard(room) };
+      if (ending && snapshot) {
+        return { ok: true, room: { ...snapshot, ended: true, you: snapshot.you }, scores: [] };
+      }
+      const live = getRoom(body.roomId);
+      if (!live) return { ok: false, status: 404, error: "Oda bulunamadı." };
+      return { ok: true, room: publicRoom(live, actor.id), scores: scoreboard(live) };
     }
     if (body.op === "slot") {
       const room = getRoom(body.roomId);

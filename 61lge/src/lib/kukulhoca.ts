@@ -37,6 +37,26 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function pickKocId(
+  ok: Record<string, unknown>,
+  profile: Record<string, unknown>,
+  role: string,
+  userId: string,
+): string | undefined {
+  const nested = ok.data && typeof ok.data === "object" ? (ok.data as Record<string, unknown>) : {};
+  const raw =
+    text(ok.kocId) ||
+    text(ok.koc_id) ||
+    text(ok.coachId) ||
+    text(profile.kocId) ||
+    text(profile.koc_id) ||
+    text(nested.kocId) ||
+    text(nested.koc_id);
+  if (raw) return raw.slice(0, 80);
+  if (role === "koc") return userId.slice(0, 80);
+  return undefined;
+}
+
 export async function verifySsoTicket(ticket: string): Promise<{ account: AccountIdentity } | { error: string }> {
   const clean = ticket.trim();
   if (!TICKET.test(clean)) return { error: TICKET_ERROR };
@@ -55,7 +75,7 @@ export async function verifySsoTicket(ticket: string): Promise<{ account: Accoun
         name: cleanName(text(data.ok.name) || (role === "koc" ? "Koç" : "Öğrenci")),
         sinav: text(data.ok.sinav).slice(0, 40),
         sinif: text(data.ok.sinif).slice(0, 40),
-        kocId: text(data.ok.kocId).slice(0, 80) || (role === "koc" ? userId : undefined),
+        kocId: pickKocId(data.ok, {}, role, userId),
       },
     };
   } catch {
@@ -87,7 +107,7 @@ export async function loginKukulhoca(
         name: cleanName(text(profile.ad) || text(profile.name) || (upstreamRole === "koc" ? "Koç" : "Öğrenci")),
         sinav: text(profile.sinav).slice(0, 40) || undefined,
         sinif: text(profile.sinif).slice(0, 40) || undefined,
-        kocId: text(profile.kocId).slice(0, 80) || undefined,
+        kocId: pickKocId(data.ok, profile, upstreamRole, userId),
       },
     };
   } catch {

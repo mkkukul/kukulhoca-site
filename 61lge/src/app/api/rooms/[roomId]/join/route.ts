@@ -25,10 +25,23 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
     );
   }
 
-  const body = (await request.json().catch(() => ({}))) as { name?: string; pin?: string };
+  const body = (await request.json().catch(() => ({}))) as {
+    name?: string;
+    pin?: string;
+    muted?: boolean;
+    cameraOff?: boolean;
+  };
   const participantId = membership?.role === "student" ? session.pid : newId(12);
   const joinName = session.account?.name ? session.account.name : body.name;
-  const result = await joinRoomApi(roomId, participantId, cleanName(joinName), cleanPin(body.pin));
+  const trusted =
+    session.account?.sourceRole === "ogr" &&
+    Boolean(session.account.kocId) &&
+    session.account.kocId === room.coachId;
+  const result = await joinRoomApi(roomId, participantId, cleanName(joinName), cleanPin(body.pin), {
+    trusted,
+    muted: typeof body.muted === "boolean" ? body.muted : true,
+    cameraOff: Boolean(body.cameraOff),
+  });
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
 
   session.pid = result.participant.id;

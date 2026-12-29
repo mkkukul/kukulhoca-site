@@ -1,4 +1,5 @@
 import { readSession, sessionCookie } from "@/lib/auth";
+import { destinationForAccount } from "@/lib/enter";
 import { verifySsoTicket } from "@/lib/kukulhoca";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
@@ -19,10 +20,11 @@ export async function GET(request: Request) {
   }
   const session = readSession(request);
   session.account = result.account;
+  const dest = await destinationForAccount(session, result.account);
   return new Response(null, {
     status: 302,
     headers: {
-      Location: "/",
+      Location: dest.href,
       "Set-Cookie": sessionCookie(session, request),
       "Cache-Control": "no-store",
     },

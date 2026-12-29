@@ -1,6 +1,8 @@
 import {
   applyAction,
   createRoom,
+  ensureCoachRoom,
+  findCoachRoom,
   getRoom,
   joinStudent,
   publicRoom,
@@ -18,16 +20,30 @@ export type RoomView = {
   demo: boolean;
   hasPin: boolean;
   locked: boolean;
+  ended: boolean;
+  coachId: string | null;
   teacherId: string;
   teacherToken: string;
   participants: Participant[];
+  sessionOwners: Record<string, string>;
 };
 
 type HubOp =
   | { op: "create"; name: string; pin: string }
+  | { op: "ensure"; name: string; coachId: string }
+  | { op: "lookup"; coachId: string }
   | { op: "view"; roomId: string }
   | { op: "snapshot"; roomId: string; viewerId: string | null; scores: boolean }
-  | { op: "join"; roomId: string; participantId: string; name: string; pin: string }
+  | {
+      op: "join";
+      roomId: string;
+      participantId: string;
+      name: string;
+      pin: string;
+      trusted?: boolean;
+      muted?: boolean;
+      cameraOff?: boolean;
+    }
   | { op: "action"; roomId: string; participantId: string; teacher: boolean; token: string; body: Record<string, unknown> }
   | { op: "slot"; roomId: string; participantId: string }
   | { op: "publish"; roomId: string; participantId: string; sessionId: string };
@@ -41,15 +57,11 @@ async function hub(): Promise<DurableObjectStub | null> {
   // Async getCloudflareContext falls back to Wrangler platform proxy and would
   // attach a broken local Durable Object stub outside the Workers runtime.
   if (!onCloudflareWorkers()) return null;
-  try {
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const { env } = getCloudflareContext();
-    const ns = (env as { CLASSROOM?: DurableObjectNamespace }).CLASSROOM;
-    if (!ns) return null;
-    return ns.get(ns.idFromName("hub"));
-  } catch {
-    return null;
-  }
+  const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+  const { env } = getCloudflareContext();
+  const ns = (env as { CLASSROOM?: DurableObjectNamespace }).CLASSROOM;
+  if (!ns) throw new Error("CLASSROOM Durable Object bağlı değil.");
+  return ns.get(ns.idFromName("hub"));
 }
 
 async function callHub<T>(body: HubOp): Promise<T> {
@@ -64,14 +76,22 @@ async function callHub<T>(body: HubOp): Promise<T> {
 }
 
 function viewOf(room: Room): RoomView {
+  const sessionOwners: Record<string, string> = {};
+  for (const item of room.ownedSessions) sessionOwners[item.id] = item.participantId;
+  for (const person of room.participants.values()) {
+    if (person.publishSessionId) sessionOwners[person.publishSessionId] = person.id;
+  }
   return {
     id: room.id,
     demo: room.demo,
     hasPin: Boolean(room.pinHash),
     locked: room.locked,
+    ended: room.ended,
+    coachId: room.coachId,
     teacherId: room.teacherId,
     teacherToken: teacherToken(room),
     participants: [...room.participants.values()],
+    sessionOwners,
   };
 }
 
@@ -85,6 +105,32 @@ export async function createRoomApi(name: string, pin: string) {
     teacherToken: teacherToken(created.room),
     demo: created.room.demo,
   };
+}
+
+export async function ensureCoachRoomApi(name: string, coachId: string) {
+  if (await hub()) {
+    return callHub<{ roomId: string; teacherId: string; teacherToken: string; demo: boolean; created: boolean } | null>({
+      op: "ensure",
+      name,
+      coachId,
+    });
+  }
+  const created = ensureCoachRoom(name, coachId);
+  if (!created) return null;
+  return {
+    roomId: created.room.id,
+    teacherId: created.teacher.id,
+    teacherToken: teacherToken(created.room),
+    demo: created.room.demo,
+    created: created.created,
+  };
+}
+
+export async function lookupCoachRoomApi(coachId: string) {
+  if (!coachId) return null;
+  if (await hub()) return callHub<{ roomId: string } | null>({ op: "lookup", coachId });
+  const room = findCoachRoom(coachId);
+  return room ? { roomId: room.id } : null;
 }
 
 export async function viewRoomApi(roomId: string): Promise<RoomView | null> {
@@ -113,17 +159,23 @@ export async function snapshotRoomApi(roomId: string, viewerId: string | null, s
   };
 }
 
-export async function joinRoomApi(roomId: string, participantId: string, name: string, pin: string) {
+export async function joinRoomApi(
+  roomId: string,
+  participantId: string,
+  name: string,
+  pin: string,
+  opts?: { trusted?: boolean; muted?: boolean; cameraOff?: boolean },
+) {
   if (await hub()) {
     return callHub<
       | { ok: true; participant: Participant; room: RoomPublic }
       | { ok: false; status: number; error: string }
       | { ok: false; status: 404; error: string }
-    >({ op: "join", roomId, participantId, name, pin });
+    >({ op: "join", roomId, participantId, name, pin, ...opts });
   }
   const room = getRoom(roomId);
   if (!room) return { ok: false as const, status: 404, error: "Oda bulunamadı." };
-  const result = joinStudent(room, participantId, name, pin);
+  const result = joinStudent(room, participantId, name, pin, opts);
   if (!result.ok) return result;
   return { ok: true as const, participant: result.participant, room: publicRoom(room, result.participant.id) };
 }
@@ -151,7 +203,12 @@ export async function actionRoomApi(
   if (teacher) actor.role = "teacher";
   const result = applyAction(room, actor, body);
   if (!result.ok) return result;
-  return { ok: true as const, room: publicRoom(room, actor.id), scores: scoreboard(room) };
+  const ended = String(body.type || "") === "end";
+  return {
+    ok: true as const,
+    room: ended ? { ...publicRoom({ ...room, ended: true, participants: room.participants }, actor.id), ended: true } : publicRoom(room, actor.id),
+    scores: ended ? [] : scoreboard(room),
+  };
 }
 
 export async function takeSlotApi(roomId: string, participantId: string) {
@@ -216,4 +273,10 @@ export function localEventStream(request: Request, room: Room, participantId: st
 
 export function participantOf(view: RoomView, id: string) {
   return view.participants.find((person) => person.id === id);
+}
+
+export function ownsSfuSession(view: RoomView, participantId: string, sessionId: string) {
+  if (view.sessionOwners?.[sessionId] === participantId) return true;
+  const actor = participantOf(view, participantId);
+  return actor?.publishSessionId === sessionId;
 }

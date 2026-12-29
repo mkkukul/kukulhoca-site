@@ -6,18 +6,23 @@ import {
   type ChatMode,
   type Choice,
   type Participant,
+  type PresenterLayout,
   type QuizQuestion,
   type Role,
   type RoomPublic,
   type Stroke,
   type TimerOption,
+  type ViewMode,
 } from "./types";
 
 type Listener = (payload: string) => void;
 
+export type OwnedSession = { id: string; participantId: string; at: number };
+
 export type Room = {
   id: string;
   demo: boolean;
+  ended: boolean;
   pinHash: string | null;
   locked: boolean;
   waitingRoom: boolean;
@@ -27,36 +32,51 @@ export type Room = {
   classPen: boolean;
   stageMode: "screen" | "board";
   boardMode: "light" | "dark" | "grid";
+  boardOpen: boolean;
+  boardRev: number;
+  boardPages: Stroke[][];
+  boardPage: number;
+  redo: Stroke[];
   screenSharing: boolean;
+  viewMode: ViewMode;
+  viewForced: boolean;
+  presenterLayout: PresenterLayout;
   startedAt: number;
   teacherId: string;
   teacherToken: string;
+  coachId: string | null;
   participants: Map<string, Participant>;
   banned: Set<string>;
   strokes: Stroke[];
-  redo: Stroke[];
   chat: RoomPublic["chat"];
   quiz: RoomPublic["quiz"];
   reactions: RoomPublic["reactions"];
   lasers: RoomPublic["lasers"];
   cursors: RoomPublic["cursors"];
+  captions: RoomPublic["captions"];
   listeners: Map<string, Set<Listener>>;
   demoTimers: ReturnType<typeof setTimeout>[];
   lastActiveAt: number;
   sessionCreates: Map<string, number>;
+  ownedSessions: OwnedSession[];
 };
 
 const MAX_ROOMS = 80;
 const ROOM_IDLE_MS = 6 * 60 * 60 * 1000;
 const ROOM_MAX_AGE_MS = 12 * 60 * 60 * 1000;
-const MAX_SESSION_CREATES = 8;
-
-const DEMO_NAMES = ["Ayşe", "Mehmet", "Zeynep", "Can", "Elif", "Burak", "Deniz", "Selin", "Emre", "İrem"];
+const MAX_SESSION_CREATES = 40;
+const SESSION_OWNER_TTL_MS = 2 * 60 * 60 * 1000;
 
 function rooms(): Map<string, Room> {
   const g = globalThis as typeof globalThis & { __61lgeRooms?: Map<string, Room> };
   if (!g.__61lgeRooms) g.__61lgeRooms = new Map();
   return g.__61lgeRooms;
+}
+
+function coachIndex(): Map<string, string> {
+  const g = globalThis as typeof globalThis & { __61lgeCoaches?: Map<string, string> };
+  if (!g.__61lgeCoaches) g.__61lgeCoaches = new Map();
+  return g.__61lgeCoaches;
 }
 
 function emptyQuiz(): RoomPublic["quiz"] {
@@ -67,6 +87,7 @@ function emptyQuiz(): RoomPublic["quiz"] {
     plannedCount: 5,
     questions: [],
     currentIndex: 0,
+    showingBoard: false,
   };
 }
 
@@ -90,9 +111,21 @@ function makeParticipant(id: string, name: string, role: Role, simulated = false
   };
 }
 
+function unbindCoach(room: Room) {
+  if (room.coachId && coachIndex().get(room.coachId) === room.id) coachIndex().delete(room.coachId);
+}
+
 function dropRoom(room: Room) {
   for (const timer of room.demoTimers) clearTimeout(timer);
+  unbindCoach(room);
   rooms().delete(room.id);
+}
+
+function currentStrokes(room: Room): Stroke[] {
+  if (!room.boardPages.length) room.boardPages = [[]];
+  if (room.boardPage < 0 || room.boardPage >= room.boardPages.length) room.boardPage = 0;
+  room.strokes = room.boardPages[room.boardPage];
+  return room.strokes;
 }
 
 export function sweepRooms() {
@@ -100,27 +133,36 @@ export function sweepRooms() {
   for (const room of rooms().values()) {
     const idle = now - room.lastActiveAt > ROOM_IDLE_MS;
     const expired = now - room.startedAt > ROOM_MAX_AGE_MS;
-    if (idle || expired) dropRoom(room);
+    if (idle || expired || room.ended) dropRoom(room);
   }
 }
 
 export function getRoom(roomId: string): Room | undefined {
   sweepRooms();
   const room = rooms().get(roomId);
-  if (room) room.lastActiveAt = Date.now();
-  return room;
+  if (room && !room.ended) {
+    room.lastActiveAt = Date.now();
+    return room;
+  }
+  return undefined;
 }
 
-export function createRoom(teacherName: string, pin: string): { room: Room; teacher: Participant } | null {
+export function createRoom(
+  teacherName: string,
+  pin: string,
+  opts?: { id?: string; coachId?: string | null },
+): { room: Room; teacher: Participant } | null {
   sweepRooms();
   if (rooms().size >= MAX_ROOMS) return null;
-  const id = newId(16);
+  const id = opts?.id || newId(16);
+  if (rooms().has(id)) return null;
   const teacher = makeParticipant(newId(12), cleanName(teacherName), "teacher");
   teacher.admitted = true;
   teacher.muted = false;
   const room: Room = {
     id,
     demo: !realtimeConfigured(),
+    ended: false,
     pinHash: pin ? hashPin(id, pin) : null,
     locked: false,
     waitingRoom: true,
@@ -130,47 +172,78 @@ export function createRoom(teacherName: string, pin: string): { room: Room; teac
     classPen: false,
     stageMode: "board",
     boardMode: "light",
+    boardOpen: false,
+    boardRev: 0,
+    boardPages: [[]],
+    boardPage: 0,
+    redo: [],
     screenSharing: false,
+    viewMode: "gallery",
+    viewForced: false,
+    presenterLayout: "content",
     startedAt: Date.now(),
     teacherId: teacher.id,
     teacherToken: newId(24),
+    coachId: opts?.coachId || null,
     participants: new Map([[teacher.id, teacher]]),
     banned: new Set(),
     strokes: [],
-    redo: [],
     chat: [],
     quiz: emptyQuiz(),
     reactions: [],
     lasers: [],
     cursors: [],
+    captions: [],
     listeners: new Map(),
     demoTimers: [],
     lastActiveAt: Date.now(),
     sessionCreates: new Map(),
+    ownedSessions: [],
   };
+  room.strokes = room.boardPages[0];
   rooms().set(id, room);
-  if (room.demo) scheduleDemoWaiting(room);
+  if (room.coachId) coachIndex().set(room.coachId, id);
   return { room, teacher };
+}
+
+export function findCoachRoom(coachId: string): Room | undefined {
+  sweepRooms();
+  const id = coachIndex().get(coachId);
+  if (!id) return undefined;
+  const room = rooms().get(id);
+  if (!room || room.ended) {
+    coachIndex().delete(coachId);
+    return undefined;
+  }
+  room.lastActiveAt = Date.now();
+  return room;
+}
+
+export function ensureCoachRoom(name: string, coachId: string): { room: Room; teacher: Participant; created: boolean } | null {
+  const existing = findCoachRoom(coachId);
+  if (existing) {
+    let teacher = existing.participants.get(existing.teacherId);
+    if (!teacher) {
+      teacher = makeParticipant(existing.teacherId, cleanName(name), "teacher");
+      teacher.admitted = true;
+      teacher.muted = false;
+      existing.participants.set(teacher.id, teacher);
+    } else {
+      teacher.name = cleanName(name);
+      teacher.admitted = true;
+      teacher.role = "teacher";
+    }
+    return { room: existing, teacher, created: false };
+  }
+  const created = createRoom(name, "", { coachId });
+  if (!created) return null;
+  return { ...created, created: true };
 }
 
 function studentCount(room: Room): number {
   let n = 0;
   for (const p of room.participants.values()) if (p.role === "student") n += 1;
   return n;
-}
-
-function scheduleDemoWaiting(room: Room) {
-  const timer = setTimeout(() => {
-    if (!rooms().has(room.id)) return;
-    for (let i = 0; i < 4; i += 1) {
-      if (studentCount(room) >= MAX_STUDENTS) break;
-      const student = makeParticipant(`demo-${i + 1}`, DEMO_NAMES[i], "student", true);
-      student.admitted = false;
-      room.participants.set(student.id, student);
-    }
-    broadcast(room);
-  }, 1200);
-  room.demoTimers.push(timer);
 }
 
 function currentQuestion(room: Room): QuizQuestion | undefined {
@@ -231,9 +304,12 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
     for (const answer of Object.values(question.answers)) distribution[answer.choice] += 1;
   }
 
+  const strokes = currentStrokes(room);
+
   return {
     id: room.id,
     demo: room.demo,
+    ended: room.ended,
     locked: room.locked,
     waitingRoom: room.waitingRoom,
     hasPin: Boolean(room.pinHash),
@@ -243,17 +319,26 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
     classPen: room.classPen,
     stageMode: room.stageMode,
     boardMode: room.boardMode,
+    boardOpen: room.boardOpen,
+    boardRev: room.boardRev,
+    boardPage: room.boardPage,
+    boardPageCount: room.boardPages.length,
     screenSharing: room.screenSharing,
+    viewMode: room.viewMode,
+    viewForced: room.viewForced,
+    presenterLayout: room.presenterLayout,
     startedAt: room.startedAt,
     teacherId: room.teacherId,
+    coachId: room.coachId,
     participants,
     waiting,
-    strokes: room.strokes,
+    strokes,
     chat,
     quiz,
     reactions: room.reactions.filter((r) => Date.now() - r.at < 8000),
     lasers: room.lasers.filter((l) => Date.now() - l.at < 1500),
     cursors: room.cursors.filter((c) => Date.now() - c.at < 2500),
+    captions: room.captions.filter((c) => Date.now() - c.at < 12000),
     you: viewer
       ? { id: viewer.id, role: viewer.role, admitted: viewer.admitted, name: viewer.name }
       : null,
@@ -269,6 +354,23 @@ export function takeSessionSlot(room: Room, participantId: string): boolean {
   room.sessionCreates.set(participantId, used + 1);
   room.lastActiveAt = Date.now();
   return true;
+}
+
+export function rememberSession(room: Room, participantId: string, sessionId: string) {
+  const now = Date.now();
+  room.ownedSessions = room.ownedSessions.filter((item) => now - item.at < SESSION_OWNER_TTL_MS);
+  room.ownedSessions.push({ id: sessionId, participantId, at: now });
+  if (room.ownedSessions.length > 80) room.ownedSessions.splice(0, room.ownedSessions.length - 80);
+}
+
+export function sessionOwner(room: Room, sessionId: string): string | null {
+  const now = Date.now();
+  const owned = room.ownedSessions.find((item) => item.id === sessionId && now - item.at < SESSION_OWNER_TTL_MS);
+  if (owned) return owned.participantId;
+  for (const person of room.participants.values()) {
+    if (person.publishSessionId === sessionId) return person.id;
+  }
+  return null;
 }
 
 export function broadcast(room: Room) {
@@ -298,24 +400,30 @@ export function joinStudent(
   participantId: string,
   name: string,
   pin: string,
+  opts?: { trusted?: boolean; muted?: boolean; cameraOff?: boolean },
 ): { ok: true; participant: Participant } | { ok: false; status: number; error: string } {
+  if (room.ended) {
+    return { ok: false, status: 404, error: "Bu ders sonlandırıldı." };
+  }
   if (room.banned.has(participantId)) {
     return { ok: false, status: 403, error: "Bu odaya girişiniz engellendi." };
   }
+  const existing = room.participants.get(participantId);
+  if (existing) return { ok: true, participant: existing };
   if (room.locked) {
     return { ok: false, status: 403, error: "Oda kilitli. Yeni katılımcı alınmıyor." };
   }
   if (room.pinHash && hashPin(room.id, pin) !== room.pinHash) {
     return { ok: false, status: 403, error: "Oda şifresi hatalı." };
   }
-  const existing = room.participants.get(participantId);
-  if (existing) return { ok: true, participant: existing };
   if (studentCount(room) >= MAX_STUDENTS) {
     return { ok: false, status: 409, error: "Oda dolu. En fazla 10 öğrenci katılabilir." };
   }
   const participant = makeParticipant(participantId, cleanName(name), "student");
-  participant.admitted = !room.waitingRoom;
+  participant.admitted = Boolean(opts?.trusted) || !room.waitingRoom;
   participant.canDraw = room.classPen;
+  if (typeof opts?.muted === "boolean") participant.muted = opts.muted;
+  if (typeof opts?.cameraOff === "boolean") participant.cameraOff = opts.cameraOff;
   if (room.muteAll) participant.muted = true;
   room.participants.set(participant.id, participant);
   broadcast(room);
@@ -330,6 +438,11 @@ function requireTeacher(room: Room, actor: Participant): string | null {
 function canDraw(room: Room, actor: Participant): boolean {
   if (actor.role === "teacher") return true;
   return actor.admitted && (actor.canDraw || room.classPen);
+}
+
+function mapAllStrokes(room: Room, fn: (stroke: Stroke) => boolean) {
+  room.boardPages = room.boardPages.map((page) => page.filter(fn));
+  currentStrokes(room);
 }
 
 export function applyAction(
@@ -380,6 +493,28 @@ export function applyAction(
     room.participants.delete(target.id);
     if (action.ban) room.banned.add(target.id);
     broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "leave") {
+    if (actor.role === "teacher") {
+      actor.speaking = false;
+      actor.publishSessionId = null;
+      actor.tracks = {};
+    } else {
+      room.participants.delete(actor.id);
+    }
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "end") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    room.ended = true;
+    room.locked = true;
+    broadcast(room);
+    dropRoom(room);
     return { ok: true };
   }
 
@@ -453,6 +588,11 @@ export function applyAction(
       for (const p of room.participants.values()) {
         if (p.role === "student") p.canDraw = room.classPen;
       }
+    } else if (action.scope === "none") {
+      room.classPen = false;
+      for (const p of room.participants.values()) {
+        if (p.role === "student") p.canDraw = false;
+      }
     } else {
       const target = room.participants.get(String(action.participantId || ""));
       if (!target || target.role !== "student") return { ok: false, status: 404, error: "Öğrenci bulunamadı." };
@@ -505,10 +645,27 @@ export function applyAction(
     return { ok: true };
   }
 
+  if (type === "caption") {
+    if (!actor.admitted) return { ok: false, status: 403, error: "Bekleme odasındasınız." };
+    const text = cleanChat(action.text);
+    if (!text) return { ok: false, status: 400, error: "Boş altyazı." };
+    room.captions = room.captions.filter((item) => item.authorId !== actor.id);
+    room.captions.push({
+      id: newId(6),
+      authorId: actor.id,
+      authorName: actor.name,
+      text: text.slice(0, 180),
+      at: Date.now(),
+    });
+    if (room.captions.length > 20) room.captions.splice(0, room.captions.length - 20);
+    broadcast(room);
+    return { ok: true };
+  }
+
   if (type === "react") {
     if (!actor.admitted) return { ok: false, status: 403, error: "Bekleme odasındasınız." };
     const emoji = String(action.emoji || "");
-    if (!["👍", "👏", "❓", "🎉"].includes(emoji)) return { ok: false, status: 400, error: "Geçersiz tepki." };
+    if (!["👍", "👏", "❓", "🎉", "❤️", "😂"].includes(emoji)) return { ok: false, status: 400, error: "Geçersiz tepki." };
     room.reactions.push({ id: newId(6), emoji, authorName: actor.name, at: Date.now() });
     if (room.reactions.length > 30) room.reactions.splice(0, room.reactions.length - 30);
     broadcast(room);
@@ -522,10 +679,68 @@ export function applyAction(
     if (action.boardMode === "light" || action.boardMode === "dark" || action.boardMode === "grid") {
       room.boardMode = action.boardMode;
     }
+    if (typeof action.boardOpen === "boolean") {
+      room.boardOpen = action.boardOpen;
+      room.boardRev += 1;
+      if (action.boardOpen) room.viewMode = room.screenSharing ? room.viewMode : "content";
+    }
     if (typeof action.screenSharing === "boolean") {
       room.screenSharing = action.screenSharing;
-      if (!action.screenSharing && room.stageMode === "screen") room.stageMode = "board";
+      if (action.screenSharing) {
+        room.stageMode = "screen";
+        if (!room.viewForced) room.viewMode = "content";
+      } else if (room.stageMode === "screen") {
+        room.stageMode = "board";
+      }
     }
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "view") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const mode = String(action.mode || "");
+    if (mode !== "speaker" && mode !== "gallery" && mode !== "content" && mode !== "side") {
+      return { ok: false, status: 400, error: "Geçersiz görünüm." };
+    }
+    room.viewMode = mode;
+    if (typeof action.force === "boolean") room.viewForced = action.force;
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "layout") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const layout = String(action.layout || "");
+    if (layout !== "content" && layout !== "shoulder" && layout !== "background" && layout !== "side") {
+      return { ok: false, status: 400, error: "Geçersiz sunum düzeni." };
+    }
+    room.presenterLayout = layout;
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "page") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    const dir = String(action.dir || "");
+    if (dir === "add") {
+      if (room.boardPages.length >= 20) return { ok: false, status: 400, error: "En fazla 20 sayfa." };
+      room.boardPages.push([]);
+      room.boardPage = room.boardPages.length - 1;
+      room.redo = [];
+    } else if (dir === "next") {
+      room.boardPage = Math.min(room.boardPages.length - 1, room.boardPage + 1);
+      room.redo = [];
+    } else if (dir === "prev") {
+      room.boardPage = Math.max(0, room.boardPage - 1);
+      room.redo = [];
+    } else {
+      return { ok: false, status: 400, error: "Geçersiz sayfa işlemi." };
+    }
+    currentStrokes(room);
     broadcast(room);
     return { ok: true };
   }
@@ -549,9 +764,10 @@ export function applyAction(
     };
     const allowed = ["pen", "highlighter", "line", "arrow", "rect", "ellipse", "stamp", "text"];
     if (!allowed.includes(clean.tool)) return { ok: false, status: 400, error: "Geçersiz araç." };
-    room.strokes.push(clean);
+    const strokes = currentStrokes(room);
+    strokes.push(clean);
     room.redo = room.redo.filter((item) => item.authorId !== actor.id);
-    if (room.strokes.length > 1500) room.strokes.splice(0, room.strokes.length - 1500);
+    if (strokes.length > 1500) strokes.splice(0, strokes.length - 1500);
     room.cursors = room.cursors.filter((c) => c.authorId !== actor.id);
     broadcast(room);
     return { ok: true };
@@ -562,20 +778,23 @@ export function applyAction(
     const x = clamp01(action.x);
     const y = clamp01(action.y);
     const radius = 0.03;
-    room.strokes = room.strokes.filter((stroke) => {
+    const strokes = currentStrokes(room);
+    room.boardPages[room.boardPage] = strokes.filter((stroke) => {
       if (actor.role !== "teacher" && stroke.authorId !== actor.id) return true;
       return !stroke.points.some((p) => Math.hypot(p.x - x, p.y - y) < radius);
     });
+    currentStrokes(room);
     broadcast(room);
     return { ok: true };
   }
 
   if (type === "undo" || type === "redo") {
     if (!canDraw(room, actor)) return { ok: false, status: 403, error: "Kalem izniniz yok." };
+    const strokes = currentStrokes(room);
     if (type === "undo") {
-      for (let i = room.strokes.length - 1; i >= 0; i -= 1) {
-        if (room.strokes[i].authorId === actor.id) {
-          const [removed] = room.strokes.splice(i, 1);
+      for (let i = strokes.length - 1; i >= 0; i -= 1) {
+        if (strokes[i].authorId === actor.id) {
+          const [removed] = strokes.splice(i, 1);
           room.redo.push(removed);
           break;
         }
@@ -584,7 +803,7 @@ export function applyAction(
       for (let i = room.redo.length - 1; i >= 0; i -= 1) {
         if (room.redo[i].authorId === actor.id) {
           const [restored] = room.redo.splice(i, 1);
-          room.strokes.push(restored);
+          strokes.push(restored);
           break;
         }
       }
@@ -597,10 +816,13 @@ export function applyAction(
     const denied = requireTeacher(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     const scope = String(action.scope || "");
-    if (scope === "mine") room.strokes = room.strokes.filter((s) => s.authorId !== actor.id);
-    else if (scope === "students") room.strokes = room.strokes.filter((s) => s.authorId === actor.id);
-    else if (scope === "all") room.strokes = [];
-    else return { ok: false, status: 400, error: "Geçersiz silme seçeneği." };
+    if (scope === "mine") mapAllStrokes(room, (s) => s.authorId !== actor.id);
+    else if (scope === "students") mapAllStrokes(room, (s) => s.authorId === actor.id);
+    else if (scope === "text") mapAllStrokes(room, (s) => s.tool !== "text");
+    else if (scope === "all") {
+      room.boardPages = room.boardPages.map(() => []);
+      currentStrokes(room);
+    } else return { ok: false, status: 400, error: "Geçersiz silme seçeneği." };
     room.redo = [];
     broadcast(room);
     return { ok: true };
@@ -638,7 +860,11 @@ export function applyAction(
   if (type === "tracks") {
     const sessionId = String(action.sessionId || "");
     if (!sessionId || sessionId.length > 80) return { ok: false, status: 400, error: "Geçersiz oturum." };
+    if (sessionOwner(room, sessionId) && sessionOwner(room, sessionId) !== actor.id) {
+      return { ok: false, status: 403, error: "Bu SFU oturumu size ait değil." };
+    }
     actor.publishSessionId = sessionId;
+    rememberSession(room, actor.id, sessionId);
     const tracks = (action.tracks || {}) as Participant["tracks"];
     actor.tracks = {
       camera: tracks.camera ? String(tracks.camera).slice(0, 40) : undefined,
@@ -662,6 +888,7 @@ export function applyAction(
       plannedCount: count,
       questions: [newQuestion(0, timer)],
       currentIndex: 0,
+      showingBoard: false,
     };
     scheduleDemoAnswers(room);
     broadcast(room);
@@ -686,6 +913,11 @@ export function applyAction(
     if (!room.quiz.active || !question || question.locked) {
       return { ok: false, status: 409, error: "Yanıtlar kilitli." };
     }
+    if (question.timer > 0 && Date.now() > question.startedAt + question.timer * 1000 + 1500) {
+      question.locked = true;
+      broadcast(room);
+      return { ok: false, status: 409, error: "Süre doldu." };
+    }
     const choice = String(action.choice || "") as Choice;
     if (!CHOICES.includes(choice)) return { ok: false, status: 400, error: "Geçersiz şık." };
     if (question.answers[actor.id]) return { ok: false, status: 409, error: "Yanıtınız zaten alındı." };
@@ -703,6 +935,7 @@ export function applyAction(
     if (!CHOICES.includes(choice)) return { ok: false, status: 400, error: "Geçersiz şık." };
     question.locked = true;
     question.correct = choice;
+    room.quiz.showingBoard = true;
     broadcast(room);
     return { ok: true };
   }
@@ -711,11 +944,18 @@ export function applyAction(
     const denied = requireTeacher(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     if (!room.quiz.active) return { ok: false, status: 400, error: "Test açık değil." };
+    if (room.quiz.questions.length >= room.quiz.plannedCount) {
+      room.quiz.active = false;
+      room.quiz.finished = true;
+      room.quiz.showingBoard = true;
+      broadcast(room);
+      return { ok: true };
+    }
     const timer = normalizeTimer(action.timer ?? currentQuestion(room)?.timer ?? 0);
     const nextIndex = room.quiz.questions.length;
     room.quiz.questions.push(newQuestion(nextIndex, timer));
     room.quiz.currentIndex = nextIndex;
-    room.quiz.plannedCount = Math.max(room.quiz.plannedCount, nextIndex + 1);
+    room.quiz.showingBoard = false;
     scheduleDemoAnswers(room);
     broadcast(room);
     return { ok: true };
@@ -726,6 +966,16 @@ export function applyAction(
     if (denied) return { ok: false, status: 403, error: denied };
     room.quiz.active = false;
     room.quiz.finished = true;
+    room.quiz.showingBoard = true;
+    broadcast(room);
+    return { ok: true };
+  }
+
+  if (type === "quizDismiss") {
+    const denied = requireTeacher(room, actor);
+    if (denied) return { ok: false, status: 403, error: denied };
+    room.quiz.showingBoard = false;
+    room.quiz.active = false;
     broadcast(room);
     return { ok: true };
   }
@@ -801,21 +1051,75 @@ export function setPublishSession(roomId: string, participantId: string, session
   const actor = room?.participants.get(participantId);
   if (!room || !actor) return false;
   actor.publishSessionId = sessionId;
+  rememberSession(room, participantId, sessionId);
   broadcast(room);
   return true;
 }
 
-export type StoredRoom = Omit<Room, "participants" | "banned" | "listeners" | "demoTimers" | "sessionCreates"> & {
+export type StoredRoom = Omit<
+  Room,
+  "participants" | "banned" | "listeners" | "demoTimers" | "sessionCreates" | "strokes"
+> & {
   participants: [string, Participant][];
   banned: string[];
   sessionCreates: [string, number][];
+  strokes?: Stroke[];
 };
+
+function hydrate(row: StoredRoom): Room {
+  const pages = row.boardPages?.length ? row.boardPages : [row.strokes || []];
+  const page = Math.min(Math.max(0, row.boardPage || 0), pages.length - 1);
+  const quiz = row.quiz || emptyQuiz();
+  if (typeof quiz.showingBoard !== "boolean") quiz.showingBoard = false;
+  return {
+    id: row.id,
+    demo: row.demo,
+    ended: Boolean(row.ended),
+    pinHash: row.pinHash,
+    locked: row.locked,
+    waitingRoom: row.waitingRoom,
+    chatMode: row.chatMode,
+    muteAll: row.muteAll,
+    studentsCannotUnmute: row.studentsCannotUnmute,
+    classPen: row.classPen,
+    stageMode: row.stageMode,
+    boardMode: row.boardMode,
+    boardOpen: Boolean(row.boardOpen),
+    boardRev: row.boardRev || 0,
+    boardPages: pages,
+    boardPage: page,
+    redo: row.redo || [],
+    screenSharing: row.screenSharing,
+    viewMode: row.viewMode || "gallery",
+    viewForced: Boolean(row.viewForced),
+    presenterLayout: row.presenterLayout || "content",
+    startedAt: row.startedAt,
+    teacherId: row.teacherId,
+    teacherToken: row.teacherToken,
+    coachId: row.coachId || null,
+    participants: new Map(row.participants),
+    banned: new Set(row.banned),
+    strokes: pages[page],
+    chat: row.chat || [],
+    quiz,
+    reactions: row.reactions || [],
+    lasers: row.lasers || [],
+    cursors: row.cursors || [],
+    captions: row.captions || [],
+    listeners: new Map(),
+    demoTimers: [],
+    lastActiveAt: row.lastActiveAt,
+    sessionCreates: new Map(row.sessionCreates || []),
+    ownedSessions: row.ownedSessions || [],
+  };
+}
 
 export function exportRooms(): StoredRoom[] {
   sweepRooms();
   return [...rooms().values()].map((room) => ({
     id: room.id,
     demo: room.demo,
+    ended: room.ended,
     pinHash: room.pinHash,
     locked: room.locked,
     waitingRoom: room.waitingRoom,
@@ -825,21 +1129,30 @@ export function exportRooms(): StoredRoom[] {
     classPen: room.classPen,
     stageMode: room.stageMode,
     boardMode: room.boardMode,
+    boardOpen: room.boardOpen,
+    boardRev: room.boardRev,
+    boardPages: room.boardPages,
+    boardPage: room.boardPage,
+    redo: room.redo,
     screenSharing: room.screenSharing,
+    viewMode: room.viewMode,
+    viewForced: room.viewForced,
+    presenterLayout: room.presenterLayout,
     startedAt: room.startedAt,
     teacherId: room.teacherId,
     teacherToken: room.teacherToken,
+    coachId: room.coachId,
     participants: [...room.participants.entries()],
     banned: [...room.banned],
-    strokes: room.strokes,
-    redo: room.redo,
     chat: room.chat,
     quiz: room.quiz,
     reactions: room.reactions,
     lasers: room.lasers,
     cursors: room.cursors,
+    captions: room.captions,
     lastActiveAt: room.lastActiveAt,
     sessionCreates: [...room.sessionCreates.entries()],
+    ownedSessions: room.ownedSessions,
   }));
 }
 
@@ -848,14 +1161,11 @@ export function importRooms(rows: StoredRoom[]) {
     for (const timer of room.demoTimers) clearTimeout(timer);
   }
   rooms().clear();
+  coachIndex().clear();
   for (const row of rows) {
-    rooms().set(row.id, {
-      ...row,
-      participants: new Map(row.participants),
-      banned: new Set(row.banned),
-      listeners: new Map(),
-      demoTimers: [],
-      sessionCreates: new Map(row.sessionCreates),
-    });
+    const room = hydrate(row);
+    if (room.ended) continue;
+    rooms().set(room.id, room);
+    if (room.coachId) coachIndex().set(room.coachId, room.id);
   }
 }
