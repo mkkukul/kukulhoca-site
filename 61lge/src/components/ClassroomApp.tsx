@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { Meeting } from "@/components/Meeting";
 import { PreJoin, type JoinChoice } from "@/components/PreJoin";
@@ -9,8 +9,51 @@ import type { SignedInUser } from "@/components/KukulhocaLogin";
 import { unlockAudio } from "@/lib/audio";
 import type { RoomPublic } from "@/lib/types";
 
+const CONNECT_TIMEOUT_MS = 10_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (err: unknown) => {
+        window.clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
+async function readMedia(): Promise<MediaStream | null> {
+  const gum = navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);
+  if (!gum) return null;
+  try {
+    return await withTimeout(
+      gum({
+        video: true,
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      }),
+      4000,
+      "Kamera izni zaman aşımına uğradı.",
+    );
+  } catch {
+    try {
+      return await withTimeout(
+        gum({ audio: { echoCancellation: true, noiseSuppression: true } }),
+        2500,
+        "Mikrofon izni zaman aşımına uğradı.",
+      );
+    } catch {
+      return null;
+    }
+  }
+}
+
 export function ClassroomApp({ roomId }: { roomId: string }) {
-  const [phase, setPhase] = useState<"loading" | "prejoin" | "connecting" | "waiting" | "class" | "gone" | "ended">("loading");
+  const [phase, setPhase] = useState<"loading" | "prejoin" | "connecting" | "waiting" | "class" | "gone" | "ended" | "failed">("loading");
   const [room, setRoom] = useState<RoomPublic | null>(null);
   const [meta, setMeta] = useState<{ hasPin: boolean; locked: boolean }>({ hasPin: false, locked: false });
   const [error, setError] = useState("");
@@ -22,13 +65,26 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
   const [now, setNow] = useState(Date.now());
   const [reconnecting, setReconnecting] = useState(false);
   const [ssoTried, setSsoTried] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const attemptRef = useRef(0);
+  attemptRef.current = attempt;
 
   const joinedKey = `61lge-joined-${roomId}`;
 
+  const fail = useCallback((message: string) => {
+    setError(message);
+    setBusy(false);
+    setPhase("failed");
+  }, []);
+
   const loadMeta = useCallback(async () => {
-    const res = await fetch(`/api/rooms/${roomId}`);
+    const res = await withTimeout(fetch(`/api/rooms/${roomId}`), CONNECT_TIMEOUT_MS, "Oda bilgisi zaman aşımına uğradı.");
     if (res.status === 404) {
       setPhase((current) => (current === "ended" ? "ended" : "gone"));
+      return;
+    }
+    if (!res.ok) {
+      fail("Oda bilgisi alınamadı. Tekrar deneyin.");
       return;
     }
     const data = (await res.json()) as { room: RoomPublic; hasPin: boolean; locked: boolean };
@@ -47,7 +103,7 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
     } else {
       setPhase((current) => (current === "connecting" ? current : "prejoin"));
     }
-  }, [roomId, joinedKey]);
+  }, [roomId, joinedKey, fail]);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -57,11 +113,13 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
       })
       .catch(() => undefined)
       .finally(() => setAccountReady(true));
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
-    void loadMeta();
-  }, [loadMeta]);
+    void loadMeta().catch((err: unknown) => {
+      fail(err instanceof Error ? err.message : "Oda bilgisi alınamadı.");
+    });
+  }, [loadMeta, fail, attempt]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500);
@@ -69,26 +127,21 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
   }, []);
 
   useEffect(() => {
+    if (phase !== "loading" && phase !== "connecting") return;
+    const timer = window.setTimeout(() => {
+      fail(phase === "loading" ? "Oda açılamadı. Bağlantı zaman aşımına uğradı." : "Derse bağlanılamadı. Bağlantı zaman aşımına uğradı.");
+    }, CONNECT_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase, fail, attempt]);
+
+  useEffect(() => {
     if (phase !== "class" || stream) return;
     let cancelled = false;
-    void navigator.mediaDevices
-      .getUserMedia({
-        video: true,
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      })
-      .then((next) => {
-        if (cancelled) next.getTracks().forEach((track) => track.stop());
-        else setStream(next);
-      })
-      .catch(() => {
-        void navigator.mediaDevices
-          .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
-          .then((next) => {
-            if (cancelled) next.getTracks().forEach((track) => track.stop());
-            else setStream(next);
-          })
-          .catch(() => undefined);
-      });
+    void readMedia().then((next) => {
+      if (!next) return;
+      if (cancelled) next.getTracks().forEach((track) => track.stop());
+      else setStream(next);
+    });
     return () => {
       cancelled = true;
     };
@@ -119,7 +172,7 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
           if (!stopped) connect();
         }, delay);
         delay = Math.min(8000, delay * 2);
-        void loadMeta();
+        void loadMeta().catch(() => undefined);
       };
     };
     connect();
@@ -130,23 +183,33 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
   }, [phase, roomId, loadMeta]);
 
   async function join(choice: JoinChoice) {
+    const started = attemptRef.current;
     setBusy(true);
     setError("");
     setPhase("connecting");
     try {
-      await unlockAudio();
+      void unlockAudio();
       localStorage.setItem("61lge-name", choice.name);
-      const res = await fetch(`/api/rooms/${roomId}/join`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: choice.name,
-          pin: choice.pin,
-          muted: !choice.micOn,
-          cameraOff: !choice.camOn,
+      const res = await withTimeout(
+        fetch(`/api/rooms/${roomId}/join`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: choice.name,
+            pin: choice.pin,
+            muted: !choice.micOn,
+            cameraOff: !choice.camOn,
+          }),
         }),
-      });
+        CONNECT_TIMEOUT_MS,
+        "Derse bağlanılamadı. Bağlantı zaman aşımına uğradı.",
+      );
       const data = (await res.json()) as { room?: RoomPublic; error?: string };
+      if (started !== attemptRef.current) return;
+      if (res.status === 404) {
+        setPhase("gone");
+        return;
+      }
       if (!res.ok || !data.room) throw new Error(data.error || "Katılım başarısız.");
       choice.stream?.getAudioTracks().forEach((track) => {
         track.enabled = choice.micOn;
@@ -159,21 +222,35 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
       setRoom(data.room);
       sessionStorage.setItem(joinedKey, "1");
       if (data.room.you?.role === "teacher") {
-        await fetch(`/api/rooms/${roomId}/action`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "mute", muted: !choice.micOn }),
-        });
-        await fetch(`/api/rooms/${roomId}/action`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "camera", cameraOff: !choice.camOn }),
-        });
+        await withTimeout(
+          fetch(`/api/rooms/${roomId}/action`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "mute", muted: !choice.micOn }),
+          }),
+          4000,
+          "Öğretmen durumu güncellenemedi.",
+        ).catch(() => undefined);
+        await withTimeout(
+          fetch(`/api/rooms/${roomId}/action`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "camera", cameraOff: !choice.camOn }),
+          }),
+          4000,
+          "Öğretmen durumu güncellenemedi.",
+        ).catch(() => undefined);
       }
+      if (started !== attemptRef.current) return;
       setPhase(data.room.you?.admitted ? "class" : "waiting");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Bağlantı kurulamadı. Tekrar deneyin.");
-      setPhase("prejoin");
+      if (started !== attemptRef.current) return;
+      const message = err instanceof Error ? err.message : "Bağlantı kurulamadı. Tekrar deneyin.";
+      if (message.includes("zaman aşımı")) fail(message);
+      else {
+        setError(message);
+        setPhase("prejoin");
+      }
     } finally {
       setBusy(false);
     }
@@ -186,16 +263,8 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
     setPhase("connecting");
     void (async () => {
       try {
-        await unlockAudio();
-        let media: MediaStream | null = null;
-        try {
-          media = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-          });
-        } catch {
-          media = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null);
-        }
+        void unlockAudio();
+        const media = await readMedia();
         await join({
           name: account.name,
           pin: "",
@@ -207,25 +276,46 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
           speakerId: "",
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Bağlantı kurulamadı.");
-        setPhase("prejoin");
+        fail(err instanceof Error ? err.message : "Bağlantı kurulamadı.");
       }
     })();
-    // join is recreated each render; SSO should run once.
+    // join is recreated each render; SSO should run once per attempt.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [account, accountReady, phase, meta.locked, meta.hasPin, ssoTried]);
+  }, [account, accountReady, phase, meta.locked, meta.hasPin, ssoTried, attempt]);
 
-  if (phase === "loading" || phase === "connecting") {
-    return <main className="center-screen">{phase === "connecting" ? "Bağlanıyor…" : "Oda hazırlanıyor…"}</main>;
+  function retry() {
+    setError("");
+    setSsoTried(false);
+    setAccountReady(false);
+    setPhase("loading");
+    setAttempt((value) => value + 1);
   }
 
-  if (phase === "gone" || phase === "ended") {
+  if (phase === "loading" || phase === "connecting") {
     return (
-      <main className="center-screen">
-        <div className="card" style={{ width: "min(420px, 100%)" }}>
-          <Logo />
-          <p style={{ marginTop: 16 }}>{phase === "ended" ? "Ders herkes için sonlandırıldı." : "Bu oda bulunamadı veya oturum sona erdi."}</p>
-          <Link href="/" className="btn full" style={{ textDecoration: "none" }}>
+      <main className="center-screen room-status">
+        <Logo compact />
+        <p>{phase === "connecting" ? "Bağlanıyor…" : "Oda hazırlanıyor…"}</p>
+      </main>
+    );
+  }
+
+  if (phase === "failed" || phase === "gone" || phase === "ended") {
+    const message =
+      phase === "ended"
+        ? "Ders herkes için sonlandırıldı."
+        : phase === "gone"
+          ? "Bu oda bulunamadı veya oturum sona erdi."
+          : error || "Derse bağlanılamadı.";
+    return (
+      <main className="center-screen room-status">
+        <div className="status-card">
+          <Logo compact />
+          <p>{message}</p>
+          <button type="button" className="join-btn" onClick={retry}>
+            Tekrar dene
+          </button>
+          <Link href="/" className="status-home">
             Ana sayfa
           </Link>
         </div>
@@ -244,27 +334,42 @@ export function ClassroomApp({ roomId }: { roomId: string }) {
         error={error}
         busy={busy}
         onJoin={(choice) => void join(choice)}
-        onRetry={() => {
-          setError("");
-          setSsoTried(false);
-        }}
+        onRetry={retry}
       />
     );
   }
 
   if (phase === "waiting") {
     return (
-      <main className="wait-screen">
-        <div className="card" style={{ width: "min(420px, 100%)" }}>
-          <Logo />
-          <h1 style={{ marginTop: 16 }}>Bekleme odası</h1>
-          <p className="muted">Öğretmen sizi kabul edene kadar burada bekleyin.</p>
+      <main className="wait-screen room-status">
+        <div className="status-card">
+          <Logo compact />
+          <h1>Bekleme odası</h1>
+          <p>Öğretmen sizi kabul edene kadar burada bekleyin.</p>
+          <Link href="/" className="status-home">
+            Ana sayfa
+          </Link>
         </div>
       </main>
     );
   }
 
-  if (!room?.you) return null;
+  if (!room?.you) {
+    return (
+      <main className="center-screen room-status">
+        <div className="status-card">
+          <Logo compact />
+          <p>Oturum bulunamadı. Tekrar deneyin.</p>
+          <button type="button" className="join-btn" onClick={retry}>
+            Tekrar dene
+          </button>
+          <Link href="/" className="status-home">
+            Ana sayfa
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <Meeting

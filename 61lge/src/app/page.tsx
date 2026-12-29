@@ -43,7 +43,12 @@ export default function HomePage() {
         setUser(data.user);
         if (data.user.role === "teacher") setName(data.user.name);
         try {
-          const moved = await enterAccount();
+          const moved = await Promise.race([
+            enterAccount(),
+            new Promise<boolean>((_, reject) => {
+              window.setTimeout(() => reject(new Error("Odaya girilemedi. Bağlantı zaman aşımına uğradı.")), 10000);
+            }),
+          ]);
           if (!moved) setReady(true);
         } catch (err) {
           setError(err instanceof Error ? err.message : "Odaya girilemedi.");

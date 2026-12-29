@@ -55,13 +55,26 @@ export function audioUnlocked() {
 export async function unlockAudio(): Promise<void> {
   try {
     const context = new AudioContext();
-    if (context.state === "suspended") await context.resume();
-    const buffer = context.createBuffer(1, 1, 22050);
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(context.destination);
-    source.start(0);
-    unlocked = context.state === "running";
+    if (context.state === "suspended") {
+      // Chrome leaves resume() pending until a user gesture. Typing a URL is not a gesture,
+      // so this must not block joining the room.
+      await Promise.race([
+        context.resume(),
+        new Promise<void>((resolve) => {
+          window.setTimeout(resolve, 700);
+        }),
+      ]);
+    }
+    if (context.state === "running") {
+      const buffer = context.createBuffer(1, 1, 22050);
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      source.start(0);
+      unlocked = true;
+    } else {
+      unlocked = false;
+    }
     window.setTimeout(() => void context.close(), 400);
   } catch {
     unlocked = false;
