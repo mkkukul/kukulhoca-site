@@ -49,6 +49,7 @@ export type Room = {
   boardPages: Stroke[][];
   boardPage: number;
   redo: Stroke[];
+  eraseUndo: { actorId: string; page: number; at: number; strokes: Stroke[] }[];
   screenSharing: boolean;
   viewMode: ViewMode;
   viewForced: boolean;
@@ -243,6 +244,7 @@ export function createRoom(
     boardPages: [[]],
     boardPage: 0,
     redo: [],
+    eraseUndo: [],
     screenSharing: false,
     viewMode: "gallery",
     viewForced: false,
@@ -602,9 +604,77 @@ function answerTimes(room: Room): RoomPublic["answerTimes"] {
   return rows;
 }
 
+function distToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len = dx * dx + dy * dy;
+  const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+function hitsStroke(stroke: Stroke, x: number, y: number) {
+  const radius = stroke.tool === "highlighter" ? 0.045 : 0.032;
+  const pts = stroke.points;
+  if (!pts.length) return false;
+  if (stroke.tool === "text" || stroke.tool === "stamp") {
+    const origin = pts[0];
+    const width = stroke.tool === "text" ? Math.min(0.62, Math.max(0.05, (stroke.text?.length || 1) * 0.016)) : 0.055;
+    const height = stroke.tool === "text" ? 0.06 : 0.065;
+    const inBox = x >= origin.x - 0.016 && x <= origin.x + width && y <= origin.y + 0.018 && y >= origin.y - height;
+    return inBox || Math.hypot(origin.x - x, origin.y - y) <= radius;
+  }
+  if (stroke.tool === "rect") {
+    const a = pts[0];
+    const b = pts[pts.length - 1];
+    const left = Math.min(a.x, b.x);
+    const right = Math.max(a.x, b.x);
+    const top = Math.min(a.y, b.y);
+    const bottom = Math.max(a.y, b.y);
+    return (
+      distToSegment(x, y, left, top, right, top) <= radius ||
+      distToSegment(x, y, right, top, right, bottom) <= radius ||
+      distToSegment(x, y, right, bottom, left, bottom) <= radius ||
+      distToSegment(x, y, left, bottom, left, top) <= radius
+    );
+  }
+  if (stroke.tool === "ellipse") {
+    const a = pts[0];
+    const b = pts[pts.length - 1];
+    const cx = (a.x + b.x) / 2;
+    const cy = (a.y + b.y) / 2;
+    const rx = Math.max(0.012, Math.abs(b.x - a.x) / 2);
+    const ry = Math.max(0.012, Math.abs(b.y - a.y) / 2);
+    let best = Infinity;
+    for (let i = 0; i < 48; i += 1) {
+      const t = (i / 48) * Math.PI * 2;
+      best = Math.min(best, Math.hypot(x - (cx + Math.cos(t) * rx), y - (cy + Math.sin(t) * ry)));
+    }
+    return best <= radius;
+  }
+  if (pts.length === 1) return Math.hypot(pts[0].x - x, pts[0].y - y) <= radius;
+  for (let i = 1; i < pts.length; i += 1) {
+    if (distToSegment(x, y, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y) <= radius) return true;
+  }
+  return false;
+}
+
 function canDraw(room: Room, actor: Participant): boolean {
   if (actor.role === "teacher") return true;
-  return actor.admitted && (actor.canDraw || room.classPen);
+  return actor.admitted && actor.canDraw;
+}
+
+function syncClassPen(room: Room) {
+  const students = [...room.participants.values()].filter((p) => p.role === "student" && p.admitted);
+  room.classPen = students.length > 0 && students.every((p) => p.canDraw);
+}
+
+function roomHasContent(room: Room) {
+  return room.screenSharing || room.boardOpen || Boolean(room.frozenFrame);
+}
+
+function syncAutoView(room: Room) {
+  if (room.viewForced) return;
+  room.viewMode = roomHasContent(room) ? "side" : "gallery";
 }
 
 function mapAllStrokes(room: Room, fn: (stroke: Stroke) => boolean) {
@@ -618,20 +688,27 @@ export function applyAction(
   action: Record<string, unknown>,
 ): { ok: true } | { ok: false; status: number; error: string } {
   const type = String(action.type || "");
+  if (!room.eraseUndo) room.eraseUndo = [];
 
   if (type === "admit" || type === "admitAll" || type === "reject") {
     const denied = requireTeacher(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
     if (type === "admitAll") {
       for (const p of room.participants.values()) {
-        if (p.role === "student" && !p.admitted) p.admitted = true;
+        if (p.role === "student" && !p.admitted) {
+          p.admitted = true;
+          if (room.classPen) p.canDraw = true;
+        }
       }
     } else {
       const target = room.participants.get(String(action.participantId || ""));
       if (!target || target.role !== "student") return { ok: false, status: 404, error: "Öğrenci bulunamadı." };
-      if (type === "admit") target.admitted = true;
-      else room.participants.delete(target.id);
+      if (type === "admit") {
+        target.admitted = true;
+        if (room.classPen) target.canDraw = true;
+      } else room.participants.delete(target.id);
     }
+    syncClassPen(room);
     broadcast(room);
     return { ok: true };
   }
@@ -849,6 +926,7 @@ export function applyAction(
       const target = room.participants.get(String(action.participantId || ""));
       if (!target || target.role !== "student") return { ok: false, status: 404, error: "Öğrenci bulunamadı." };
       target.canDraw = Boolean(action.enabled);
+      syncClassPen(room);
     }
     broadcast(room);
     return { ok: true };
@@ -934,17 +1012,13 @@ export function applyAction(
     if (typeof action.boardOpen === "boolean") {
       room.boardOpen = action.boardOpen;
       room.boardRev += 1;
-      if (action.boardOpen) room.viewMode = room.screenSharing ? room.viewMode : "content";
     }
     if (typeof action.screenSharing === "boolean") {
       room.screenSharing = action.screenSharing;
-      if (action.screenSharing) {
-        room.stageMode = "screen";
-        if (!room.viewForced) room.viewMode = "content";
-      } else if (room.stageMode === "screen") {
-        room.stageMode = "board";
-      }
+      if (action.screenSharing) room.stageMode = "screen";
+      else if (room.stageMode === "screen") room.stageMode = "board";
     }
+    syncAutoView(room);
     broadcast(room);
     return { ok: true };
   }
@@ -1013,6 +1087,7 @@ export function applyAction(
       points: stroke.points.map((p) => ({ x: clamp01(p.x), y: clamp01(p.y) })),
       text: stroke.text ? String(stroke.text).slice(0, 180) : undefined,
       stamp: stroke.stamp,
+      at: Date.now(),
     };
     const allowed = ["pen", "highlighter", "line", "arrow", "rect", "ellipse", "stamp", "text", "ruler"];
     if (!allowed.includes(clean.tool)) return { ok: false, status: 400, error: "Geçersiz araç." };
@@ -1029,12 +1104,18 @@ export function applyAction(
     if (!canDraw(room, actor)) return { ok: false, status: 403, error: "Kalem izniniz yok." };
     const x = clamp01(action.x);
     const y = clamp01(action.y);
-    const radius = 0.03;
     const strokes = currentStrokes(room);
+    const removed: Stroke[] = [];
     room.boardPages[room.boardPage] = strokes.filter((stroke) => {
-      if (actor.role !== "teacher" && stroke.authorId !== actor.id) return true;
-      return !stroke.points.some((p) => Math.hypot(p.x - x, p.y - y) < radius);
+      const allowed = actor.role === "teacher" || stroke.authorId === actor.id;
+      if (!allowed || !hitsStroke(stroke, x, y)) return true;
+      removed.push(stroke);
+      return false;
     });
+    if (removed.length) {
+      room.eraseUndo.push({ actorId: actor.id, page: room.boardPage, at: Date.now(), strokes: removed });
+      if (room.eraseUndo.length > 40) room.eraseUndo.splice(0, room.eraseUndo.length - 40);
+    }
     currentStrokes(room);
     broadcast(room);
     return { ok: true };
@@ -1044,12 +1125,31 @@ export function applyAction(
     if (!canDraw(room, actor)) return { ok: false, status: 403, error: "Kalem izniniz yok." };
     const strokes = currentStrokes(room);
     if (type === "undo") {
+      let strokeAt = 0;
+      let strokeIndex = -1;
       for (let i = strokes.length - 1; i >= 0; i -= 1) {
         if (strokes[i].authorId === actor.id) {
-          const [removed] = strokes.splice(i, 1);
-          room.redo.push(removed);
+          strokeIndex = i;
+          strokeAt = strokes[i].at || 0;
           break;
         }
+      }
+      let eraseIndex = -1;
+      for (let i = room.eraseUndo.length - 1; i >= 0; i -= 1) {
+        if (room.eraseUndo[i].actorId === actor.id && room.eraseUndo[i].page === room.boardPage) {
+          eraseIndex = i;
+          break;
+        }
+      }
+      const eraseAt = eraseIndex >= 0 ? room.eraseUndo[eraseIndex].at : 0;
+      if (eraseIndex >= 0 && eraseAt >= strokeAt) {
+        const [entry] = room.eraseUndo.splice(eraseIndex, 1);
+        for (const stroke of entry.strokes) {
+          if (!strokes.some((item) => item.id === stroke.id)) strokes.push(stroke);
+        }
+      } else if (strokeIndex >= 0) {
+        const [removed] = strokes.splice(strokeIndex, 1);
+        room.redo.push(removed);
       }
     } else {
       for (let i = room.redo.length - 1; i >= 0; i -= 1) {
@@ -1077,6 +1177,7 @@ export function applyAction(
       currentStrokes(room);
     } else return { ok: false, status: 400, error: "Geçersiz silme seçeneği." };
     room.redo = [];
+    room.eraseUndo = [];
     broadcast(room);
     return { ok: true };
   }
@@ -1152,6 +1253,7 @@ export function applyAction(
       room.boardOpen = true;
       room.boardRev += 1;
     }
+    syncAutoView(room);
     broadcast(room);
     return { ok: true };
   }
@@ -1560,6 +1662,7 @@ function hydrate(row: StoredRoom): Room {
     boardPages: pages,
     boardPage: page,
     redo: row.redo || [],
+    eraseUndo: row.eraseUndo || [],
     screenSharing: row.screenSharing,
     viewMode: row.viewMode || "gallery",
     viewForced: Boolean(row.viewForced),
@@ -1614,6 +1717,7 @@ export function exportRooms(): StoredRoom[] {
     boardPages: room.boardPages,
     boardPage: room.boardPage,
     redo: room.redo,
+    eraseUndo: room.eraseUndo,
     screenSharing: room.screenSharing,
     viewMode: room.viewMode,
     viewForced: room.viewForced,

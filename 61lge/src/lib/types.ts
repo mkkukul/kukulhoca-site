@@ -20,6 +20,7 @@ export type Stroke = {
   points: Point[];
   text?: string;
   stamp?: "check" | "cross" | "star";
+  at?: number;
 };
 
 export type Participant = {

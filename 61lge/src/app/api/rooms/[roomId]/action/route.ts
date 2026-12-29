@@ -23,7 +23,7 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const type = String(body.type || "");
-  const limit = type === "cursor" || type === "laser" || type === "erase" ? 40 : type === "chat" ? 8 : type === "speaking" ? 8 : 20;
+  const limit = type === "erase" ? 80 : type === "cursor" || type === "laser" ? 40 : type === "chat" ? 8 : type === "speaking" ? 8 : 20;
   if (!rateLimit(`${actor.id}:${type === "cursor" || type === "laser" ? "pointer" : type}`, limit, 2000)) {
     return Response.json({ error: "Çok hızlı işlem. Biraz yavaşlayın." }, { status: 429 });
   }

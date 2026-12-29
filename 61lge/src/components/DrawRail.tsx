@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import type { Tool } from "@/components/AnnotationCanvas";
 
@@ -9,11 +9,11 @@ const TOOLS: { id: Tool; icon: string; label: string }[] = [
   { id: "highlighter", icon: "highlight", label: "Fosforlu" },
   { id: "text", icon: "text", label: "Metin" },
   { id: "rect", icon: "shapes", label: "Şekiller" },
-  { id: "ruler", icon: "ruler", label: "Cetvel" },
-  { id: "stamp", icon: "stamp", label: "Damga" },
   { id: "eraser", icon: "eraser", label: "Silgi" },
   { id: "laser", icon: "laser", label: "Lazer" },
 ];
+
+const SHAPE_TOOLS: Tool[] = ["rect", "ellipse", "line", "arrow", "ruler", "stamp"];
 
 export function DrawRail({
   tool,
@@ -45,73 +45,83 @@ export function DrawRail({
   onPenLock: () => void;
 }) {
   const [shapes, setShapes] = useState(false);
-  const [stamps, setStamps] = useState(false);
-  const [clear, setClear] = useState(false);
-  const items = horizontal ? TOOLS.filter((item) => item.id !== "ruler" && item.id !== "laser" && item.id !== "stamp") : TOOLS;
+  const [more, setMore] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const items = horizontal ? TOOLS.filter((item) => item.id !== "laser") : TOOLS;
+
+  function closePops() {
+    setShapes(false);
+    setMore(false);
+  }
+
+  useEffect(() => {
+    const onPointer = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) closePops();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closePops();
+    };
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   return (
-    <div className={`draw-rail ${horizontal ? "horizontal" : ""}`} role="toolbar" aria-label="Çizim araçları">
+    <div ref={root} className={`draw-rail ${horizontal ? "horizontal" : ""}`} role="toolbar" aria-label="Çizim araçları">
       {items.map((item) => (
         <button
           key={item.id}
           type="button"
-          className={tool === item.id || (item.id === "rect" && (tool === "ellipse" || tool === "line" || tool === "arrow")) ? "on" : ""}
+          className={tool === item.id || (item.id === "rect" && SHAPE_TOOLS.includes(tool)) ? "on" : ""}
           title={item.label}
+          aria-label={item.label}
           disabled={!canDraw && item.id !== "laser"}
           onClick={() => {
             if (item.id === "rect") {
               setShapes((v) => !v);
-              setStamps(false);
-              setClear(false);
-              onTool("rect");
+              setMore(false);
               return;
             }
-            if (item.id === "stamp") {
-              setStamps((v) => !v);
-              setShapes(false);
-              onTool("stamp");
-              return;
-            }
-            setShapes(false);
-            setStamps(false);
+            closePops();
             onTool(item.id);
           }}
         >
-          <Icon name={item.icon} size={20} />
+          <Icon name={item.icon} size={18} />
           {!horizontal && <span>{item.label}</span>}
         </button>
       ))}
-      {horizontal && (
-        <button type="button" className={tool === "stamp" ? "on" : ""} title="Damga" disabled={!canDraw} onClick={() => onTool("stamp")}>
-          <Icon name="stamp" size={20} />
-        </button>
-      )}
-      <button type="button" title="Geri al" disabled={!canDraw} onClick={onUndo}>
-        <Icon name="undo" size={20} />
+      <button type="button" title="Geri al" aria-label="Geri al" disabled={!canDraw} onClick={onUndo}>
+        <Icon name="undo" size={18} />
         {!horizontal && <span>Geri al</span>}
       </button>
       <button
         type="button"
-        title="Temizle"
+        title="Diğer"
+        aria-label="Diğer"
+        className={more || frozen ? "on" : ""}
         onClick={() => {
-          setClear((v) => !v);
+          setMore((v) => !v);
           setShapes(false);
         }}
       >
-        <Icon name="clear" size={20} />
-        {!horizontal && <span>Temizle</span>}
+        <Icon name="more" size={18} />
+        {!horizontal && <span>Diğer</span>}
       </button>
-      {teacher && !horizontal && (
-        <>
-          <button type="button" className={frozen ? "on" : ""} title="Dondur" onClick={onFreeze}>
-            <Icon name="freeze" size={20} />
-            <span>Dondur</span>
-          </button>
-          <button type="button" className={penOpen ? "on" : ""} title="Kalem izni" onClick={onPenLock}>
-            <Icon name={penOpen ? "unlock" : "lock"} size={20} />
-            <span>Kalem izni</span>
-          </button>
-        </>
+      {teacher && (
+        <button
+          type="button"
+          className={`pen-lock ${penOpen ? "on" : ""}`}
+          title={penOpen ? "Herkes yazabilir" : "Yazma kapalı"}
+          aria-label="Kalem izni"
+          aria-pressed={penOpen}
+          onClick={onPenLock}
+        >
+          <Icon name={penOpen ? "unlock" : "lock"} size={18} />
+          <span>Kalem izni</span>
+        </button>
       )}
       {shapes && (
         <div className="rail-pop" data-pop>
@@ -121,31 +131,36 @@ export function DrawRail({
               ["ellipse", "Daire"],
               ["line", "Çizgi"],
               ["arrow", "Ok"],
-            ] as const
-          ).map(([id, label]) => (
-            <button key={id} type="button" className={tool === id ? "on" : ""} onClick={() => { onTool(id); setShapes(false); }}>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-      {stamps && (
-        <div className="rail-pop" data-pop>
-          {(
-            [
-              ["check", "✓"],
-              ["cross", "✗"],
-              ["star", "★"],
+              ["ruler", "Cetvel"],
             ] as const
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
-              className={stamp === id ? "on" : ""}
+              className={tool === id ? "on" : ""}
+              onClick={() => {
+                onTool(id);
+                setShapes(false);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+          {(
+            [
+              ["check", "Damga ✓"],
+              ["cross", "Damga ✗"],
+              ["star", "Damga ★"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={tool === "stamp" && stamp === id ? "on" : ""}
               onClick={() => {
                 onStamp(id);
                 onTool("stamp");
-                setStamps(false);
+                setShapes(false);
               }}
             >
               {label}
@@ -153,8 +168,8 @@ export function DrawRail({
           ))}
         </div>
       )}
-      {clear && (
-        <div className="rail-pop" data-pop>
+      {more && (
+        <div className="rail-pop more-pop" data-pop>
           {(teacher
             ? ([
                 ["mine", "Çizimlerimi sil"],
@@ -168,12 +183,24 @@ export function DrawRail({
               type="button"
               onClick={() => {
                 onClear(scope);
-                setClear(false);
+                setMore(false);
               }}
             >
               {label}
             </button>
           ))}
+          {teacher && (
+            <button
+              type="button"
+              className={frozen ? "on" : ""}
+              onClick={() => {
+                onFreeze();
+                setMore(false);
+              }}
+            >
+              {frozen ? "Dondurmayı kaldır" : "Dondur"}
+            </button>
+          )}
         </div>
       )}
     </div>

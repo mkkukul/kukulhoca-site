@@ -165,7 +165,7 @@ export function AnnotationCanvas(props: Props) {
           const point = localPoint(event);
           drawing.current = true;
           points.current = [point];
-          props.onCursor(point);
+          if (props.tool !== "eraser") props.onCursor(point);
           if (props.tool === "laser") {
             props.onLaser(point);
             return;
@@ -214,7 +214,7 @@ export function AnnotationCanvas(props: Props) {
         onPointerMove={(event) => {
           if (!props.enabled) return;
           const point = localPoint(event);
-          if (drawing.current) props.onCursor(point);
+          if (drawing.current && props.tool !== "eraser") props.onCursor(point);
           if (!drawing.current) return;
           if (props.tool === "laser") {
             props.onLaser(point);
@@ -246,6 +246,11 @@ export function AnnotationCanvas(props: Props) {
               points: points.current.slice(0, 2500),
             });
           }
+          live.current = null;
+          points.current = [];
+        }}
+        onPointerCancel={() => {
+          drawing.current = false;
           live.current = null;
           points.current = [];
         }}
