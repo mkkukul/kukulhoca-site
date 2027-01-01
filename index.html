@@ -26,6 +26,11 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 <script defer src="/chart-4.4.1.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG"></script>
 <link rel="stylesheet" href="css/v23-app.css?v=23">
+<style>
+#root .v19-kcmd{flex-wrap:wrap!important;overflow-x:visible!important}
+#root .v19-khero .btn.kh-hero-live{background:#ED6720!important;color:#FFFFFF!important;border:1px solid rgba(255,255,255,.35)!important;min-height:44px!important;padding:10px 20px!important;font-size:15.5px!important;font-weight:900!important;border-radius:12px!important;box-shadow:0 6px 16px rgba(237,103,32,.38)!important}
+#root .v19-khero .btn.kh-hero-live:hover{background:#D95A16!important;color:#FFFFFF!important;box-shadow:0 8px 20px rgba(237,103,32,.46)!important}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -326,10 +331,10 @@ async function loadData(){
   try{ D=await API('getData',S.token); applyData(); render(); if(typeof dcSave==='function') dcSave(); if(typeof v12AfterLoad==='function') v12AfterLoad(); if(typeof v21Faz2GecisRun==='function') v21Faz2GecisRun(); }
   finally{ if(hasD){ if(typeof syncPill==='function') syncPill(false); } else setBusy(false); }
 }
-/* v23b: 61lge canlı ders SSO — yalnız Koç ve Öğrenci (veli görmez) */
+/* v23b: b1lge canlı ders SSO — yalnız Koç ve Öğrenci (veli görmez) */
 function sso61lgeBarHTML(){
   if(S.role!=='ogr'||S.parentPreview) return '';
-  return '<div class="sso61lge-bar" style="display:flex;justify-content:flex-end;margin:0 0 12px"><button type="button" class="btn sm" data-action="open61lge" title="61lge canlı ders uygulamasını kendi hesabınla aç">🎥 Canlı Ders (61lge)</button></div>';
+  return '<div class="sso61lge-bar" style="display:flex;justify-content:flex-end;margin:0 0 12px"><button type="button" class="btn sm" data-action="open61lge" title="b1lge canlı ders uygulamasını kendi hesabınla aç">🎥 Canlı Ders</button></div>';
 }
 let SSO61_BUSY=false;
 async function open61lge(){
@@ -341,7 +346,7 @@ async function open61lge(){
   try{
     const res=await API('create61lgeTicket',S.token);
     const url=res&&res.url;
-    if(!url||!/^https:\/\/61lge\.kukulhoca\.com\/auth\/sso\?ticket=[0-9a-f]{64}$/.test(url)) throw new Error('Canlı ders bağlantısı alınamadı, lütfen tekrar dene.');
+    if(!url||!/^https:\/\/(?:61lge|b1lge)\.kukulhoca\.com\/auth\/sso\?ticket=[0-9a-f]{64}$/.test(url)) throw new Error('Canlı ders bağlantısı alınamadı, lütfen tekrar dene.');
     if(w&&!w.closed){ try{ w.opener=null; }catch(_){} w.location.href=url; }
     else window.location.href=url;
   }catch(e){
@@ -904,7 +909,7 @@ function panelHTML(){
   return `${versionBanner()}
     <section class="v19-khero">
       <div><span class="v19-ktag">${lang==='radar'?'📡 TOPOGRAFİK KOMUTA MERKEZİ':'🏛 Koçluk Köşkü'}</span><h1>Hoş Geldin, ${esc(D.coachName||'Koç')} ${typeof bransBadgeHTML==='function'?bransBadgeHTML(null):''}</h1><p>${DAYFULL[TODAY_IDX]}, ${td.getDate()} ${MONTHS[td.getMonth()]} · <b>${act.length}</b> aktif öğrenci · Ortalama haftalık uyum <b>%${avg}</b></p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm kh-hero-pri" data-action="addstu">+ Öğrenci Ekle</button><button class="btn sm kh-hero-sec" data-action="brans21ayar">🏷️ Verdiğim Dersler</button><button class="btn sm kh-hero-sec" data-action="wl18">🎨 Kurum &amp; Yedek</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn kh-hero-live" data-action="open61lge" title="b1lge canlı ders uygulamasını kendi hesabınla aç">🎥 Canlı Ders</button><button class="btn sm kh-hero-pri" data-action="addstu">+ Öğrenci Ekle</button><button class="btn sm kh-hero-sec" data-action="brans21ayar">🏷️ Verdiğim Dersler</button><button class="btn sm kh-hero-sec" data-action="wl18">🎨 Kurum &amp; Yedek</button></div>
     </section>
     <div class="v19-kcmd">
       <button class="btn sm" data-action="prog21ac">✨ Program Oluştur</button>
@@ -915,7 +920,6 @@ function panelHTML(){
       ${typeof newApi14==='function'&&newApi14()?`<button class="btn ghost sm" data-action="nav" data-v="gelir">💳 Gelir Özeti</button>`:''}
       ${safeHref(D.dbUrl)?`<a class="btn ghost sm desk-only" style="text-decoration:none" href="${esc(safeHref(D.dbUrl))}" target="_blank" rel="noopener noreferrer">📊 Tabloyu Aç</a>`:''}
       ${typeof bulkBtn==='function'?bulkBtn():''}
-      <button type="button" class="btn ghost sm" data-action="open61lge" title="61lge canlı ders uygulamasını kendi hesabınla aç">🎥 Canlı Ders (61lge)</button>
     </div>
     ${typeof v18BransBar==='function'?v18BransBar():''}
     <div class="kpis">
@@ -1876,19 +1880,33 @@ function dikkatBirlesikHTML(pool,multi,wa){
     const s=actMap[sid]; if(!s) return null;
     return merged[sid]||(merged[sid]={sid,s,ad:s.ad,chips:[],puan:0,late:(wa||[]).find(x=>x.s.id===sid)?.w?.late||0});
   };
+  const chipText=v=>{
+    if(v==null) return '';
+    if(typeof v==='string'||typeof v==='number') return String(v).trim();
+    if(typeof v==='object'){
+      const raw=v.etiket??v.m??v.mesaj??v.sebep??v.metin??v.text??v.label??'';
+      return (typeof raw==='string'||typeof raw==='number')?String(raw).trim():'';
+    }
+    return '';
+  };
   // 1) Sunucu riskListe (v21c) veya yerel v18IsKopma
   const srvList=(D&&D.v21&&Array.isArray(D.v21.riskListe))?D.v21.riskListe:[];
   if(srvList.length){
     srvList.forEach(item=>{
       const m=ensure(item.sid); if(!m) return;
       (item.riskler||[]).forEach(r=>{
-        m.chips.push({etiket:r.etiket,renk:r.renk||'orange',sebep:r.sebep||r.etiket,kod:r.kod||''});
-        m.puan+=15+(r.renk==='red'?5:0);
+        const et=chipText(r&&typeof r==='object'?(r.etiket??r):r);
+        if(!et) return;
+        const sb=chipText(r&&typeof r==='object'?(r.sebep??r.m??r.mesaj??r.etiket):r)||et;
+        const renk=(r&&typeof r==='object'&&typeof r.renk==='string'&&r.renk.trim())?r.renk.trim():'orange';
+        const kod=(r&&typeof r==='object'&&typeof r.kod==='string')?r.kod:'';
+        m.chips.push({etiket:et,renk,sebep:sb,kod});
+        m.puan+=15+(renk==='red'?5:0);
       });
     });
   }else{
     (wa||[]).forEach(x=>{
-      const seb=typeof v18IsKopma==='function'?v18IsKopma(x.s,x.w):null;
+      const seb=chipText(typeof v18IsKopma==='function'?v18IsKopma(x.s,x.w):null);
       if(!seb) return;
       const m=ensure(x.s.id); if(!m) return;
       m.chips.push({etiket:'🚨 '+seb,renk:'red',sebep:seb,kod:''});
@@ -1899,9 +1917,13 @@ function dikkatBirlesikHTML(pool,multi,wa){
   (Array.isArray(D&&D.dikkat)?D.dikkat:[]).forEach(x=>{
     const m=ensure(x.sid); if(!m) return;
     (x.nedenler||[]).forEach(nd=>{
-      const txt=String(nd||'').trim();
-      if(txt&&!m.chips.some(c=>c.etiket===txt||c.sebep===txt)){
-        m.chips.push({etiket:txt,renk:'orange',sebep:txt,kod:''});
+      const txt=chipText(nd);
+      if(!txt) return;
+      const ic=(nd&&typeof nd==='object'&&nd.k&&DK_IC[nd.k])?(DK_IC[nd.k]+' '):'';
+      const etiket=ic+txt;
+      const renk=(nd&&typeof nd==='object'&&typeof nd.renk==='string'&&nd.renk.trim())?nd.renk.trim():(nd&&nd.k==='geciken'?'red':'orange');
+      if(!m.chips.some(c=>c.etiket===etiket||c.etiket===txt||c.sebep===txt)){
+        m.chips.push({etiket,renk,sebep:txt,kod:''});
         m.puan+=8;
       }
     });
