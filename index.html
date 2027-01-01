@@ -3228,7 +3228,7 @@ function dcGet(){
 function dcShow(u,token){
   const o=dcGet(); if(!o) return false;
   if(token?o.tk!==tkH(token):(!u||o.u!==u)) return false;
-  try{ D=o.d; applyData(); S.dcStale=true; render(); return true; }catch(e){ D=null; return false; }
+  try{ D=o.d; applyData(); S.dcStale=true; render(); return true; }catch(e){ D=null; S.role=null; S.sid=null; S.dcStale=false; STUDENTS=[]; return false; }
 }
 function syncPill(on){ let el=$('#syncpill'); if(on&&!el){el=document.createElement('div');el.id='syncpill';el.className='syncpill';el.textContent='↻ Güncelleniyor…';document.body.appendChild(el)} if(!on&&el) el.remove(); }
 const dcSafe=()=>!document.querySelector('#layer .ov')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
@@ -6470,13 +6470,16 @@ document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}
 });
 
-/* ---------- başlangıç ---------- */
-(function init(){
+/* ---------- başlangıç (v23c: tüm <script> blokları yüklendikten sonra khBootInit() ile çalışır) ---------- */
+let __khBootDone=false;
+function khBootInit(){
+  if(__khBootDone) return;
+  __khBootDone=true;
   /* v12: aynı oturumda (sayfa yenilendi / uygulama yeniden açıldı) son veri anında gösterilir, arkada sessizce yenilenir */
   if(S.token&&typeof dcShow==='function'&&dcShow(store.get('kh_u')||'',S.token)){ dcRefresh(); }
   else { render(); if(S.token){ loadData().catch(e=>{ if(isNetErr(e)){ netRetryBox(); return; } store.del('kh_token');S.token=null;S.role=null;render()}); } }
   setInterval(()=>{ if(S.role&&!document.querySelector('.ov')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) render(); },5*60*1000);
-})();
+}
 
 /* =====================================================================
    v18 Paket 1 — Sol menü gizle/aç, hızlı hücre girişi, tablet çizim,
@@ -9773,6 +9776,7 @@ v20StartHedefRotator();
     };
   }
 })();
+if(typeof khBootInit==='function') khBootInit();
 
 </script>
 </body>
