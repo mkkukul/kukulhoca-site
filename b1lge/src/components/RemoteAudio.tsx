@@ -19,7 +19,11 @@ export function RemoteAudio({
     el.volume = 1;
     if (!stream || stream.getAudioTracks().length === 0) return;
     let cancelled = false;
+    const tracks = stream.getAudioTracks();
+    for (const track of tracks) track.enabled = true;
     const play = () => {
+      if (cancelled) return;
+      el.muted = false;
       void el.play().catch(() => {
         if (!cancelled) onBlocked();
       });
@@ -27,10 +31,12 @@ export function RemoteAudio({
     play();
     el.addEventListener("loadedmetadata", play);
     el.addEventListener("canplay", play);
+    for (const track of tracks) track.addEventListener("unmute", play);
     return () => {
       cancelled = true;
       el.removeEventListener("loadedmetadata", play);
       el.removeEventListener("canplay", play);
+      for (const track of tracks) track.removeEventListener("unmute", play);
     };
   }, [stream, onBlocked]);
 
