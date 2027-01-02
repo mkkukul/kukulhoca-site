@@ -31,10 +31,15 @@ export async function GET(request: Request) {
   if (!sfuReady()) {
     return Response.json({ iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }], demo: true, turn: false });
   }
-  const servers = await iceServers();
-  const turnReady = servers.some((server) => {
-    const urls = Array.isArray(server.urls) ? server.urls : [server.urls];
-    return urls.some((url) => String(url).startsWith("turn:") || String(url).startsWith("turns:"));
-  });
-  return Response.json({ iceServers: servers, demo: false, turn: turn && turnReady }, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const servers = await iceServers();
+    const turnReady = servers.some((server) => {
+      const urls = Array.isArray(server.urls) ? server.urls : [server.urls];
+      return urls.some((url) => String(url).startsWith("turn:") || String(url).startsWith("turns:"));
+    });
+    return Response.json({ iceServers: servers, demo: false, turn: turn && turnReady }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Bağlantı sunucuları alınamadı.";
+    return Response.json({ error: message }, { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
 }

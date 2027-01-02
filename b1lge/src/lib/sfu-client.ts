@@ -14,20 +14,53 @@ export type RemoteMedia = {
   stream: MediaStream;
 };
 
-async function proxy(roomId: string, path: string, method: string, payload?: unknown): Promise<ProxyResult> {
+export type SfuHttp = { status: number; error: string; path: string };
+
+let lastHttp: SfuHttp = { status: 0, error: "", path: "" };
+
+export function lastSfuHttp(): SfuHttp {
+  return { ...lastHttp };
+}
+
+export function noteSfuHttp(status: number, error: string, path: string) {
+  lastHttp = { status, error, path };
+}
+
+async function proxy(roomId: string, path: string, method: string, payload?: unknown, allowTrackErrors = false): Promise<ProxyResult> {
   const res = await fetch("/api/realtime/proxy", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ roomId, path, method, payload }),
   });
-  const data = (await res.json()) as ProxyResult & { errorCode?: string };
-  const trackError = data.tracks?.find((track) => track.errorCode);
-  if (!res.ok || data.errorCode || trackError) {
-    const err = new Error(data.error || data.errorDescription || trackError?.errorCode || "SFU isteği başarısız.") as Error & { code?: string };
-    err.code = data.code || data.errorCode || trackError?.errorCode;
+  const data = (await res.json().catch(() => ({}))) as ProxyResult & { errorCode?: string };
+  const trackError = allowTrackErrors ? undefined : data.tracks?.find((track) => track.errorCode);
+  const failed = !res.ok || Boolean(data.errorCode) || Boolean(trackError);
+  noteSfuHttp(
+    res.status,
+    failed ? data.error || data.errorDescription || data.errorCode || trackError?.errorCode || "SFU isteği başarısız." : "",
+    path,
+  );
+  if (failed) {
+    const err = new Error(data.error || data.errorDescription || trackError?.errorCode || "SFU isteği başarısız.") as Error & {
+      code?: string;
+      status?: number;
+    };
+    err.code = data.code || data.errorCode || trackError?.errorCode || (res.status === 410 ? "session_error" : undefined);
+    err.status = res.status;
     throw err;
   }
   return data;
+}
+
+function localDescription(pc: RTCPeerConnection) {
+  const local = pc.localDescription;
+  if (!local?.sdp) throw new Error("Yerel medya açıklaması hazır değil.");
+  return { type: local.type, sdp: local.sdp };
+}
+
+function candidateCount(pc: RTCPeerConnection) {
+  const sdp = pc.localDescription?.sdp || "";
+  return (sdp.match(/^a=candidate:/gm) || []).length;
 }
 
 function hasRelayCandidate(pc: RTCPeerConnection) {
@@ -36,21 +69,60 @@ function hasRelayCandidate(pc: RTCPeerConnection) {
 }
 
 async function waitForIce(pc: RTCPeerConnection, needRelay = false) {
-  const ready = () => pc.iceGatheringState === "complete" || (needRelay && hasRelayCandidate(pc));
-  if (ready()) return;
-  await new Promise<void>((resolve) => {
-    const finish = () => {
+  const started = Date.now();
+  let lastCandidate = Date.now();
+  const enough = () => {
+    if (pc.iceGatheringState === "complete") return true;
+    if (candidateCount(pc) === 0) return false;
+    if (needRelay && !hasRelayCandidate(pc)) return false;
+    return Date.now() - lastCandidate >= 300 && Date.now() - started >= 250;
+  };
+  if (!enough()) {
+    await new Promise<void>((resolve) => {
+      const finish = () => {
+        clearTimeout(timer);
+        clearInterval(idle);
+        pc.removeEventListener("icegatheringstatechange", check);
+        pc.removeEventListener("icecandidate", onCandidate);
+        resolve();
+      };
+      const check = () => {
+        if (enough()) finish();
+      };
+      const onCandidate = (event: RTCPeerConnectionIceEvent) => {
+        if (event.candidate) lastCandidate = Date.now();
+        check();
+      };
+      const timer = setTimeout(finish, needRelay ? 5000 : 2800);
+      const idle = setInterval(check, 100);
+      pc.addEventListener("icegatheringstatechange", check);
+      pc.addEventListener("icecandidate", onCandidate);
+    });
+  }
+  if (needRelay && !hasRelayCandidate(pc)) throw new Error("TURN adayı toplanamadı.");
+  if (candidateCount(pc) === 0) throw new Error("ICE adayı toplanamadı.");
+}
+
+async function waitForConnected(pc: RTCPeerConnection, ms: number) {
+  if (pc.connectionState === "connected") return;
+  if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+    throw new Error("Medya bağlantısı kurulamadı.");
+  }
+  await new Promise<void>((resolve, reject) => {
+    const finish = (error?: Error) => {
       clearTimeout(timer);
-      pc.removeEventListener("icegatheringstatechange", check);
-      pc.removeEventListener("icecandidate", check);
-      resolve();
+      pc.removeEventListener("connectionstatechange", check);
+      if (error) reject(error);
+      else resolve();
     };
     const check = () => {
-      if (ready()) finish();
+      if (pc.connectionState === "connected") finish();
+      else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        finish(new Error("Medya bağlantısı kurulamadı."));
+      }
     };
-    const timer = setTimeout(finish, needRelay ? 8000 : 5000);
-    pc.addEventListener("icegatheringstatechange", check);
-    pc.addEventListener("icecandidate", check);
+    const timer = setTimeout(() => finish(new Error("Medya bağlantısı zaman aşımına uğradı.")), ms);
+    pc.addEventListener("connectionstatechange", check);
   });
 }
 
@@ -92,6 +164,7 @@ export class RoomConnection {
       return;
     }
     const key = this.remoteKey(meta.sessionId, meta.trackName);
+    event.track.enabled = true;
     const stream = new MediaStream([event.track]);
     this.remotes.set(key, {
       sessionId: meta.sessionId,
@@ -146,21 +219,15 @@ export class RoomConnection {
     this.screenMids = [];
     this.unmatched = [];
 
-    const sessionRes = await fetch("/api/realtime/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ roomId: options.roomId }),
-    });
-    const sessionData = (await sessionRes.json()) as { sessionId?: string; error?: string };
-    if (!sessionRes.ok || !sessionData.sessionId) throw new Error(sessionData.error || "Oturum açılamadı.");
-    if (gen !== this.gen) throw new Error("Bağlantı yenilendi.");
+    if (!Array.isArray(options.iceServers) || options.iceServers.length === 0) {
+      throw new Error("ICE sunucuları alınamadı.");
+    }
 
     const pc = new RTCPeerConnection({
       iceServers: options.iceServers,
       iceTransportPolicy: options.iceTransportPolicy || "all",
     });
     this.pc = pc;
-    this.sessionId = sessionData.sessionId;
     pc.addEventListener("connectionstatechange", () => this.onState(pc.connectionState));
     pc.addEventListener("track", (event) => this.attachRemote(event));
 
@@ -192,6 +259,17 @@ export class RoomConnection {
         throw new Error("Bağlantı yenilendi.");
       }
 
+      const sessionRes = await fetch("/api/realtime/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomId: options.roomId }),
+      });
+      const sessionData = (await sessionRes.json().catch(() => ({}))) as { sessionId?: string; error?: string };
+      noteSfuHttp(sessionRes.status, sessionRes.ok && sessionData.sessionId ? "" : sessionData.error || "Oturum açılamadı.", "/api/realtime/session");
+      if (!sessionRes.ok || !sessionData.sessionId) throw new Error(sessionData.error || "Oturum açılamadı.");
+      if (gen !== this.gen) throw new Error("Bağlantı yenilendi.");
+      this.sessionId = sessionData.sessionId;
+
       const payloadTracks = pc
         .getTransceivers()
         .filter((item) => this.midKey(item.mid) && item.sender.track)
@@ -203,16 +281,16 @@ export class RoomConnection {
 
       if (payloadTracks.length > 0) {
         const answer = await proxy(options.roomId, `/sessions/${sessionData.sessionId}/tracks/new`, "POST", {
-          sessionDescription: pc.localDescription,
+          sessionDescription: localDescription(pc),
           tracks: payloadTracks,
         });
         if (gen !== this.gen) {
           pc.close();
           throw new Error("Bağlantı yenilendi.");
         }
-        if (answer.sessionDescription) {
-          await pc.setRemoteDescription(answer.sessionDescription as RTCSessionDescriptionInit);
-        }
+        if (!answer.sessionDescription) throw new Error("SFU yanıtı eksik.");
+        await pc.setRemoteDescription(answer.sessionDescription as RTCSessionDescriptionInit);
+        await waitForConnected(pc, 10000);
       }
     });
 
@@ -289,7 +367,7 @@ export class RoomConnection {
       if (payloadTracks.length === 0) return { ...this.published };
 
       const answer = await proxy(this.roomId, `/sessions/${sessionId}/tracks/new`, "POST", {
-        sessionDescription: pc.localDescription,
+        sessionDescription: localDescription(pc),
         tracks: payloadTracks,
       });
       if (answer.sessionDescription) {
@@ -316,20 +394,32 @@ export class RoomConnection {
     try {
       await this.enqueue(async () => {
         if (this.pc !== pc || this.sessionId !== sessionId) throw new Error("Bağlantı yenilendi.");
-        const offer = await proxy(this.roomId, `/sessions/${sessionId}/tracks/new`, "POST", {
-          tracks: fresh.map((item) => ({
-            location: "remote",
-            sessionId: item.sessionId,
-            trackName: item.trackName,
-          })),
-        });
+        const offer = await proxy(
+          this.roomId,
+          `/sessions/${sessionId}/tracks/new`,
+          "POST",
+          {
+            tracks: fresh.map((item) => ({
+              location: "remote",
+              sessionId: item.sessionId,
+              trackName: item.trackName,
+            })),
+          },
+          true,
+        );
         const returned = offer.tracks || [];
+        const failedNames: string[] = [];
         returned.forEach((track, index) => {
+          if (track.errorCode) {
+            failedNames.push(track.trackName || fresh[index]?.trackName || track.errorCode);
+            return;
+          }
           const mid = this.midKey(track.mid);
           if (!mid) return;
-          const fallback = fresh[index];
-          const match =
-            fresh.find((item) => item.trackName === track.trackName && (!track.sessionId || item.sessionId === track.sessionId)) || fallback;
+          const named = track.trackName
+            ? fresh.find((item) => item.trackName === track.trackName && (!track.sessionId || item.sessionId === track.sessionId))
+            : undefined;
+          const match = named || (!track.trackName && returned.every((item) => !item.trackName) ? fresh[index] : undefined);
           if (!match) return;
           this.pending.set(mid, {
             sessionId: match.sessionId,
@@ -337,20 +427,46 @@ export class RoomConnection {
           });
         });
         this.flushUnmatched();
-        if (!offer.sessionDescription) return;
-        await pc.setRemoteDescription(offer.sessionDescription as RTCSessionDescriptionInit);
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        await waitForIce(pc, pc.getConfiguration().iceTransportPolicy === "relay");
-        await proxy(this.roomId, `/sessions/${sessionId}/renegotiate`, "PUT", {
-          sessionDescription: pc.localDescription,
-        });
+        if (offer.sessionDescription) {
+          await pc.setRemoteDescription(offer.sessionDescription as RTCSessionDescriptionInit);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await waitForIce(pc, pc.getConfiguration().iceTransportPolicy === "relay");
+          await proxy(this.roomId, `/sessions/${sessionId}/renegotiate`, "PUT", {
+            sessionDescription: localDescription(pc),
+          });
+          if (pc.connectionState !== "connected") await waitForConnected(pc, 12000);
+        }
+        const deadline = Date.now() + 2500;
+        while (Date.now() < deadline) {
+          this.flushUnmatched();
+          const missing = fresh.filter((item) => !this.remotes.has(this.remoteKey(item.sessionId, item.trackName)));
+          if (missing.length === 0) break;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
         this.flushUnmatched();
+        const missing = fresh.filter((item) => !this.remotes.has(this.remoteKey(item.sessionId, item.trackName)));
+        if (missing.length > 0 || failedNames.length > 0) {
+          const names = missing.map((item) => item.trackName).join(", ") || failedNames.join(", ");
+          throw new Error(`Uzak medya bekleniyor: ${names}`);
+        }
       });
     } catch (err) {
-      for (const item of fresh) this.subscribed.delete(this.remoteKey(item.sessionId, item.trackName));
+      for (const item of fresh) {
+        const key = this.remoteKey(item.sessionId, item.trackName);
+        if (!this.remotes.has(key)) this.subscribed.delete(key);
+      }
       throw err;
     }
+  }
+
+  missingRemotes(remote: { sessionId: string; trackName: string }[]) {
+    return remote.filter((item) => {
+      if (!this.sessionId || item.sessionId === this.sessionId) return false;
+      const key = this.remoteKey(item.sessionId, item.trackName);
+      const current = this.remotes.get(key);
+      return !current || current.track.readyState === "ended";
+    });
   }
 
   async replaceLocal(kind: "camera" | "mic", track: MediaStreamTrack | null) {
@@ -398,6 +514,49 @@ export class RoomConnection {
         /* encoder may reject until negotiated */
       }
     }
+  }
+
+  async debugSnapshot(): Promise<{
+    sessionId: string;
+    connectionState: string;
+    iceConnectionState: string;
+    iceGatheringState: string;
+    policy: string;
+    pair: string;
+    pushed: string[];
+    pulled: string[];
+    http: SfuHttp;
+  }> {
+    const pc = this.pc;
+    let pair = "";
+    if (pc) {
+      const stats = await pc.getStats();
+      const byId = new Map<string, RTCStats & { candidateType?: string; protocol?: string }>();
+      stats.forEach((report) => byId.set(report.id, report as RTCStats & { candidateType?: string; protocol?: string }));
+      stats.forEach((report) => {
+        const row = report as RTCStats & {
+          state?: string;
+          nominated?: boolean;
+          localCandidateId?: string;
+          remoteCandidateId?: string;
+        };
+        if (row.type !== "candidate-pair" || (row.state !== "succeeded" && !row.nominated)) return;
+        const local = row.localCandidateId ? byId.get(row.localCandidateId) : undefined;
+        const remote = row.remoteCandidateId ? byId.get(row.remoteCandidateId) : undefined;
+        pair = `${local?.candidateType || "?"}/${remote?.candidateType || "?"} ${local?.protocol || ""}`.trim();
+      });
+    }
+    return {
+      sessionId: this.sessionId || "",
+      connectionState: pc?.connectionState || "closed",
+      iceConnectionState: pc?.iceConnectionState || "closed",
+      iceGatheringState: pc?.iceGatheringState || "new",
+      policy: pc?.getConfiguration().iceTransportPolicy || "",
+      pair,
+      pushed: Object.keys(this.published),
+      pulled: [...this.remotes.values()].map((item) => item.trackName),
+      http: lastSfuHttp(),
+    };
   }
 
   async quality(): Promise<{ loss: number; rtt: number }> {
@@ -485,6 +644,6 @@ export async function subscribeTracks(options: {
   await options.pc.setLocalDescription(answer);
   await waitForIce(options.pc);
   await proxy(options.roomId, `/sessions/${options.sessionId}/renegotiate`, "PUT", {
-    sessionDescription: options.pc.localDescription,
+    sessionDescription: localDescription(options.pc),
   });
 }
