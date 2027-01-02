@@ -10,7 +10,7 @@ import { playAllRemoteAudio, RemoteAudio } from "@/components/RemoteAudio";
 import { enableAiNoise, micLevel, unlockAudio, type NoiseHandle } from "@/lib/audio";
 import { enableBackgroundBlur, type BlurHandle } from "@/lib/blur";
 import { speechSupported, startTurkishCaptions } from "@/lib/captions";
-import { RoomConnection } from "@/lib/sfu-client";
+import { noteSfuHttp, RoomConnection } from "@/lib/sfu-client";
 import type { Choice, Participant, PresenterLayout, QuestionKind, RoomPublic, ViewMode } from "@/lib/types";
 
 async function captureDisplay() {
@@ -207,9 +207,13 @@ export function Meeting({
   const [mediaReady, setMediaReady] = useState(0);
   const [subTick, setSubTick] = useState(0);
   const [mediaNotice, setMediaNotice] = useState("");
+  const [debugOn, setDebugOn] = useState(false);
+  const [debugText, setDebugText] = useState("");
   const connRef = useRef<RoomConnection | null>(null);
   const screenRef = useRef<MediaStream | null>(null);
   const icePolicy = useRef<RTCIceTransportPolicy>("all");
+  const iceTurn = useRef(false);
+  const mediaLive = useRef(false);
   const publishStream = useRef<MediaStream | null>(localStream);
   const blurRef = useRef<BlurHandle | null>(null);
   const noiseRef = useRef<NoiseHandle | null>(null);
@@ -328,11 +332,16 @@ export function Meeting({
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("keydown", onKey);
+    const resumeSound = () => {
+      void unlockAudio().then(() => playAllRemoteAudio());
+    };
     window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("pointerdown", resumeSound);
     return () => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("pointerdown", resumeSound);
     };
   }, []);
 
@@ -418,11 +427,51 @@ export function Meeting({
   }, [localStream]);
 
   useEffect(() => {
+    setDebugOn(new URLSearchParams(window.location.search).get("debug") === "1");
+  }, []);
+
+  useEffect(() => {
+    if (!debugOn || room.demo) return;
+    let stop = false;
+    const tick = () => {
+      const conn = connRef.current;
+      if (!conn) {
+        setDebugText("bağlantı yok");
+        return;
+      }
+      void conn.debugSnapshot().then((snap) => {
+        if (stop) return;
+        setDebugText(
+          [
+            `session ${snap.sessionId || "-"}`,
+            `pc ${snap.connectionState}`,
+            `ice ${snap.iceConnectionState}`,
+            `gather ${snap.iceGatheringState}`,
+            `policy ${snap.policy || icePolicy.current}`,
+            `pair ${snap.pair || "-"}`,
+            `turn ${iceTurn.current ? "yes" : "no"}`,
+            `push ${snap.pushed.join(",") || "-"}`,
+            `pull ${snap.pulled.join(",") || "-"}`,
+            `http ${snap.http.status || "-"} ${snap.http.path || ""} ${snap.http.error || ""}`.trim(),
+          ].join("\n"),
+        );
+      });
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+    };
+  }, [debugOn, room.demo, mediaGen, remoteTick]);
+
+  useEffect(() => {
     if (room.demo) return;
     let cancelled = false;
     const conn = new RoomConnection();
     connRef.current = conn;
     conn.onChange = () => setRemoteTick((n) => n + 1);
+    mediaLive.current = false;
     conn.onState = (state) => {
       if (state === "connected") {
         setMediaNotice("");
@@ -430,46 +479,58 @@ export function Meeting({
       }
       if (state !== "failed") return;
       setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
-      if (icePolicy.current === "relay") return;
-      icePolicy.current = "relay";
-      window.setTimeout(() => setMediaGen((n) => n + 1), 800);
+      if (mediaLive.current) {
+        mediaLive.current = false;
+        window.setTimeout(() => setMediaGen((n) => n + 1), 800);
+      }
     };
-    let watch = 0;
+    async function readIce() {
+      const iceRes = await fetch(`/api/realtime/ice?roomId=${encodeURIComponent(roomId)}`);
+      const ice = (await iceRes.json().catch(() => ({}))) as { iceServers?: RTCIceServer[]; turn?: boolean; error?: string };
+      noteSfuHttp(iceRes.status, iceRes.ok ? "" : ice.error || "ICE alınamadı.", "/api/realtime/ice");
+      if (!iceRes.ok || !Array.isArray(ice.iceServers) || ice.iceServers.length === 0) {
+        throw new Error(ice.error || "ICE sunucuları alınamadı.");
+      }
+      iceTurn.current = Boolean(ice.turn);
+      return ice.iceServers;
+    }
     async function start() {
-      try {
-        const ice = (await fetch(`/api/realtime/ice?roomId=${encodeURIComponent(roomId)}`).then((res) => res.json())) as {
-          iceServers: RTCIceServer[];
-        };
-        if (cancelled) return;
-        let tracks = await conn.connect({
-          roomId,
-          stream: publishStream.current,
-          iceServers: ice.iceServers,
-          iceTransportPolicy: icePolicy.current,
-        });
-        if (cancelled) return;
-        if (screenRef.current) tracks = await conn.setScreen(screenRef.current);
-        if (cancelled) return;
-        await act({ type: "tracks", sessionId: conn.sessionId, tracks });
-        if (!cancelled) setMediaReady((n) => n + 1);
-        watch = window.setTimeout(() => {
-          if (cancelled || conn.pc?.connectionState === "connected") return;
+      let lastError = "";
+      for (let attempt = 0; !cancelled; attempt += 1) {
+        icePolicy.current = attempt === 0 ? "all" : "relay";
+        try {
+          const iceServers = await readIce();
+          if (cancelled) return;
+          let tracks = await conn.connect({
+            roomId,
+            stream: publishStream.current,
+            iceServers,
+            iceTransportPolicy: icePolicy.current,
+          });
+          if (cancelled) return;
+          if (screenRef.current) tracks = await conn.setScreen(screenRef.current);
+          if (cancelled) return;
+          if (!conn.sessionId) throw new Error("Oturum açılamadı.");
+          await act({ type: "tracks", sessionId: conn.sessionId, tracks });
+          if (!cancelled) {
+            mediaLive.current = true;
+            setMediaNotice("");
+            setMediaReady((n) => n + 1);
+          }
+          return;
+        } catch (err) {
+          lastError = err instanceof Error ? err.message : "Canlı medya bağlanamadı.";
+          if (cancelled) return;
           setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
-          if (icePolicy.current === "relay") return;
-          icePolicy.current = "relay";
-          setMediaGen((n) => n + 1);
-        }, 10000);
-      } catch (err) {
-        if (!cancelled) {
-          setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
-          setToast(err instanceof Error ? err.message : "Canlı medya bağlanamadı.");
+          if (attempt === 2) setToast(lastError);
+          await new Promise((resolve) => window.setTimeout(resolve, attempt < 2 ? 280 : 6000));
         }
       }
     }
     void start();
     return () => {
       cancelled = true;
-      window.clearTimeout(watch);
+      mediaLive.current = false;
       conn.close();
       if (connRef.current === conn) connRef.current = null;
     };
@@ -487,7 +548,13 @@ export function Meeting({
         await act({ type: "tracks", sessionId: conn.sessionId, tracks });
       })
       .catch((err: unknown) => {
-        if (!cancelled) setToast(err instanceof Error ? err.message : "Ekran paylaşımı iletilemedi.");
+        if (!cancelled) {
+          setToast(err instanceof Error ? err.message : "Ekran paylaşımı iletilemedi.");
+          const status = (err as { status?: number }).status;
+          if (status === 410 || conn.pc?.connectionState === "failed" || conn.pc?.connectionState === "closed") {
+            setMediaGen((n) => n + 1);
+          }
+        }
       });
     return () => {
       cancelled = true;
@@ -504,10 +571,32 @@ export function Meeting({
         return names.map((trackName) => ({ sessionId: p.publishSessionId as string, trackName }));
       });
     void conn.subscribe(remotes).catch((err: unknown) => {
-      setToast(err instanceof Error ? err.message : "Uzak görüntü alınamadı.");
-      window.setTimeout(() => setSubTick((n) => n + 1), 1200);
+      const status = (err as { status?: number }).status;
+      if (status === 410 || conn.pc?.connectionState === "failed" || conn.pc?.connectionState === "closed") {
+        setToast(err instanceof Error ? err.message : "Uzak görüntü alınamadı.");
+        setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
+        setMediaGen((n) => n + 1);
+        return;
+      }
+      window.setTimeout(() => setSubTick((n) => n + 1), 350);
     });
   }, [room.participants, room.demo, you.id, remoteTick, mediaReady, subTick]);
+
+  useEffect(() => {
+    if (!mediaReady || room.demo) return;
+    const timer = window.setInterval(() => {
+      const conn = connRef.current;
+      if (!conn?.sessionId) return;
+      const remotes = roomRef.current.participants
+        .filter((p) => p.id !== you.id && p.publishSessionId && p.admitted)
+        .flatMap((p) => {
+          const names = [p.tracks.camera, p.tracks.mic, p.tracks.screen, p.tracks.screenAudio].filter(Boolean) as string[];
+          return names.map((trackName) => ({ sessionId: p.publishSessionId as string, trackName }));
+        });
+      if (conn.missingRemotes(remotes).length > 0) setSubTick((n) => n + 1);
+    }, 700);
+    return () => window.clearInterval(timer);
+  }, [mediaReady, room.demo, you.id]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -1576,6 +1665,12 @@ export function Meeting({
             Sesi aç
           </button>
         </div>
+      )}
+
+      {debugOn && (
+        <pre className="media-debug" aria-label="Medya hata ayıklama">
+          {debugText || "debug"}
+        </pre>
       )}
 
       {toast && (

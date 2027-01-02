@@ -59,6 +59,13 @@ function withTurnTls(servers: RTCIceServer[]): RTCIceServer[] {
   });
 }
 
+function hasTurn(servers: RTCIceServer[]): boolean {
+  return servers.some((server) => {
+    const urls = Array.isArray(server.urls) ? server.urls : [server.urls];
+    return urls.some((url) => String(url).startsWith("turn:") || String(url).startsWith("turns:"));
+  });
+}
+
 export async function iceServers(): Promise<RTCIceServer[]> {
   const fallback: RTCIceServer[] = [
     { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:443"] },
@@ -66,20 +73,26 @@ export async function iceServers(): Promise<RTCIceServer[]> {
   const keyId = process.env.CLOUDFLARE_TURN_KEY_ID;
   const token = process.env.CLOUDFLARE_TURN_KEY_API_TOKEN;
   if (!keyId || !token) return fallback;
-  try {
-    const res = await fetch(`${API}/turn/keys/${keyId}/credentials/generate-ice-servers`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ ttl: 3600 }),
-    });
-    if (!res.ok) return fallback;
-    const data = (await res.json()) as { iceServers?: RTCIceServer[] | RTCIceServer };
-    const servers = Array.isArray(data.iceServers) ? data.iceServers : data.iceServers ? [data.iceServers] : [];
-    return withTurnTls(servers.length ? servers : fallback);
-  } catch {
-    return fallback;
+  let lastStatus = 0;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch(`${API}/turn/keys/${keyId}/credentials/generate-ice-servers`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ttl: 3600 }),
+      });
+      lastStatus = res.status;
+      if (!res.ok) continue;
+      const data = (await res.json()) as { iceServers?: RTCIceServer[] | RTCIceServer };
+      const servers = Array.isArray(data.iceServers) ? data.iceServers : data.iceServers ? [data.iceServers] : [];
+      const ready = withTurnTls(servers);
+      if (hasTurn(ready)) return ready;
+    } catch {
+      lastStatus = 0;
+    }
   }
+  throw new Error(lastStatus ? `TURN sunucuları alınamadı (${lastStatus}).` : "TURN sunucuları alınamadı.");
 }
