@@ -639,6 +639,13 @@ button:disabled { opacity: 0.55; cursor: default; }
   font-size: 12px;
   font-weight: 800;
 }
+.banner.media-notice {
+  top: 44px;
+  background: #7a1f1f;
+  max-width: min(92vw, 520px);
+  text-align: center;
+  white-space: normal;
+}
 .captions {
   position: absolute;
   left: 50%;

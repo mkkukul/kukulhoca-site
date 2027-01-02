@@ -37,6 +37,28 @@ export async function sfuProxy(path: string, method: string, body?: unknown): Pr
   });
 }
 
+const TURN_URLS = [
+  "turn:turn.cloudflare.com:3478?transport=udp",
+  "turn:turn.cloudflare.com:3478?transport=tcp",
+  "turns:turn.cloudflare.com:5349?transport=tcp",
+  "turn:turn.cloudflare.com:443?transport=udp",
+  "turn:turn.cloudflare.com:80?transport=tcp",
+  "turns:turn.cloudflare.com:443?transport=tcp",
+];
+
+function withTurnTls(servers: RTCIceServer[]): RTCIceServer[] {
+  return servers.map((server) => {
+    if (!server.username || !server.credential) return server;
+    const urls = Array.isArray(server.urls) ? server.urls.map(String) : [String(server.urls)];
+    if (!urls.some((url) => url.startsWith("turn:") || url.startsWith("turns:"))) return server;
+    const merged = [...urls];
+    for (const url of TURN_URLS) {
+      if (!merged.includes(url)) merged.push(url);
+    }
+    return { ...server, urls: merged };
+  });
+}
+
 export async function iceServers(): Promise<RTCIceServer[]> {
   const fallback: RTCIceServer[] = [
     { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:443"] },
@@ -54,8 +76,9 @@ export async function iceServers(): Promise<RTCIceServer[]> {
       body: JSON.stringify({ ttl: 3600 }),
     });
     if (!res.ok) return fallback;
-    const data = (await res.json()) as { iceServers?: RTCIceServer[] };
-    return data.iceServers?.length ? data.iceServers : fallback;
+    const data = (await res.json()) as { iceServers?: RTCIceServer[] | RTCIceServer };
+    const servers = Array.isArray(data.iceServers) ? data.iceServers : data.iceServers ? [data.iceServers] : [];
+    return withTurnTls(servers.length ? servers : fallback);
   } catch {
     return fallback;
   }

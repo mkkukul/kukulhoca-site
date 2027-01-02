@@ -13,6 +13,24 @@ import { speechSupported, startTurkishCaptions } from "@/lib/captions";
 import { RoomConnection } from "@/lib/sfu-client";
 import type { Choice, Participant, PresenterLayout, QuestionKind, RoomPublic, ViewMode } from "@/lib/types";
 
+async function captureDisplay() {
+  const attempts: DisplayMediaStreamOptions[] = [
+    { video: true, audio: true },
+    { video: true, audio: false },
+    { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 15 } }, audio: false },
+  ];
+  let lastError: unknown;
+  for (const options of attempts) {
+    try {
+      return await navigator.mediaDevices.getDisplayMedia(options);
+    } catch (err) {
+      lastError = err;
+      if (err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "AbortError")) throw err;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Ekran paylaşımı başlatılamadı.");
+}
+
 async function postAction(roomId: string, body: Record<string, unknown>) {
   const res = await fetch(`/api/rooms/${roomId}/action`, {
     method: "POST",
@@ -54,14 +72,14 @@ function Tile({
   self: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const showVideo = Boolean(stream && stream.getVideoTracks().length > 0 && !person.cameraOff);
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    if (!video || !showVideo) return;
     video.srcObject = stream;
     video.muted = true;
     void video.play().catch(() => undefined);
-  }, [stream]);
-  const showVideo = Boolean(stream && stream.getVideoTracks().length > 0 && !person.cameraOff);
+  }, [stream, showVideo]);
   return (
     <div className={`tile ${person.speaking || level > 0.08 ? "speaking" : ""}`}>
       {showVideo ? <video ref={ref} autoPlay playsInline muted /> : <div className="avatar">{person.name.slice(0, 1)}</div>}
@@ -186,11 +204,17 @@ export function Meeting({
   const [ptt, setPtt] = useState(false);
   const [remoteTick, setRemoteTick] = useState(0);
   const [mediaGen, setMediaGen] = useState(0);
+  const [mediaReady, setMediaReady] = useState(0);
+  const [subTick, setSubTick] = useState(0);
+  const [mediaNotice, setMediaNotice] = useState("");
   const connRef = useRef<RoomConnection | null>(null);
+  const screenRef = useRef<MediaStream | null>(null);
+  const icePolicy = useRef<RTCIceTransportPolicy>("all");
   const publishStream = useRef<MediaStream | null>(localStream);
   const blurRef = useRef<BlurHandle | null>(null);
   const noiseRef = useRef<NoiseHandle | null>(null);
   const screenVideo = useRef<HTMLVideoElement>(null);
+  screenRef.current = screen;
   const streamCache = useRef(new Map<string, { key: string; stream: MediaStream }>());
   const audioCache = useRef(new Map<string, { key: string; stream: MediaStream }>());
   const markBlocked = useCallback(() => setSoundBlocked(true), []);
@@ -400,40 +424,79 @@ export function Meeting({
     connRef.current = conn;
     conn.onChange = () => setRemoteTick((n) => n + 1);
     conn.onState = (state) => {
-        if (state === "failed" || state === "disconnected") {
-        setToast("Ses bağlantısı kurulamadı. Mobil ağdaysanız Brave Shields içinde WebRTC’yi açın, sonra yeniden deneyin.");
-        window.setTimeout(() => setMediaGen((n) => n + 1), 800);
+      if (state === "connected") {
+        setMediaNotice("");
+        return;
       }
+      if (state !== "failed") return;
+      setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
+      if (icePolicy.current === "relay") return;
+      icePolicy.current = "relay";
+      window.setTimeout(() => setMediaGen((n) => n + 1), 800);
     };
+    let watch = 0;
     async function start() {
       try {
         const ice = (await fetch(`/api/realtime/ice?roomId=${encodeURIComponent(roomId)}`).then((res) => res.json())) as {
           iceServers: RTCIceServer[];
         };
         if (cancelled) return;
-        const tracks = await conn.connect({
+        let tracks = await conn.connect({
           roomId,
           stream: publishStream.current,
-          screen,
           iceServers: ice.iceServers,
+          iceTransportPolicy: icePolicy.current,
         });
         if (cancelled) return;
+        if (screenRef.current) tracks = await conn.setScreen(screenRef.current);
+        if (cancelled) return;
         await act({ type: "tracks", sessionId: conn.sessionId, tracks });
+        if (!cancelled) setMediaReady((n) => n + 1);
+        watch = window.setTimeout(() => {
+          if (cancelled || conn.pc?.connectionState === "connected") return;
+          setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
+          if (icePolicy.current === "relay") return;
+          icePolicy.current = "relay";
+          setMediaGen((n) => n + 1);
+        }, 10000);
       } catch (err) {
-        if (!cancelled) setToast(err instanceof Error ? err.message : "Canlı medya bağlanamadı.");
+        if (!cancelled) {
+          setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
+          setToast(err instanceof Error ? err.message : "Canlı medya bağlanamadı.");
+        }
       }
     }
     void start();
     return () => {
       cancelled = true;
+      window.clearTimeout(watch);
       conn.close();
       if (connRef.current === conn) connRef.current = null;
     };
-  }, [room.demo, roomId, screen, act, mediaGen]);
+  }, [room.demo, roomId, act, mediaGen]);
+
+  useEffect(() => {
+    if (!mediaReady || room.demo) return;
+    const conn = connRef.current;
+    if (!conn?.sessionId) return;
+    let cancelled = false;
+    void conn
+      .setScreen(screen)
+      .then(async (tracks) => {
+        if (cancelled || !conn.sessionId) return;
+        await act({ type: "tracks", sessionId: conn.sessionId, tracks });
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setToast(err instanceof Error ? err.message : "Ekran paylaşımı iletilemedi.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [screen, mediaReady, room.demo, act]);
 
   useEffect(() => {
     const conn = connRef.current;
-    if (!conn || room.demo) return;
+    if (!conn || room.demo || !mediaReady) return;
     const remotes = room.participants
       .filter((p) => p.id !== you.id && p.publishSessionId && p.admitted)
       .flatMap((p) => {
@@ -442,8 +505,9 @@ export function Meeting({
       });
     void conn.subscribe(remotes).catch((err: unknown) => {
       setToast(err instanceof Error ? err.message : "Uzak görüntü alınamadı.");
+      window.setTimeout(() => setSubTick((n) => n + 1), 1200);
     });
-  }, [room.participants, room.demo, you.id, remoteTick]);
+  }, [room.participants, room.demo, you.id, remoteTick, mediaReady, subTick]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -478,14 +542,17 @@ export function Meeting({
   }, [captionsOn, act]);
 
   useEffect(() => {
-    if (screenVideo.current) {
-      const remoteScreen = room.participants.find((p) => p.tracks.screen && p.publishSessionId);
-      const remote = remoteScreen?.publishSessionId
-        ? connRef.current?.remotes.get(`${remoteScreen.publishSessionId}:screen`)?.stream || null
-        : null;
-      screenVideo.current.srcObject = screen || remote;
-    }
-  }, [screen, room.participants, remoteTick, room.screenSharing]);
+    const video = screenVideo.current;
+    if (!video) return;
+    const remoteScreen = room.participants.find((p) => p.id !== you.id && p.tracks.screen && p.publishSessionId);
+    const remote = remoteScreen?.publishSessionId
+      ? connRef.current?.remotes.get(`${remoteScreen.publishSessionId}:screen`)?.stream || null
+      : null;
+    const next = screen || remote;
+    if (video.srcObject !== next) video.srcObject = next;
+    video.muted = true;
+    if (next) void video.play().catch(() => undefined);
+  }, [screen, room.participants, remoteTick, room.screenSharing, view, you.id]);
 
   useEffect(() => {
     document.querySelectorAll("video, audio").forEach((node) => {
@@ -537,7 +604,11 @@ export function Meeting({
       return;
     }
     try {
-      const media = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true });
+      const media = await captureDisplay();
+      if (!media.getVideoTracks()[0]) {
+        media.getTracks().forEach((track) => track.stop());
+        throw new Error("Ekran görüntüsü alınamadı.");
+      }
       setScreen(media);
       media.getVideoTracks()[0]?.addEventListener("ended", () => {
         setScreen(null);
@@ -825,6 +896,7 @@ export function Meeting({
       <div className="meet-body">
         <section className="stage">
           {reconnecting && <div className="banner">Yeniden bağlanılıyor…</div>}
+          {mediaNotice && <div className="banner media-notice">{mediaNotice}</div>}
           {room.screenSharing && isTeacher && (
             <div className="share-bar">
               Ekran paylaşımı yapıyorsunuz
