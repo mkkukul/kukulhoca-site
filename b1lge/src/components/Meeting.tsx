@@ -479,10 +479,20 @@ export function Meeting({
       }
       if (state !== "failed") return;
       setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
-      if (mediaLive.current) {
-        mediaLive.current = false;
-        window.setTimeout(() => setMediaGen((n) => n + 1), 800);
-      }
+      if (!mediaLive.current) return;
+      mediaLive.current = false;
+      void conn
+        .restartIce()
+        .then(() => {
+          if (connRef.current !== conn) return;
+          mediaLive.current = true;
+          setMediaNotice("");
+          setSubTick((n) => n + 1);
+        })
+        .catch(() => {
+          if (connRef.current !== conn) return;
+          window.setTimeout(() => setMediaGen((n) => n + 1), 1000);
+        });
     };
     async function readIce() {
       const iceRes = await fetch(`/api/realtime/ice?roomId=${encodeURIComponent(roomId)}`);
@@ -523,7 +533,7 @@ export function Meeting({
           if (cancelled) return;
           setMediaNotice("Görüntü bağlantısı kurulamadı, yeniden deneniyor");
           if (attempt === 2) setToast(lastError);
-          await new Promise((resolve) => window.setTimeout(resolve, attempt < 2 ? 280 : 6000));
+          await new Promise((resolve) => window.setTimeout(resolve, attempt < 3 ? 1000 : 2000));
         }
       }
     }
@@ -578,7 +588,7 @@ export function Meeting({
         setMediaGen((n) => n + 1);
         return;
       }
-      window.setTimeout(() => setSubTick((n) => n + 1), 350);
+      window.setTimeout(() => setSubTick((n) => n + 1), 1000);
     });
   }, [room.participants, room.demo, you.id, remoteTick, mediaReady, subTick]);
 
@@ -594,7 +604,7 @@ export function Meeting({
           return names.map((trackName) => ({ sessionId: p.publishSessionId as string, trackName }));
         });
       if (conn.missingRemotes(remotes).length > 0) setSubTick((n) => n + 1);
-    }, 700);
+    }, 1000);
     return () => window.clearInterval(timer);
   }, [mediaReady, room.demo, you.id]);
 

@@ -469,6 +469,26 @@ export class RoomConnection {
     });
   }
 
+  async restartIce(): Promise<void> {
+    const pc = this.pc;
+    const sessionId = this.sessionId;
+    if (!pc || !sessionId) throw new Error("Medya oturumu yok.");
+    await this.enqueue(async () => {
+      if (this.pc !== pc || this.sessionId !== sessionId) throw new Error("Bağlantı yenilendi.");
+      pc.restartIce();
+      const offer = await pc.createOffer({ iceRestart: true });
+      await pc.setLocalDescription(offer);
+      await waitForIce(pc, pc.getConfiguration().iceTransportPolicy === "relay");
+      const answer = await proxy(this.roomId, `/sessions/${sessionId}/renegotiate`, "PUT", {
+        sessionDescription: localDescription(pc),
+      });
+      if (answer.sessionDescription) {
+        await pc.setRemoteDescription(answer.sessionDescription as RTCSessionDescriptionInit);
+      }
+      await waitForConnected(pc, 8000);
+    });
+  }
+
   async replaceLocal(kind: "camera" | "mic", track: MediaStreamTrack | null) {
     const pc = this.pc;
     if (!pc) return;
@@ -553,8 +573,15 @@ export class RoomConnection {
       iceGatheringState: pc?.iceGatheringState || "new",
       policy: pc?.getConfiguration().iceTransportPolicy || "",
       pair,
-      pushed: Object.keys(this.published),
-      pulled: [...this.remotes.values()].map((item) => item.trackName),
+      pushed: Object.keys(this.published).map((name) => {
+        const sender = pc?.getSenders().find((item) => item.track && this.localNames.get(item.track) === name);
+        const track = sender?.track;
+        return track ? `${name}:${track.readyState}${track.enabled ? "" : ":off"}${track.muted ? ":muted" : ""}` : `${name}:missing`;
+      }),
+      pulled: [...this.remotes.values()].map((item) => {
+        const track = item.track;
+        return `${item.trackName}:${track.readyState}${track.enabled ? "" : ":off"}${track.muted ? ":muted" : ""}`;
+      }),
       http: lastSfuHttp(),
     };
   }
