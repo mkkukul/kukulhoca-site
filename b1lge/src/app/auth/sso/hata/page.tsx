@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { siteMetadata } from "@/lib/site-metadata";
+
+export const metadata: Metadata = siteMetadata;
 
 export default async function SsoErrorPage({
   searchParams,
