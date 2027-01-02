@@ -295,7 +295,7 @@ export function ClassroomApp({ roomId, invite = false }: { roomId: string; invit
       phase === "ended"
         ? "Ders sona erdi"
         : phase === "kicked"
-          ? "Dersöğretmen tarafından sizi dersten çıkardı"
+          ? "Öğretmen sizi dersten çıkardı."
           : phase === "denied"
             ? "Bu derse yalnızca davet bağlantısıyla veya kukulhoca.com hesabıyla katılabilirsiniz."
             : phase === "gone"
