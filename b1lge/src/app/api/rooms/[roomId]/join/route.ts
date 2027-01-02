@@ -59,6 +59,7 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
     trusted,
     muted: typeof body.muted === "boolean" ? body.muted : true,
     cameraOff: Boolean(body.cameraOff),
+    identity: session.account?.userId ? `user:${session.account.userId}` : `guest:${participantId}`,
   });
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
 

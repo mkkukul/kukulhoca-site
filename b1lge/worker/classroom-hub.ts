@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import {
   applyAction,
   createRoom,
+  endAbandonedLessons,
   ensureCoachRoom,
   exportRooms,
   findCoachRoom,
@@ -10,6 +11,7 @@ import {
   importRooms,
   joinStudent,
   publicRoom,
+  teacherGraceDeadline,
   scoreboard,
   setPublishSession,
   setRoomLive,
@@ -36,6 +38,7 @@ type HubOp =
       trusted?: boolean;
       muted?: boolean;
       cameraOff?: boolean;
+      identity?: string;
     }
   | { op: "action"; roomId: string; participantId: string; teacher: boolean; token: string; body: Record<string, unknown> }
   | { op: "slot"; roomId: string; participantId: string }
@@ -63,7 +66,20 @@ export class ClassroomHub extends DurableObject {
     const body = (await request.json()) as HubOp;
     const result = this.run(body);
     if (body.op !== "view" && body.op !== "snapshot" && body.op !== "lookup" && body.op !== "invite") await this.save();
+    await this.armGrace();
     return Response.json(result);
+  }
+
+  async alarm() {
+    await this.load();
+    endAbandonedLessons();
+    await this.save();
+    await this.armGrace();
+  }
+
+  private async armGrace() {
+    const due = teacherGraceDeadline();
+    if (due) await this.ctx.storage.setAlarm(due);
   }
 
   private viewOf(room: NonNullable<ReturnType<typeof getRoom>>) {
@@ -84,6 +100,7 @@ export class ClassroomHub extends DurableObject {
       teacherToken: teacherToken(room),
       participants: [...room.participants.values()],
       sessionOwners,
+      removed: [...room.removed],
     };
   }
 
@@ -144,6 +161,7 @@ export class ClassroomHub extends DurableObject {
         trusted: body.trusted,
         muted: body.muted,
         cameraOff: body.cameraOff,
+        identity: body.identity,
       });
       if (!result.ok) return result;
       return { ok: true, participant: result.participant, room: publicRoom(room, result.participant.id) };
@@ -157,7 +175,8 @@ export class ClassroomHub extends DurableObject {
       const actor = room.participants.get(body.participantId);
       if (!actor) return { ok: false, status: 403, error: "Bu odadan çıkarıldınız veya engellendiniz." };
       if (body.teacher) actor.role = "teacher";
-      const ending = String(body.body.type || "") === "end";
+      const ending =
+        String(body.body.type || "") === "end" || (String(body.body.type || "") === "leave" && actor.role === "teacher");
       const snapshot = ending ? publicRoom(room, actor.id) : null;
       const result = applyAction(room, actor, body.body);
       if (!result.ok) return result;
@@ -195,8 +214,21 @@ export class ClassroomHub extends DurableObject {
             unsubscribe();
           }
         };
-        unsubscribe = subscribe(room, pid, send);
+        unsubscribe = subscribe(room, pid, (payload) => {
+          send(payload);
+          if (payload.includes("\"kicked\":true")) {
+            unsubscribe();
+            if (heartbeat) clearInterval(heartbeat);
+            try {
+              controller.close();
+            } catch {
+              /* already closed */
+            }
+            void this.save().then(() => this.armGrace());
+          }
+        });
         heartbeat = setInterval(() => send(": ping\n\n"), 15000);
+        void this.save().then(() => this.armGrace());
         request.signal.addEventListener("abort", () => {
           if (heartbeat) clearInterval(heartbeat);
           unsubscribe();
@@ -205,11 +237,13 @@ export class ClassroomHub extends DurableObject {
           } catch {
             /* already closed */
           }
+          void this.save().then(() => this.armGrace());
         });
       },
       cancel: () => {
         if (heartbeat) clearInterval(heartbeat);
         unsubscribe();
+        void this.save().then(() => this.armGrace());
       },
     });
     return new Response(stream, {

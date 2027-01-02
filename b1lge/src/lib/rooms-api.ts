@@ -29,6 +29,7 @@ export type RoomView = {
   teacherToken: string;
   participants: Participant[];
   sessionOwners: Record<string, string>;
+  removed: string[];
 };
 
 type HubOp =
@@ -48,6 +49,7 @@ type HubOp =
       trusted?: boolean;
       muted?: boolean;
       cameraOff?: boolean;
+      identity?: string;
     }
   | { op: "action"; roomId: string; participantId: string; teacher: boolean; token: string; body: Record<string, unknown> }
   | { op: "slot"; roomId: string; participantId: string }
@@ -98,6 +100,7 @@ function viewOf(room: Room): RoomView {
     teacherToken: teacherToken(room),
     participants: [...room.participants.values()],
     sessionOwners,
+    removed: [...room.removed],
   };
 }
 
@@ -192,7 +195,7 @@ export async function joinRoomApi(
   participantId: string,
   name: string,
   pin: string,
-  opts?: { trusted?: boolean; muted?: boolean; cameraOff?: boolean },
+  opts?: { trusted?: boolean; muted?: boolean; cameraOff?: boolean; identity?: string },
 ) {
   if (await hub()) {
     return callHub<
@@ -231,11 +234,12 @@ export async function actionRoomApi(
   if (teacher) actor.role = "teacher";
   const result = applyAction(room, actor, body);
   if (!result.ok) return result;
-  const ended = String(body.type || "") === "end";
+  const ended = String(body.type || "") === "end" || (String(body.type || "") === "leave" && actor.role === "teacher");
+  const live = getRoom(roomId) || room;
   return {
     ok: true as const,
-    room: ended ? { ...publicRoom({ ...room, ended: true, participants: room.participants }, actor.id), ended: true } : publicRoom(room, actor.id),
-    scores: ended ? [] : publicRoom(room, actor.id).scores,
+    room: ended ? { ...publicRoom(live, actor.id), ended: true } : publicRoom(live, actor.id),
+    scores: ended ? [] : publicRoom(live, actor.id).scores,
   };
 }
 
@@ -273,7 +277,18 @@ export function localEventStream(request: Request, room: Room, participantId: st
           unsubscribe();
         }
       };
-      unsubscribe = subscribe(room, participantId, send);
+      unsubscribe = subscribe(room, participantId, (payload) => {
+        send(payload);
+        if (payload.includes("\"kicked\":true")) {
+          unsubscribe();
+          if (heartbeat) clearInterval(heartbeat);
+          try {
+            controller.close();
+          } catch {
+            /* already closed */
+          }
+        }
+      });
       heartbeat = setInterval(() => send(": ping\n\n"), 15000);
       request.signal.addEventListener("abort", () => {
         if (heartbeat) clearInterval(heartbeat);
@@ -301,6 +316,10 @@ export function localEventStream(request: Request, room: Room, participantId: st
 
 export function participantOf(view: RoomView, id: string) {
   return view.participants.find((person) => person.id === id);
+}
+
+export function wasRemoved(view: RoomView, id: string) {
+  return Boolean(view.removed?.includes(id));
 }
 
 export function ownsSfuSession(view: RoomView, participantId: string, sessionId: string) {

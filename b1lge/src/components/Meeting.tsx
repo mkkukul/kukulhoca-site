@@ -6,9 +6,19 @@ import { DrawRail } from "@/components/DrawRail";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { QuizStage } from "@/components/QuizStage";
+import { DeviceMenu, DeviceTest } from "@/components/DeviceTest";
 import { playAllRemoteAudio, RemoteAudio } from "@/components/RemoteAudio";
 import { enableAiNoise, micLevel, unlockAudio, type NoiseHandle } from "@/lib/audio";
 import { enableBackgroundBlur, type BlurHandle } from "@/lib/blur";
+import {
+  audioConstraints,
+  listDevices,
+  mediaErrorMessage,
+  readDeviceId,
+  sinkSupported,
+  videoConstraints,
+  writeDeviceId,
+} from "@/lib/devices";
 import { speechSupported, startTurkishCaptions } from "@/lib/captions";
 import { noteSfuHttp, RoomConnection } from "@/lib/sfu-client";
 import type { Choice, Participant, PresenterLayout, QuestionKind, RoomPublic, ViewMode } from "@/lib/types";
@@ -65,13 +75,16 @@ function Tile({
   stream,
   level,
   self,
+  onKick,
 }: {
   person: Participant;
   stream: MediaStream | null;
   level: number;
   self: boolean;
+  onKick?: (person: Participant) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [menu, setMenu] = useState(false);
   const showVideo = Boolean(stream && stream.getVideoTracks().length > 0 && !person.cameraOff);
   useEffect(() => {
     const video = ref.current;
@@ -82,6 +95,26 @@ function Tile({
   }, [stream, showVideo]);
   return (
     <div className={`tile ${person.speaking || level > 0.08 ? "speaking" : ""}`}>
+      {onKick && person.role === "student" && !self && (
+        <div className="tile-menu" data-pop>
+          <button type="button" className="icon-btn" aria-label={`${person.name} işlemleri`} onClick={() => setMenu((value) => !value)}>
+            ⋯
+          </button>
+          {menu && (
+            <div className="menu compact">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenu(false);
+                  onKick(person);
+                }}
+              >
+                Dersten çıkar
+              </button>
+            </div>
+          )}
+        </div>
+      )}
       {showVideo ? <video ref={ref} autoPlay playsInline muted /> : <div className="avatar">{person.name.slice(0, 1)}</div>}
       <div className="nameplate">
         <Level value={level} on={person.speaking || level > 0.08} />
@@ -172,7 +205,7 @@ export function Meeting({
   const you = room.you!;
   const isTeacher = you.role === "teacher";
   const me = room.participants.find((p) => p.id === you.id);
-  const [panel, setPanel] = useState<"none" | "chat" | "people" | "more" | "react" | "view" | "layout" | "end" | "quizsetup" | "invite">("none");
+  const [panel, setPanel] = useState<"none" | "chat" | "people" | "more" | "react" | "view" | "layout" | "end" | "quizsetup" | "invite" | "micdev" | "camdev" | "outdev" | "devtest">("none");
   const [tool, setTool] = useState<Tool>("pen");
   const [color, setColor] = useState("#ef4444");
   const [strokeWidth, setStrokeWidth] = useState(3);
@@ -201,6 +234,16 @@ export function Meeting({
   const [captionsOn, setCaptionsOn] = useState(false);
   const [blurOn, setBlurOn] = useState(false);
   const [noiseOn, setNoiseOn] = useState(false);
+  const [kickTarget, setKickTarget] = useState<Participant | null>(null);
+  const [kickBan, setKickBan] = useState(false);
+  const [personMenu, setPersonMenu] = useState<string | null>(null);
+  const [cameraId, setCameraId] = useState("");
+  const [micId, setMicId] = useState("");
+  const [sinkId, setSinkId] = useState(speakerId);
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
+  const [deviceLevel, setDeviceLevel] = useState(0);
+  const [deviceRev, setDeviceRev] = useState(0);
+  const canSink = sinkSupported();
   const [ptt, setPtt] = useState(false);
   const [remoteTick, setRemoteTick] = useState(0);
   const [mediaGen, setMediaGen] = useState(0);
@@ -405,6 +448,50 @@ export function Meeting({
     });
     connRef.current?.setTrackEnabled("camera", !me?.cameraOff);
   }, [localStream, me, ptt]);
+
+  useEffect(() => {
+    setSinkId(speakerId || readDeviceId("speaker"));
+    setCameraId(readDeviceId("camera") || localStream?.getVideoTracks()[0]?.getSettings().deviceId || "");
+    setMicId(readDeviceId("mic") || localStream?.getAudioTracks()[0]?.getSettings().deviceId || "");
+  }, [speakerId, localStream]);
+
+  useEffect(() => {
+    const refresh = () => {
+      void listDevices().then((next) => {
+        setDevices(next);
+        const cameras = next.filter((device) => device.kind === "videoinput");
+        const mics = next.filter((device) => device.kind === "audioinput");
+        const speakers = next.filter((device) => device.kind === "audiooutput");
+        if (cameraId && cameras.length > 0 && !cameras.some((device) => device.deviceId === cameraId)) {
+          writeDeviceId("camera", "");
+          setCameraId("");
+          void switchCamera("");
+        }
+        if (micId && mics.length > 0 && !mics.some((device) => device.deviceId === micId)) {
+          writeDeviceId("mic", "");
+          setMicId("");
+          void switchMic("");
+        }
+        if (sinkId && speakers.length > 0 && !speakers.some((device) => device.deviceId === sinkId)) {
+          writeDeviceId("speaker", "");
+          setSinkId("");
+        }
+      });
+    };
+    refresh();
+    navigator.mediaDevices?.addEventListener("devicechange", refresh);
+    return () => navigator.mediaDevices?.removeEventListener("devicechange", refresh);
+    // switch helpers close over the latest mute and pipeline state
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraId, micId, sinkId]);
+
+  useEffect(() => {
+    if (panel !== "micdev" || !localStream) {
+      setDeviceLevel(0);
+      return;
+    }
+    return micLevel(localStream, setDeviceLevel);
+  }, [panel, localStream, deviceRev]);
 
   useEffect(() => {
     if (!localStream || localStream.getAudioTracks().length > 0) return;
@@ -656,9 +743,9 @@ export function Meeting({
   useEffect(() => {
     document.querySelectorAll("video, audio").forEach((node) => {
       const media = node as HTMLMediaElement & { setSinkId?: (id: string) => Promise<void> };
-      if (speakerId && media.setSinkId) void media.setSinkId(speakerId).catch(() => undefined);
+      if (sinkId && media.setSinkId) void media.setSinkId(sinkId).catch(() => undefined);
     });
-  }, [speakerId, remoteTick]);
+  }, [sinkId, remoteTick]);
 
   const cached = (bucket: Map<string, { key: string; stream: MediaStream }>, id: string, key: string, tracks: MediaStreamTrack[]) => {
     if (tracks.length === 0) return null;
@@ -672,11 +759,11 @@ export function Meeting({
   const videoFor = (person: Participant): MediaStream | null => {
     if (person.id === you.id) {
       const track = localStream?.getVideoTracks()[0];
-      return track ? cached(streamCache.current, person.id, track.id, [track]) : null;
+      return track ? cached(streamCache.current, person.id, `${track.id}:${deviceRev}`, [track]) : null;
     }
     if (!person.publishSessionId) return null;
     const track = connRef.current?.remotes.get(`${person.publishSessionId}:camera`)?.track;
-    return track ? cached(streamCache.current, person.id, track.id, [track]) : null;
+    return track ? cached(streamCache.current, person.id, `${track.id}:${deviceRev}`, [track]) : null;
   };
 
   const audioFor = (person: Participant): MediaStream | null => {
@@ -792,6 +879,97 @@ export function Meeting({
     }
   }
 
+  async function switchCamera(nextId: string) {
+    if (!localStream) return;
+    try {
+      const next = await navigator.mediaDevices.getUserMedia({ video: videoConstraints(nextId) });
+      const track = next.getVideoTracks()[0];
+      if (!track) throw new Error("Kamera açılamadı.");
+      track.enabled = !me?.cameraOff;
+      const previous = localStream.getVideoTracks()[0];
+      if (previous) {
+        localStream.removeTrack(previous);
+        previous.stop();
+      }
+      localStream.addTrack(track);
+      next.getTracks().forEach((item) => {
+        if (item !== track) item.stop();
+      });
+      writeDeviceId("camera", nextId);
+      setCameraId(nextId);
+      if (blurOn) {
+        blurRef.current?.stop();
+        const handle = await enableBackgroundBlur(localStream);
+        blurRef.current = handle;
+        publishStream.current = handle.stream;
+        await connRef.current?.replaceLocal("camera", handle.stream.getVideoTracks()[0] || null);
+      } else {
+        publishStream.current = noiseRef.current?.stream || localStream;
+        await connRef.current?.replaceLocal("camera", track);
+      }
+      setDeviceRev((value) => value + 1);
+    } catch (err) {
+      setToast(mediaErrorMessage(err));
+    }
+  }
+
+  async function switchMic(nextId: string) {
+    if (!localStream) return;
+    try {
+      const next = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints(nextId) });
+      const track = next.getAudioTracks()[0];
+      if (!track) throw new Error("Mikrofon açılamadı.");
+      const micOn = Boolean(me && (!me.muted || ptt));
+      track.enabled = micOn;
+      const previous = localStream.getAudioTracks()[0];
+      if (previous) {
+        localStream.removeTrack(previous);
+        previous.stop();
+      }
+      localStream.addTrack(track);
+      next.getTracks().forEach((item) => {
+        if (item !== track) item.stop();
+      });
+      writeDeviceId("mic", nextId);
+      setMicId(nextId);
+      if (noiseOn) {
+        noiseRef.current?.stop();
+        const handle = await enableAiNoise(localStream);
+        noiseRef.current = handle;
+        handle.stream.getAudioTracks().forEach((item) => {
+          item.enabled = micOn;
+        });
+        publishStream.current = handle.stream;
+        await connRef.current?.replaceLocal("mic", handle.stream.getAudioTracks()[0] || null);
+      } else {
+        await connRef.current?.replaceLocal("mic", track);
+      }
+      connRef.current?.setTrackEnabled("mic", micOn);
+      setDeviceRev((value) => value + 1);
+    } catch (err) {
+      setToast(mediaErrorMessage(err));
+    }
+  }
+
+  function switchSpeaker(nextId: string) {
+    writeDeviceId("speaker", nextId);
+    setSinkId(nextId);
+  }
+
+  function openKick(person: Participant) {
+    setKickBan(false);
+    setKickTarget(person);
+    setPersonMenu(null);
+    setPanel("none");
+  }
+
+  async function confirmKick() {
+    if (!kickTarget) return;
+    await act({ type: "kick", participantId: kickTarget.id, ban: kickBan });
+    setKickTarget(null);
+    setKickBan(false);
+  }
+
   async function leave(endAll: boolean) {
     try {
       await postAction(roomId, { type: endAll ? "end" : "leave" });
@@ -854,12 +1032,12 @@ export function Meeting({
     if (view === "speaker" && speaker) {
       return (
         <div className="speaker-layout">
-          <Tile person={speaker} stream={videoFor(speaker)} level={levels[speaker.id] || 0} self={speaker.id === you.id} />
+          <Tile person={speaker} stream={videoFor(speaker)} level={levels[speaker.id] || 0} self={speaker.id === you.id} onKick={isTeacher ? openKick : undefined} />
           <div className="filmstrip">
             {admitted
               .filter((p) => p.id !== speaker.id)
               .map((person) => (
-                <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} />
+                <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} onKick={isTeacher ? openKick : undefined} />
               ))}
           </div>
         </div>
@@ -870,7 +1048,7 @@ export function Meeting({
     return (
       <div className={`gallery ${cls}`}>
         {admitted.map((person) => (
-          <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} />
+          <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} onKick={isTeacher ? openKick : undefined} />
         ))}
       </div>
     );
@@ -1015,7 +1193,7 @@ export function Meeting({
           {isTeacher && phone && contentOn && view !== "content" && !fullQuiz && (
             <div className="phone-cam-strip">
               {admitted.map((person) => (
-                <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} />
+                <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} onKick={isTeacher ? openKick : undefined} />
               ))}
             </div>
           )}
@@ -1197,14 +1375,14 @@ export function Meeting({
             </button>
             {teacher && (
               <div className="cam-teacher">
-                <Tile person={teacher} stream={videoFor(teacher)} level={levels[teacher.id] || 0} self={teacher.id === you.id} />
+                <Tile person={teacher} stream={videoFor(teacher)} level={levels[teacher.id] || 0} self={teacher.id === you.id} onKick={isTeacher ? openKick : undefined} />
               </div>
             )}
             <div className="cam-students">
               {admitted
                 .filter((person) => person.role === "student")
                 .map((person) => (
-                  <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} />
+                  <Tile key={person.id} person={person} stream={videoFor(person)} level={levels[person.id] || 0} self={person.id === you.id} onKick={isTeacher ? openKick : undefined} />
                 ))}
             </div>
           </aside>
@@ -1252,6 +1430,16 @@ export function Meeting({
                         <button type="button" className="icon-btn" onClick={() => void act({ type: "reject", participantId: person.id })}>
                           Reddet
                         </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => {
+                            const waitingPerson = room.participants.find((item) => item.id === person.id);
+                            if (waitingPerson) openKick(waitingPerson);
+                          }}
+                        >
+                          Dersten çıkar
+                        </button>
                       </span>
                     </div>
                   ))}
@@ -1265,6 +1453,21 @@ export function Meeting({
                   </span>
                   {isTeacher && person.role === "student" && (
                     <span className="person-actions">
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-label={`${person.name} menüsü`}
+                        onClick={() => setPersonMenu(personMenu === person.id ? null : person.id)}
+                      >
+                        ⋯
+                      </button>
+                      {personMenu === person.id && (
+                        <span className="menu compact person-menu" data-pop>
+                          <button type="button" onClick={() => openKick(person)}>
+                            Dersten çıkar
+                          </button>
+                        </span>
+                      )}
                       <button type="button" className="icon-btn" aria-label={person.muted ? "Sesi açmasını iste" : "Sessize al"} onClick={() => void act({ type: "mute", participantId: person.id, muted: !person.muted })}>
                         <Icon name={person.muted ? "micOff" : "mic"} />
                       </button>
@@ -1362,14 +1565,52 @@ export function Meeting({
 
       <footer className="meet-bar round-bar">
         <div className="bar-scroll">
-          <button type="button" className={`bar-btn ${me?.muted && !ptt ? "hot" : ""}`} onClick={() => void act({ type: "mute", muted: !me?.muted })}>
-            <span className="round-ico"><Icon name={me?.muted && !ptt ? "micOff" : "mic"} /></span>
-            Mikrofon
-          </button>
-          <button type="button" className={`bar-btn ${me?.cameraOff ? "hot" : ""}`} onClick={() => void act({ type: "camera", cameraOff: !me?.cameraOff })}>
-            <span className="round-ico"><Icon name={me?.cameraOff ? "videoOff" : "video"} /></span>
-            Kamera
-          </button>
+          <div className="bar-split">
+            <button type="button" className={`bar-btn ${me?.muted && !ptt ? "hot" : ""}`} onClick={() => void act({ type: "mute", muted: !me?.muted })}>
+              <span className="round-ico"><Icon name={me?.muted && !ptt ? "micOff" : "mic"} /></span>
+              Mikrofon
+            </button>
+            <button
+              type="button"
+              className="bar-chevron"
+              data-anchor
+              aria-label="Mikrofon cihazları"
+              onClick={(event) => openMenu("micdev", event)}
+            >
+              <Icon name="chevron" size={16} />
+            </button>
+          </div>
+          {canSink && !phone && (
+            <button type="button" className="bar-btn" data-anchor aria-label="Hoparlör cihazları" onClick={(event) => openMenu("outdev", event)}>
+              <span className="round-ico"><Icon name="speaker" /></span>
+              Hoparlör
+            </button>
+          )}
+          <div className="bar-split">
+            <button type="button" className={`bar-btn ${me?.cameraOff ? "hot" : ""}`} onClick={() => void act({ type: "camera", cameraOff: !me?.cameraOff })}>
+              <span className="round-ico"><Icon name={me?.cameraOff ? "videoOff" : "video"} /></span>
+              Kamera
+            </button>
+            <button
+              type="button"
+              className="bar-chevron"
+              data-anchor
+              aria-label="Kamera cihazları"
+              onClick={(event) => openMenu("camdev", event)}
+            >
+              <Icon name="chevron" size={16} />
+            </button>
+          </div>
+          {!phone && (
+            <button
+              type="button"
+              className={`bar-btn ${blurOn ? "on" : ""}`}
+              onClick={() => void toggleBlur()}
+            >
+              <span className="round-ico"><Icon name="blur" /></span>
+              Bulanık
+            </button>
+          )}
           {isTeacher && (
             <button type="button" className={`bar-btn ${screen ? "on" : ""}`} onClick={() => (canShare ? void shareScreen() : setToast("Ekran paylaşımı için bilgisayar kullanın."))}>
               <span className="round-ico"><Icon name="share" /></span>
@@ -1435,7 +1676,7 @@ export function Meeting({
           }}
         >
           <span className="round-ico end-ico"><Icon name="leave" /></span>
-          {isTeacher ? "Dersi bitir" : "Ayrıl"}
+          {isTeacher ? "Ayrıl" : "Ayrıl"}
         </button>
       </footer>
 
@@ -1628,13 +1869,115 @@ export function Meeting({
           ))}
         </div>
       )}
+      {(panel === "micdev" || panel === "camdev" || panel === "outdev") && (
+        <div className={`menu compact device-pop ${phone ? "device-sheet" : ""}`} data-pop style={phone ? undefined : menuStyle}>
+          {panel === "micdev" && (
+            <>
+              <DeviceMenu
+                kind="mic"
+                devices={devices.filter((device) => device.kind === "audioinput")}
+                currentId={micId}
+                level={deviceLevel}
+                onPick={(id) => {
+                  void switchMic(id);
+                  setPanel("none");
+                }}
+                onTest={() => setPanel("devtest")}
+              />
+              {canSink && (
+                <DeviceMenu
+                  kind="speaker"
+                  devices={devices.filter((device) => device.kind === "audiooutput")}
+                  currentId={sinkId}
+                  onPick={(id) => {
+                    switchSpeaker(id);
+                    setPanel("none");
+                  }}
+                  onTest={() => setPanel("devtest")}
+                />
+              )}
+            </>
+          )}
+          {panel === "outdev" && (
+            <DeviceMenu
+              kind="speaker"
+              devices={devices.filter((device) => device.kind === "audiooutput")}
+              currentId={sinkId}
+              onPick={(id) => {
+                switchSpeaker(id);
+                setPanel("none");
+              }}
+              onTest={() => setPanel("devtest")}
+            />
+          )}
+          {panel === "camdev" && (
+            <>
+              <DeviceMenu
+                kind="camera"
+                devices={devices.filter((device) => device.kind === "videoinput")}
+                currentId={cameraId}
+                onPick={(id) => {
+                  void switchCamera(id);
+                  setPanel("none");
+                }}
+                onTest={() => setPanel("devtest")}
+              />
+              <button type="button" className={blurOn ? "on" : ""} onClick={() => void toggleBlur()}>
+                <Icon name="blur" /> Arka planı bulanıklaştır <em>{blurOn ? "Açık" : "Kapalı"}</em>
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {panel === "devtest" && (
+        <div className="device-test-overlay" data-pop>
+          <div className="device-test-card">
+            <header>
+              <h2>Cihazları test et</h2>
+              <button type="button" className="icon-btn" onClick={() => setPanel("none")}>
+                Kapat
+              </button>
+            </header>
+            <DeviceTest
+              stream={localStream}
+              cameraId={cameraId}
+              micId={micId}
+              speakerId={sinkId}
+              camOn={!me?.cameraOff}
+              micOn={Boolean(me && (!me.muted || ptt))}
+              tone="dark"
+              onCamera={(id) => void switchCamera(id)}
+              onMic={(id) => void switchMic(id)}
+              onSpeaker={switchSpeaker}
+            />
+          </div>
+        </div>
+      )}
+      {kickTarget && (
+        <div className="device-test-overlay" data-pop>
+          <div className="device-test-card kick-confirm">
+            <h2>Dersten çıkar</h2>
+            <p>{kickTarget.name} bu dersten çıkarılsın mı?</p>
+            <label>
+              <input type="checkbox" checked={kickBan} onChange={(event) => setKickBan(event.target.checked)} />
+              Tekrar girmesin
+            </label>
+            <div className="device-row">
+              <button type="button" className="btn" onClick={() => setKickTarget(null)}>
+                Vazgeç
+              </button>
+              <button type="button" className="btn danger" onClick={() => void confirmKick()}>
+                Dersten çıkar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {panel === "end" && isTeacher && (
         <div className="menu compact leave-pop" data-pop style={menuStyle}>
-          <button type="button" onClick={() => void leave(false)}>
-            Dersten ayrıl
-          </button>
+          <p>Dersi bitirince herkes çıkar ve sohbet kapanır.</p>
           <button type="button" className="danger end-all" onClick={() => void leave(true)}>
-            Dersi herkes için bitir
+            Dersi bitir ve ayrıl
           </button>
         </div>
       )}

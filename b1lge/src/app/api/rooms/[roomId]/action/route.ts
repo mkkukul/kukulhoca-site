@@ -2,6 +2,7 @@ import { assertSameOrigin, readExistingSession } from "@/lib/auth";
 import { canEnterRoom, deniedRoomResponse } from "@/lib/access";
 import { rateLimit } from "@/lib/rate-limit";
 import { actionRoomApi, participantOf, viewRoomApi } from "@/lib/rooms-api";
+import { closeSfuPublish } from "@/lib/sfu";
 
 export const dynamic = "force-dynamic";
 
@@ -61,8 +62,13 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
     return Response.json({ error: "Bu işlem yalnızca öğretmene açıktır." }, { status: 403 });
   }
 
+  const kickTarget =
+    type === "kick" ? room.participants.find((person) => person.id === String(body.participantId || "")) : undefined;
   const result = await actionRoomApi(roomId, session.pid, teacher, membership.token, body);
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
+  if (kickTarget?.publishSessionId) {
+    await closeSfuPublish(kickTarget.publishSessionId).catch(() => undefined);
+  }
   return Response.json(
     { room: result.room, scores: result.scores },
     { headers: { "Cache-Control": "no-store" } },

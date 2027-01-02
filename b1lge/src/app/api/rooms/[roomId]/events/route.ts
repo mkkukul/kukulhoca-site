@@ -1,7 +1,7 @@
 import { readExistingSession } from "@/lib/auth";
 import { canEnterRoom, deniedRoomResponse } from "@/lib/access";
 import { getRoom, teacherToken } from "@/lib/store";
-import { localEventStream, participantOf, roomEventsApi, viewRoomApi } from "@/lib/rooms-api";
+import { localEventStream, participantOf, roomEventsApi, viewRoomApi, wasRemoved } from "@/lib/rooms-api";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ export async function GET(request: Request, context: { params: Promise<{ roomId:
   if (membership.role === "teacher" && membership.token !== room.teacherToken) {
     return Response.json({ error: "Öğretmen oturumu geçersiz." }, { status: 403 });
   }
-  if (!participantOf(room, session.pid) && membership.role !== "teacher") {
+  if (!participantOf(room, session.pid) && membership.role !== "teacher" && !wasRemoved(room, session.pid)) {
     return Response.json({ error: "Bu odadan çıkarıldınız." }, { status: 403 });
   }
 

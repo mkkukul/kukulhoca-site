@@ -16,6 +16,22 @@ async function sfuFetch(path: string, init?: RequestInit): Promise<Response> {
   return fetch(`${API}/apps/${appId}${path}`, { ...init, headers });
 }
 
+export async function closeSfuPublish(sessionId: string): Promise<void> {
+  if (!sessionId) return;
+  const info = await sfuFetch(`/sessions/${sessionId}`, { method: "GET" });
+  const data = (await info.json().catch(() => ({}))) as {
+    tracks?: { location?: string; mid?: string; status?: string }[];
+  };
+  const mids = (data.tracks || [])
+    .filter((track) => track.location === "local" && track.mid && track.status !== "inactive")
+    .map((track) => ({ mid: String(track.mid) }));
+  if (mids.length === 0) return;
+  await sfuFetch(`/sessions/${sessionId}/tracks/close`, {
+    method: "PUT",
+    body: JSON.stringify({ tracks: mids, force: true }),
+  });
+}
+
 export async function createSfuSession(): Promise<{ sessionId: string }> {
   const res = await sfuFetch("/sessions/new", { method: "POST" });
   const data = (await res.json()) as { sessionId?: string; errorDescription?: string };

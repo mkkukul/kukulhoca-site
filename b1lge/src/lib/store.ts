@@ -60,6 +60,9 @@ export type Room = {
   coachId: string | null;
   participants: Map<string, Participant>;
   banned: Set<string>;
+  removed: Set<string>;
+  identities: Map<string, string>;
+  teacherGoneAt: number | null;
   strokes: Stroke[];
   chat: RoomPublic["chat"];
   quiz: RoomPublic["quiz"];
@@ -79,6 +82,8 @@ const ROOM_IDLE_MS = 6 * 60 * 60 * 1000;
 const ROOM_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const MAX_SESSION_CREATES = 40;
 const SESSION_OWNER_TTL_MS = 2 * 60 * 60 * 1000;
+const TEACHER_GRACE_MS = 60_000;
+const ENDED_KEEP_MS = 10 * 60 * 1000;
 
 function rooms(): Map<string, Room> {
   const g = globalThis as typeof globalThis & { __61lgeRooms?: Map<string, Room> };
@@ -191,18 +196,17 @@ export function sweepRooms() {
   for (const room of rooms().values()) {
     const idle = now - room.lastActiveAt > ROOM_IDLE_MS;
     const expired = now - room.startedAt > ROOM_MAX_AGE_MS;
-    if (idle || expired || room.ended) dropRoom(room);
+    const endedDone = room.ended && now - room.lastActiveAt > ENDED_KEEP_MS;
+    if (idle || expired || endedDone) dropRoom(room);
   }
 }
 
 export function getRoom(roomId: string): Room | undefined {
   sweepRooms();
   const room = rooms().get(roomId);
-  if (room && !room.ended) {
-    room.lastActiveAt = Date.now();
-    return room;
-  }
-  return undefined;
+  if (!room) return undefined;
+  if (!room.ended) room.lastActiveAt = Date.now();
+  return room;
 }
 
 export function createRoom(
@@ -255,6 +259,9 @@ export function createRoom(
     coachId: opts?.coachId || null,
     participants: new Map([[teacher.id, teacher]]),
     banned: new Set(),
+    removed: new Set(),
+    identities: new Map(),
+    teacherGoneAt: null,
     strokes: [],
     chat: [],
     quiz: emptyQuiz(),
@@ -305,7 +312,7 @@ export function findCoachRoom(coachId: string): Room | undefined {
 
 export function setRoomLive(roomId: string, live: boolean): boolean {
   const room = getRoom(roomId);
-  if (!room) return false;
+  if (!room || room.ended) return false;
   room.live = live;
   room.lastActiveAt = Date.now();
   broadcast(room);
@@ -471,6 +478,7 @@ export function publicRoom(room: Room, viewerId: string | null): RoomPublic {
     you: viewer
       ? { id: viewer.id, role: viewer.role, admitted: viewer.admitted, name: viewer.name }
       : null,
+    kicked: Boolean(viewerId && room.removed.has(viewerId) && !viewer),
     scores: visibleScores,
     scoreReveal: revealed,
     showPodium,
@@ -520,6 +528,70 @@ export function broadcast(room: Room) {
   }
 }
 
+function graceClock() {
+  const g = globalThis as typeof globalThis & { __61lgeGrace?: { timer: ReturnType<typeof setTimeout> | null } };
+  if (!g.__61lgeGrace) g.__61lgeGrace = { timer: null };
+  return g.__61lgeGrace;
+}
+
+function onWorkers() {
+  return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+}
+
+export function teacherGraceDeadline(): number | null {
+  let due: number | null = null;
+  for (const room of rooms().values()) {
+    if (room.ended || !room.teacherGoneAt) continue;
+    const at = room.teacherGoneAt + TEACHER_GRACE_MS;
+    if (due == null || at < due) due = at;
+  }
+  return due;
+}
+
+export function endLesson(room: Room) {
+  if (room.ended) return;
+  room.ended = true;
+  room.locked = true;
+  room.chatMode = "closed";
+  room.teacherGoneAt = null;
+  room.screenSharing = false;
+  broadcast(room);
+  scheduleLocalGrace();
+}
+
+export function endAbandonedLessons(): boolean {
+  const now = Date.now();
+  let changed = false;
+  for (const room of rooms().values()) {
+    if (room.ended || !room.teacherGoneAt) continue;
+    const live = room.listeners.get(room.teacherId);
+    if (live && live.size > 0) {
+      room.teacherGoneAt = null;
+      continue;
+    }
+    if (now - room.teacherGoneAt >= TEACHER_GRACE_MS) {
+      endLesson(room);
+      changed = true;
+    }
+  }
+  scheduleLocalGrace();
+  return changed;
+}
+
+function scheduleLocalGrace() {
+  if (onWorkers()) return;
+  const clock = graceClock();
+  if (clock.timer) clearTimeout(clock.timer);
+  const due = teacherGraceDeadline();
+  if (!due) {
+    clock.timer = null;
+    return;
+  }
+  clock.timer = setTimeout(() => {
+    endAbandonedLessons();
+  }, Math.max(250, due - Date.now()));
+}
+
 export function subscribe(room: Room, participantId: string, listener: Listener): () => void {
   let set = room.listeners.get(participantId);
   if (!set) {
@@ -527,10 +599,21 @@ export function subscribe(room: Room, participantId: string, listener: Listener)
     room.listeners.set(participantId, set);
   }
   set.add(listener);
+  if (participantId === room.teacherId) {
+    room.teacherGoneAt = null;
+    scheduleLocalGrace();
+  }
   listener(`data: ${JSON.stringify(publicRoom(room, participantId))}\n\n`);
   return () => {
     set?.delete(listener);
     if (set && set.size === 0) room.listeners.delete(participantId);
+    if (participantId === room.teacherId && !room.ended) {
+      const left = room.listeners.get(room.teacherId);
+      if (!left || left.size === 0) {
+        room.teacherGoneAt = Date.now();
+        scheduleLocalGrace();
+      }
+    }
   };
 }
 
@@ -539,16 +622,21 @@ export function joinStudent(
   participantId: string,
   name: string,
   pin: string,
-  opts?: { trusted?: boolean; muted?: boolean; cameraOff?: boolean },
+  opts?: { trusted?: boolean; muted?: boolean; cameraOff?: boolean; identity?: string },
 ): { ok: true; participant: Participant } | { ok: false; status: number; error: string } {
   if (room.ended) {
     return { ok: false, status: 404, error: "Bu ders sonlandırıldı." };
   }
-  if (room.banned.has(participantId)) {
+  const identity = String(opts?.identity || participantId);
+  if (room.banned.has(participantId) || room.banned.has(identity)) {
     return { ok: false, status: 403, error: "Bu odaya girişiniz engellendi." };
   }
   const existing = room.participants.get(participantId);
-  if (existing) return { ok: true, participant: existing };
+  if (existing) {
+    room.identities.set(participantId, identity);
+    room.removed.delete(participantId);
+    return { ok: true, participant: existing };
+  }
   if (room.locked) {
     return { ok: false, status: 403, error: "Oda kilitli. Yeni katılımcı alınmıyor." };
   }
@@ -565,6 +653,8 @@ export function joinStudent(
   if (typeof opts?.cameraOff === "boolean") participant.cameraOff = opts.cameraOff;
   if (room.muteAll) participant.muted = true;
   room.participants.set(participant.id, participant);
+  room.identities.set(participant.id, identity);
+  room.removed.delete(participant.id);
   broadcast(room);
   return { ok: true, participant };
 }
@@ -734,20 +824,25 @@ export function applyAction(
     if (denied) return { ok: false, status: 403, error: denied };
     const target = room.participants.get(String(action.participantId || ""));
     if (!target || target.role === "teacher") return { ok: false, status: 404, error: "Katılımcı bulunamadı." };
+    const identity = room.identities.get(target.id) || target.id;
+    room.removed.add(target.id);
     room.participants.delete(target.id);
-    if (action.ban) room.banned.add(target.id);
+    room.identities.delete(target.id);
+    if (action.ban) {
+      room.banned.add(target.id);
+      room.banned.add(identity);
+    }
     broadcast(room);
     return { ok: true };
   }
 
   if (type === "leave") {
     if (actor.role === "teacher") {
-      actor.speaking = false;
-      actor.publishSessionId = null;
-      actor.tracks = {};
-    } else {
-      room.participants.delete(actor.id);
+      endLesson(room);
+      return { ok: true };
     }
+    room.participants.delete(actor.id);
+    room.identities.delete(actor.id);
     broadcast(room);
     return { ok: true };
   }
@@ -755,10 +850,7 @@ export function applyAction(
   if (type === "end") {
     const denied = requireTeacher(room, actor);
     if (denied) return { ok: false, status: 403, error: denied };
-    room.ended = true;
-    room.locked = true;
-    broadcast(room);
-    dropRoom(room);
+    endLesson(room);
     return { ok: true };
   }
 
@@ -1609,10 +1701,12 @@ export function setPublishSession(roomId: string, participantId: string, session
 
 export type StoredRoom = Omit<
   Room,
-  "participants" | "banned" | "listeners" | "demoTimers" | "sessionCreates" | "strokes"
+  "participants" | "banned" | "removed" | "identities" | "listeners" | "demoTimers" | "sessionCreates" | "strokes"
 > & {
   participants: [string, Participant][];
   banned: string[];
+  removed?: string[];
+  identities?: [string, string][];
   sessionCreates: [string, number][];
   strokes?: Stroke[];
 };
@@ -1673,6 +1767,9 @@ function hydrate(row: StoredRoom): Room {
     coachId: row.coachId || null,
     participants: new Map(row.participants),
     banned: new Set(row.banned),
+    removed: new Set(row.removed || []),
+    identities: new Map(row.identities || []),
+    teacherGoneAt: row.teacherGoneAt || null,
     strokes: pages[page],
     chat: row.chat || [],
     quiz,
@@ -1728,6 +1825,9 @@ export function exportRooms(): StoredRoom[] {
     coachId: room.coachId,
     participants: [...room.participants.entries()],
     banned: [...room.banned],
+    removed: [...room.removed],
+    identities: [...room.identities.entries()],
+    teacherGoneAt: room.teacherGoneAt,
     chat: room.chat,
     quiz: room.quiz,
     reactions: room.reactions,
@@ -1749,7 +1849,7 @@ export function importRooms(rows: StoredRoom[]) {
   inviteIndex().clear();
   for (const row of rows) {
     const room = hydrate(row);
-    if (room.ended) continue;
+    if (room.ended && Date.now() - room.lastActiveAt > ENDED_KEEP_MS) continue;
     rooms().set(room.id, room);
     for (const person of room.participants.values()) {
       if (typeof person.canQuiz !== "boolean") person.canQuiz = false;

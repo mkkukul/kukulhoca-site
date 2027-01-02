@@ -1347,6 +1347,109 @@ button:disabled { opacity: 0.55; cursor: default; }
 .quiz-setup-card { width: min(360px, calc(100% - 24px)); left: 50%; transform: translateX(-50%); bottom: 80px; }
 .quiz-setup-card label { display: grid; gap: 4px; font-weight: 800; }
 .content-stage .frozen-frame { width: 100%; height: 100%; max-height: none; object-fit: contain; background: #fff; }
+.bar-split {
+  display: flex;
+  align-items: stretch;
+  position: relative;
+}
+.bar-chevron {
+  border: 0;
+  background: transparent;
+  color: #f3f5f7;
+  width: 22px;
+  padding: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.bar-chevron:hover { background: #1678D0; }
+.device-pop { width: min(320px, calc(100vw - 16px)); }
+.device-menu { display: grid; gap: 4px; }
+.device-menu button, .device-pop > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #f4f6f8;
+  text-align: left;
+  padding: 8px;
+  border-radius: 8px;
+  font-weight: 800;
+}
+.device-menu button span { display: grid; gap: 2px; }
+.device-menu small { color: #b7c3d0; font-weight: 700; }
+.device-menu button.on, .device-menu button:hover, .device-pop > button.on, .device-pop > button:hover { background: #1678D0; }
+.device-meter { margin: 8px 4px 4px; background: #243044; }
+.device-meter > span { background: #3ddc84; }
+.device-test-link { margin-top: 4px; }
+.device-sheet {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  top: auto !important;
+  width: 100% !important;
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  border-radius: 16px 16px 0 0;
+  z-index: 40;
+}
+.device-test { display: grid; gap: 10px; }
+.device-test .device-preview {
+  position: relative;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+.device-test .device-preview video { width: 100%; height: 100%; object-fit: cover; }
+.device-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.device-checks { list-style: none; padding: 0; margin: 0; display: flex; gap: 10px; flex-wrap: wrap; font-weight: 800; }
+.device-checks .ok { color: #0f8a4b; }
+.device-test.dark .device-checks .ok { color: #3ddc84; }
+.device-test.dark .field, .device-test.dark { color: #f4f6f8; }
+.device-test.dark .inp { background: #162033; color: #f4f6f8; border-color: #334155; }
+.device-test.dark .btn { background: #243044; color: #fff; }
+.device-test-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background: rgba(8, 12, 18, 0.62);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.device-test-card {
+  width: min(520px, 100%);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  background: #162033;
+  color: #f4f6f8;
+  border-radius: 16px;
+  padding: 14px;
+}
+.device-test-card header { display: flex; justify-content: space-between; align-items: center; }
+.device-card { width: min(640px, 100%); margin: 0 auto; }
+.tile:hover, .tile:focus-within { z-index: 12; }
+.tile-menu {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 12;
+  display: none;
+}
+.tile:hover .tile-menu, .tile:focus-within .tile-menu { display: block; }
+.tile-menu .menu { position: absolute; right: 0; top: 28px; min-width: 160px; }
+.btn.danger { color: #ff8a80; }
+.kick-confirm { display: grid; gap: 8px; }
+.kick-confirm label { display: flex; gap: 8px; align-items: center; font-weight: 800; }
+.person-menu { display: inline-grid; min-width: 140px; }
+.tile-menu .icon-btn { background: rgba(8, 12, 18, 0.72); color: #fff; }
+.leave-pop p { margin: 0 0 8px; font-size: 13px; color: #d5dde6; }
+
 .media-debug {
   position: absolute;
   left: 8px;
@@ -1380,6 +1483,8 @@ button:disabled { opacity: 0.55; cursor: default; }
   .focus-chip { top: 8px; right: 8px; }
   .bar-scroll { overflow: hidden; justify-content: space-around; }
   .bar-btn { min-width: 0; flex: 1; font-size: 10px; }
+  .bar-chevron { width: 18px; }
+  .bar-split .bar-btn { min-width: 0; }
   .meet-top .meta { display: none; }
   .side-layout { grid-template-columns: 1fr; }
   html, body, .meet { overflow-x: hidden; }

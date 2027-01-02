@@ -53,7 +53,7 @@ async function readMedia(): Promise<MediaStream | null> {
 }
 
 export function ClassroomApp({ roomId, invite = false }: { roomId: string; invite?: boolean }) {
-  const [phase, setPhase] = useState<"loading" | "prejoin" | "connecting" | "waiting" | "class" | "gone" | "ended" | "failed" | "denied">("loading");
+  const [phase, setPhase] = useState<"loading" | "prejoin" | "connecting" | "waiting" | "class" | "gone" | "ended" | "kicked" | "failed" | "denied">("loading");
   const [room, setRoom] = useState<RoomPublic | null>(null);
   const [meta, setMeta] = useState<{ hasPin: boolean; locked: boolean }>({ hasPin: false, locked: false });
   const [error, setError] = useState("");
@@ -96,6 +96,11 @@ export function ClassroomApp({ roomId, invite = false }: { roomId: string; invit
     if (data.room.ended) {
       setRoom(data.room);
       setPhase("ended");
+      return;
+    }
+    if (data.room.kicked) {
+      setRoom(data.room);
+      setPhase("kicked");
       return;
     }
     if (data.room.you) {
@@ -152,6 +157,14 @@ export function ClassroomApp({ roomId, invite = false }: { roomId: string; invit
   }, [phase, stream]);
 
   useEffect(() => {
+    if (phase === "class" || phase === "waiting" || phase === "prejoin" || phase === "connecting" || phase === "loading") return;
+    setStream((current) => {
+      current?.getTracks().forEach((track) => track.stop());
+      return null;
+    });
+  }, [phase]);
+
+  useEffect(() => {
     if (phase !== "waiting" && phase !== "class") return;
     let stopped = false;
     let source: EventSource | null = null;
@@ -163,7 +176,8 @@ export function ClassroomApp({ roomId, invite = false }: { roomId: string; invit
         setReconnecting(false);
         delay = 600;
         setRoom(next);
-        if (next.ended) setPhase("ended");
+        if (next.kicked) setPhase("kicked");
+        else if (next.ended) setPhase("ended");
         else if (!next.you) setPhase("gone");
         else if (!next.you.admitted) setPhase("waiting");
         else setPhase("class");
@@ -211,7 +225,7 @@ export function ClassroomApp({ roomId, invite = false }: { roomId: string; invit
       const data = (await res.json()) as { room?: RoomPublic; error?: string };
       if (started !== attemptRef.current) return;
       if (res.status === 404) {
-        setPhase("gone");
+        setPhase(data.error?.includes("sonlandırıldı") ? "ended" : "gone");
         return;
       }
       if (!res.ok || !data.room) throw new Error(data.error || "Katılım başarısız.");
@@ -276,23 +290,39 @@ export function ClassroomApp({ roomId, invite = false }: { roomId: string; invit
     );
   }
 
-  if (phase === "failed" || phase === "gone" || phase === "ended" || phase === "denied") {
+  if (phase === "failed" || phase === "gone" || phase === "ended" || phase === "kicked" || phase === "denied") {
     const message =
       phase === "ended"
-        ? "Ders herkes için sonlandırıldı."
-        : phase === "denied"
-          ? "Bu derse yalnızca davet bağlantısıyla veya kukulhoca.com hesabıyla katılabilirsiniz."
-          : phase === "gone"
-            ? "Bu oda bulunamadı veya oturum sona erdi."
-            : error || "Derse bağlanılamadı.";
+        ? "Ders sona erdi"
+        : phase === "kicked"
+          ? "Dersöğretmen tarafından sizi dersten çıkardı"
+          : phase === "denied"
+            ? "Bu derse yalnızca davet bağlantısıyla veya kukulhoca.com hesabıyla katılabilirsiniz."
+            : phase === "gone"
+              ? "Bu oda bulunamadı veya oturum sona erdi."
+              : error || "Derse bağlanılamadı.";
     return (
       <main className="center-screen room-status">
         <div className="status-card">
           <Logo compact />
           <p>{message}</p>
-          <button type="button" className="join-btn" onClick={retry}>
-            Tekrar dene
-          </button>
+          {phase !== "kicked" && phase !== "ended" && (
+            <button type="button" className="join-btn" onClick={retry}>
+              Tekrar dene
+            </button>
+          )}
+          {phase === "kicked" && (
+            <button
+              type="button"
+              className="join-btn"
+              onClick={() => {
+                setError("");
+                setPhase("prejoin");
+              }}
+            >
+              Tekrar katıl
+            </button>
+          )}
           <Link href="/" className="status-home">
             Ana sayfa
           </Link>

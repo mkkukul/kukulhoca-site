@@ -197,6 +197,7 @@ export type RoomPublic = {
     admitted: boolean;
     name: string;
   } | null;
+  kicked: boolean;
   scores: ScoreRow[];
   scoreReveal: boolean;
   showPodium: boolean;

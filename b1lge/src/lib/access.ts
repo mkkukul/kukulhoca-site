@@ -34,6 +34,7 @@ export function studentMembershipValid(session: SessionPayload, room: RoomView):
 export function canEnterRoom(session: SessionPayload | null, room: RoomView): boolean {
   if (!session) return false;
   if (teacherMembershipValid(session, room) || studentMembershipValid(session, room)) return true;
+  if (room.removed?.includes(session.pid)) return true;
   if (accountCanEnterRoom(session, room)) return true;
   if (inviteBoundToRoom(session, room)) return true;
   return false;

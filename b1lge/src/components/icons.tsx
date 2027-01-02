@@ -270,6 +270,19 @@ export function Icon({ name, size = 22 }: { name: string; size?: number }) {
           <path d="M5 15V5h10" />
         </svg>
       );
+    case "chevron":
+      return (
+        <svg {...common}>
+          <path d="M6 14l6-6 6 6" />
+        </svg>
+      );
+    case "speaker":
+      return (
+        <svg {...common}>
+          <path d="M4 10v4h3l4 3V7L7 10H4z" />
+          <path d="M16 9a4 4 0 0 1 0 6M18.5 7a7 7 0 0 1 0 10" />
+        </svg>
+      );
     case "hand":
       return (
         <svg {...common}>
